@@ -56,7 +56,7 @@ The script looks which desktop and login screen are there and only adds what is 
 | Raspberry Pi OS **Lite** | Pi-Deck becomes the interface, with a login screen, sound, Bluetooth, camera, network folders and programs for every day |
 | With a desktop | Pi-Deck is added, the desktop stays. *Settings, Device* makes it the interface |
 
-Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 1.9.1`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
+Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 1.9.2`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
 
 ## Keys
 
@@ -96,7 +96,7 @@ This repository was created with **Claude Opus 5.6** by Anthropic: code, interfa
 
 ## Licence and credits
 
-Pi-Deck Companion is under the [MIT licence](LICENSE). What it brings along keeps its own:
+Pi-Deck Companion is under the [MIT licence](LICENSE). What it brings along keeps its own, all texts are also in the app under Settings, About:
 
 | Part | Licence |
 |---|---|
@@ -105,7 +105,7 @@ Pi-Deck Companion is under the [MIT licence](LICENSE). What it brings along keep
 | [Inter](https://github.com/rsms/inter) | [SIL OFL 1.1](ui/shell/fonts/Inter-LICENSE.txt) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | [SIL OFL 1.1](ui/shell/fonts/JetBrainsMono-LICENSE.txt) |
 | Names of the emojis from [emojibase](https://github.com/milesj/emojibase) | [MIT](ui/shell/signs/LICENSE) |
-| Rust libraries, see [Cargo.lock](Cargo.lock) | mostly MIT or Apache 2.0 |
+| [Rust libraries](third-party/licences/rust.txt) | mostly MIT or Apache 2.0 |
 
 It stands on programs that come from Debian and are not part of this repository, above all [Qt](https://www.qt.io), [labwc](https://labwc.github.io) and [wayvnc](https://github.com/any1/wayvnc).
 

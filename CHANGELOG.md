@@ -2,6 +2,13 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 1.9.2
+
+Wessen Arbeit in Pi-Deck steckt.
+
+- Einstellungen, Über: „Lizenzen und Credits“ zeigt alle mitgelieferten Teile mit dem vollen Text ihrer Lizenz, auch ohne Internet
+- Pi-Deck Companion steht jetzt unter der MIT-Lizenz
+
 ## 1.9.1
 
 Das Projekt heißt auf GitHub bald **Pi-Deck Companion**.

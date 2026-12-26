@@ -42,6 +42,7 @@ set(qml_files
     qml/controls/ControllerPicture.qml
     qml/controls/KeysBox.qml
     qml/controls/LaunchCover.qml
+    qml/controls/LicenceBox.qml
     qml/controls/MenuBox.qml
     qml/controls/NewsBox.qml
     qml/controls/NoticeRow.qml
@@ -259,5 +260,23 @@ qt_add_resources(deckshell assets PREFIX / FILES ${fonts} ${images} ${icons} sha
 set(changes "${CMAKE_CURRENT_SOURCE_DIR}/../../CHANGELOG.md")
 set_source_files_properties("${changes}" PROPERTIES QT_RESOURCE_ALIAS CHANGELOG.md)
 qt_add_resources(deckshell changes PREFIX / FILES "${changes}")
+
+# To read in the settings. Each name is the one LicenceBox.qml asks for.
+set(top "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+set(licences
+    pideck.txt "${top}/LICENSE"
+    novnc.txt "${top}/third-party/novnc/LICENSE.txt"
+    pako.txt "${top}/third-party/novnc/vendor/pako/LICENSE"
+    inter.txt "${CMAKE_CURRENT_SOURCE_DIR}/fonts/Inter-LICENSE.txt"
+    jetbrains-mono.txt "${CMAKE_CURRENT_SOURCE_DIR}/fonts/JetBrainsMono-LICENSE.txt"
+    emojibase.txt "${CMAKE_CURRENT_SOURCE_DIR}/signs/LICENSE"
+    rust.txt "${top}/third-party/licences/rust.txt")
+set(licence_files)
+while(licences)
+    list(POP_FRONT licences name file)
+    set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${name}")
+    list(APPEND licence_files "${file}")
+endwhile()
+qt_add_resources(deckshell licences PREFIX /licences FILES ${licence_files})
 
 install(TARGETS pideck-shell RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

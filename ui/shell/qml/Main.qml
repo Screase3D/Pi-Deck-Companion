@@ -476,7 +476,7 @@ Window {
     onFocusLostChanged: Qt.callLater(settleFocus)
 
     // The one in front that wants an answer.
-    readonly property Item dialog: ring.shown ? ring : timeBox.shown ? timeBox : clipBox.shown ? clipBox : signsBox.shown ? signsBox : sketchBox.shown ? sketchBox : keysBox.shown ? keysBox : exam.shown ? exam : powerMenu.shown ? powerMenu : news.shown ? news : cover.shown ? cover : search.shown ? search : password.shown ? password : input.shown ? input : form.shown ? form : menuBox.shown ? menuBox : pictures.shown ? pictures : picker.shown ? picker : confirm.shown ? confirm : controllerBox.shown ? controllerBox : today.shown ? today : spacesBox.shown ? spacesBox : null
+    readonly property Item dialog: ring.shown ? ring : timeBox.shown ? timeBox : clipBox.shown ? clipBox : signsBox.shown ? signsBox : sketchBox.shown ? sketchBox : keysBox.shown ? keysBox : exam.shown ? exam : powerMenu.shown ? powerMenu : news.shown ? news : licenceBox.shown ? licenceBox : cover.shown ? cover : search.shown ? search : password.shown ? password : input.shown ? input : form.shown ? form : menuBox.shown ? menuBox : pictures.shown ? pictures : picker.shown ? picker : confirm.shown ? confirm : controllerBox.shown ? controllerBox : today.shown ? today : spacesBox.shown ? spacesBox : null
 
     // The small window of another program would lie on top.
     readonly property bool crowded: Desk.windows.some(w => w.small) && (dialog !== null && dialog !== cover || quickMenu.shown)
@@ -596,6 +596,7 @@ Window {
         "box-keys": () => keysBox.open(),
         "box-spaces": () => spacesBox.open(),
         "box-news": () => news.open("1.1.0"),
+        "box-licences": () => licenceBox.open(),
         "box-sketch": () => sketchBox.open(":/images/city.jpg", 0),
         "box-signs": () => {
             Prefs.signs = ["❤️", "👍", "😂", "🎉", "→", "°"];
@@ -611,7 +612,7 @@ Window {
         }
     })
     function screenshotPages(): var {
-        const groups = ["start", "display", "rest", "sound", "bluetooth", "input", "controller", "games", "programs", "edge", "tiles", "backup", "deck"].map(g => "settings-" + g);
+        const groups = ["start", "display", "rest", "sound", "bluetooth", "input", "controller", "games", "programs", "edge", "tiles", "backup", "deck", "about"].map(g => "settings-" + g);
         return Object.keys(pages).concat(groups, ["store-games", "store-search", "store-sheet", "quickmenu"], Object.keys(boxShots), setupShots.map(s => "setup-" + s));
     }
     function showForScreenshot(name: string): void {
@@ -852,6 +853,7 @@ Window {
             function onTodayRequested(): void { today.open(); }
             function onSetupRequested(): void { setup.active = true; }
             function onKeysRequested(): void { keysBox.open(); }
+            function onLicencesRequested(): void { licenceBox.open(); }
             function onPlaceRequested(): void { window.choosePlace(); }
             function onControllerRequested(subject: string, title: string): void { controllerBox.open(subject, title); }
             function onConfirmRequested(title: string, text: string, action: string, callback: var): void {
@@ -1179,6 +1181,12 @@ Window {
         KeysBox {
             id: keysBox
             objectName: "keysBox"
+            anchors.fill: parent
+            onClosed: window.refocus()
+        }
+        LicenceBox {
+            id: licenceBox
+            objectName: "licences"
             anchors.fill: parent
             onClosed: window.refocus()
         }

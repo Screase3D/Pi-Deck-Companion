@@ -8,6 +8,7 @@ Item {
     property bool shown: false
     signal setupRequested
     signal keysRequested
+    signal licencesRequested
     signal placeRequested
     // Whose buttons, see ControllerMaps, and the title.
     signal controllerRequested(string subject, string title)
@@ -971,8 +972,14 @@ Item {
                 ValueRow { width: parent.width; label: qsTr("Kernel"); value: Daemon.machine.kernel ?? Fmt.none }
                 ValueRow { width: parent.width; label: qsTr("Memory"); value: Fmt.gigabytes(Daemon.snapshot.memory?.total_mb) }
                 ValueRow { width: parent.width; label: qsTr("Running for"); value: Fmt.duration(Daemon.snapshot.uptime_s) }
-                ValueRow { width: parent.width; label: qsTr("Fonts"); value: "Inter, JetBrains Mono (OFL)" }
                 ValueRow { width: parent.width; label: qsTr("Source code"); value: "github.com/Screase3D/Pi-Deck-Companion" }
+            }
+            DeckButton {
+                objectName: "showLicences"
+                anchors { left: parent.left; bottom: parent.bottom; margins: 20; bottomMargin: 56 }
+                height: 44
+                text: qsTr("Licences and credits")
+                onClicked: page.licencesRequested()
             }
             SlashMeter {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 20 }

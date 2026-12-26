@@ -4394,6 +4394,65 @@
     </message>
 </context>
 <context>
+    <name>LicenceBox</name>
+    <message>
+        <source>The deck, the ideas and the tests on it are by Screase3D. The code, the interface, the pictures and the texts were created with Claude Opus 5.6 by Anthropic.</source>
+        <translation>Das Deck, die Ideen und die Tests darauf sind von Screase3D. Code, Oberfläche, Bilder und Texte wurden mit Claude Opus 5.6 von Anthropic erzeugt.</translation>
+    </message>
+    <message>
+        <source>Shows the screen in the browser, unchanged</source>
+        <translation>Zeigt den Bildschirm im Browser, unverändert übernommen</translation>
+    </message>
+    <message>
+        <source>Part of noVNC</source>
+        <translation>Teil von noVNC</translation>
+    </message>
+    <message>
+        <source>Font of the interface</source>
+        <translation>Schrift der Oberfläche</translation>
+    </message>
+    <message>
+        <source>Font of the titles and numbers</source>
+        <translation>Schrift der Titel und Zahlen</translation>
+    </message>
+    <message>
+        <source>Names of the emojis</source>
+        <translation>Namen der Emojis</translation>
+    </message>
+    <message>
+        <source>Rust libraries</source>
+        <translation>Rust-Bibliotheken</translation>
+    </message>
+    <message>
+        <source>mostly MIT</source>
+        <translation>meist MIT</translation>
+    </message>
+    <message>
+        <source>Inside the service and the session</source>
+        <translation>Stecken im Dienst und in der Sitzung</translation>
+    </message>
+    <message>
+        <source>Weather data by Open-Meteo.com, the places come from GeoNames. The values are rounded.</source>
+        <translation>Wetterdaten von Open-Meteo.com, die Orte kommen von GeoNames. Die Werte sind gerundet.</translation>
+    </message>
+    <message>
+        <source>their own</source>
+        <translation>eigene</translation>
+    </message>
+    <message>
+        <source>Pi-Deck stands on these and other programs. They come from Debian, which keeps their licences in /usr/share/doc.</source>
+        <translation>Auf diesen und weiteren Programmen baut Pi-Deck auf. Sie kommen aus Debian, ihre Lizenzen liegen unter /usr/share/doc.</translation>
+    </message>
+    <message>
+        <source>Licences and credits</source>
+        <translation>Lizenzen und Credits</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Start</source>
@@ -7372,10 +7431,6 @@
         <translation>Kernel</translation>
     </message>
     <message>
-        <source>Fonts</source>
-        <translation>Schriften</translation>
-    </message>
-    <message>
         <source>Show the setup again</source>
         <translation>Einrichtung noch einmal zeigen</translation>
     </message>
@@ -8174,6 +8229,10 @@
     <message>
         <source>Lock and rest</source>
         <translation>Sperren und Ruhe</translation>
+    </message>
+    <message>
+        <source>Licences and credits</source>
+        <translation>Lizenzen und Credits</translation>
     </message>
 </context>
 <context>

@@ -47,6 +47,8 @@ public:
     /// What has changed after this version, or everything without one. Maps
     /// with `version`, `title` and `points`, the newest first.
     Q_INVOKABLE static QVariantList news(const QString &since);
+    /// The text of a licence that is part of the program, by paragraphs.
+    Q_INVOKABLE static QStringList licence(const QString &file);
     static QVariantList news(const QString &text, const QString &since);
     /// Who is logged in.
     Q_PROPERTY(QString user READ user CONSTANT)
