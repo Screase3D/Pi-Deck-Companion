@@ -247,7 +247,14 @@ private Q_SLOTS:
 
         key(Qt::Key_Tab);
         // The rows of a folder that has just been read again take a moment.
-        QTRY_VERIFY(right->isAncestorOf(focus()) && focus()->property("name").isValid());
+        const auto inRow = [&] { return right->isAncestorOf(focus()) && focus()->property("name").isValid() && focus()->property("index").toInt() >= 0; };
+        QTRY_VERIFY(inRow());
+        // The folder is read again while somebody stands in it.
+        for (int i = 0; i < 3; ++i) {
+            QVERIFY(QMetaObject::invokeMethod(right->property("folder").value<QObject *>(), "refresh"));
+            QTest::qWait(120);
+            QTRY_VERIFY(inRow());
+        }
         key(Qt::Key_F2);
         QTRY_VERIFY(item("input")->property("shown").toBool());
         type("new.txt");
@@ -1141,6 +1148,33 @@ private Q_SLOTS:
         key(Qt::Key_Down);
         key(Qt::Key_Escape);
         QTRY_VERIFY(!news->property("shown").toBool());
+        QTRY_VERIFY(focusOnPage());
+    }
+
+    void showsTheLicences()
+    {
+        QMetaObject::invokeMethod(m_window, "openSettings", Q_ARG(QString, u"about"_s));
+        auto *button = below(page(), "showLicences");
+        QTRY_VERIFY(button && button->isVisible());
+        button->forceActiveFocus();
+        key(Qt::Key_Return);
+        auto *box = below(m_window->contentItem(), "licences");
+        QTRY_VERIFY(box && box->property("shown").toBool());
+        auto *text = below(box, "licenceText");
+        QTRY_VERIFY(text && text->property("count").toInt() > 2);
+        // Every file that is named is there, down to the libraries.
+        const auto parts = box->property("parts").value<QJSValue>().toVariant().toList();
+        QVERIFY(parts.size() > 6);
+        for (const auto &part : parts) {
+            const auto file = part.toMap().value(u"file"_s).toString();
+            QVERIFY2(file.isEmpty() || Session::licence(file).size() > 2, qPrintable(file));
+        }
+        key(Qt::Key_Down);
+        QTRY_COMPARE(box->property("chosen").toInt(), 1);
+        key(Qt::Key_PageDown);
+        QTRY_VERIFY(text->property("contentY").toReal() > 0);
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!box->property("shown").toBool());
         QTRY_VERIFY(focusOnPage());
     }
 

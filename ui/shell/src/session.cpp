@@ -100,6 +100,15 @@ QVariantList Session::news(const QString &since)
     return file.open(QIODevice::ReadOnly) ? news(QString::fromUtf8(file.readAll()), since) : QVariantList();
 }
 
+QStringList Session::licence(const QString &name)
+{
+    if (name.isEmpty()) {
+        return {};
+    }
+    QFile file(u":/licences/"_s + name);
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed().split(u"\n\n"_s, Qt::SkipEmptyParts) : QStringList();
+}
+
 QVariantList Session::news(const QString &text, const QString &since)
 {
     const auto from = QVersionNumber::fromString(since);

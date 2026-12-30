@@ -41,6 +41,10 @@ Rectangle {
         up.forceActiveFocus();
         aim(list.last);
     }
+    function comfort(): void {
+        if (list.bereft && goal < 0)
+            aim(list.last);
+    }
     function reach(): void {
         if (goal < 0)
             return;
@@ -176,6 +180,9 @@ Rectangle {
         property int last: 0
         // The user has been in one of the rows of this folder.
         property bool seen: false
+        // The folder was read again and has taken the row with the focus along.
+        readonly property bool bereft: Window.activeFocusItem === list
+        onBereftChanged: if (bereft) Qt.callLater(pane.comfort)
         anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 1 }
         clip: true
         model: folder

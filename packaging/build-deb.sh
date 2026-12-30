@@ -70,6 +70,8 @@ install -Dm644 ui/shell/fonts/Inter-LICENSE.txt "$root/usr/share/doc/pideck/Inte
 install -Dm644 ui/shell/fonts/JetBrainsMono-LICENSE.txt "$root/usr/share/doc/pideck/JetBrainsMono-LICENSE.txt"
 install -Dm644 ui/shell/signs/LICENSE "$root/usr/share/doc/pideck/emojibase-LICENSE.txt"
 install -Dm644 LICENSE "$root/usr/share/doc/pideck/copyright"
+install -Dm644 third-party/licences/rust.txt "$root/usr/share/doc/pideck/rust-LICENSES.txt"
+install -Dm644 third-party/novnc/vendor/pako/LICENSE "$root/usr/share/doc/pideck/pako-LICENSE.txt"
 install -Dm644 README.md "$root/usr/share/doc/pideck/README.md"
 
 depends="libc6 (>= 2.39), libgcc-s1, libstdc++6, zlib1g, dbus, polkitd, systemd"
