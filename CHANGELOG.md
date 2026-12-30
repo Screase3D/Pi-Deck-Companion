@@ -8,6 +8,7 @@ Wessen Arbeit in Pi-Deck steckt.
 
 - Einstellungen, Über: „Lizenzen und Credits“ zeigt alle mitgelieferten Teile mit dem vollen Text ihrer Lizenz, auch ohne Internet
 - Pi-Deck Companion steht jetzt unter der MIT-Lizenz
+- Dateien: Wird ein Ordner neu gelesen, während du darin stehst, bleibt die Auswahl in der Liste
 
 ## 1.9.1
 

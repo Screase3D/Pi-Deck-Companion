@@ -247,7 +247,14 @@ private Q_SLOTS:
 
         key(Qt::Key_Tab);
         // The rows of a folder that has just been read again take a moment.
-        QTRY_VERIFY(right->isAncestorOf(focus()) && focus()->property("name").isValid());
+        const auto inRow = [&] { return right->isAncestorOf(focus()) && focus()->property("name").isValid() && focus()->property("index").toInt() >= 0; };
+        QTRY_VERIFY(inRow());
+        // The folder is read again while somebody stands in it.
+        for (int i = 0; i < 3; ++i) {
+            QVERIFY(QMetaObject::invokeMethod(right->property("folder").value<QObject *>(), "refresh"));
+            QTest::qWait(120);
+            QTRY_VERIFY(inRow());
+        }
         key(Qt::Key_F2);
         QTRY_VERIFY(item("input")->property("shown").toBool());
         type("new.txt");
