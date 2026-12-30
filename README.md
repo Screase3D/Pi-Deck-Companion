@@ -11,8 +11,10 @@ Turns a Raspberry Pi 5 with a small touch screen into a handheld with an interfa
 | ![Open programs](docs/bilder/fenster.jpg) | ![Day](docs/bilder/tag.jpg) |
 | **Games** | **Streaming** |
 | ![Library](docs/bilder/spiele.jpg) | ![Streaming](docs/bilder/streaming.jpg) |
-| **Clock** | **Assistant** |
-| ![Clock](docs/bilder/takt.jpg) | ![Findings](docs/bilder/befunde.jpg) |
+| **Performance** | **Assistant** |
+| ![Performance](docs/bilder/takt.jpg) | ![Findings](docs/bilder/befunde.jpg) |
+| **Language model on the deck** | **Talk to it** |
+| ![Models](docs/bilder/modelle.jpg) | ![Talking](docs/bilder/sprechen.jpg) |
 | **Bright look** | **Login** |
 | ![Bright look](docs/bilder/hell.jpg) | ![Login](docs/bilder/anmeldung.jpg) |
 | **Workspaces** | **All programs** |
