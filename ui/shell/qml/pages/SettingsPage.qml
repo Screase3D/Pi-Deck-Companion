@@ -60,14 +60,15 @@ Item {
 
     ListView {
         id: groupItems
-        anchors { left: parent.left; leftMargin: Theme.margin - 6; top: parent.top; topMargin: 8; bottom: parent.bottom }
+        anchors { left: parent.left; leftMargin: Theme.margin; top: frame.top; bottom: frame.bottom }
         width: 212
         leftMargin: 6
         rightMargin: 6
         topMargin: 6
-        bottomMargin: 12
+        bottomMargin: 6
         clip: true
-        spacing: 6
+        spacing: 4
+        Panel { z: -1; parent: groupItems; anchors.fill: parent }
         keyNavigationEnabled: false
         cacheBuffer: 2000
         boundsBehavior: Flickable.StopAtBounds
@@ -82,7 +83,7 @@ Item {
             width: 200
             height: 46
             radius: Theme.buttonRadius
-            color: selected ? Theme.accent : "transparent"
+            color: selected ? Theme.raised : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.quick } }
             activeFocusOnTab: true
             Accessible.role: Accessible.PageTab
@@ -107,13 +108,13 @@ Item {
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 size: 22
                 name: groupItem.modelData.icon
-                tone: groupItem.selected ? Theme.accentText : Theme.quiet
+                tone: groupItem.selected ? Theme.accent : Theme.quiet
             }
             DeckText {
                 anchors { left: groupIcon.right; leftMargin: 12; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 text: groupItem.modelData.label
-                color: groupItem.selected ? Theme.accentText : Theme.text
-                font.pixelSize: 15
+                color: groupItem.selected ? Theme.text : Theme.quiet
+                font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
             Tap {
@@ -124,11 +125,15 @@ Item {
             }
         }
     }
+    Panel {
+        id: frame
+        anchors { left: groupItems.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+    }
     Flickable {
         id: scroll
-        anchors { left: groupItems.right; leftMargin: 8; right: parent.right; rightMargin: Theme.margin - 6; top: parent.top; topMargin: 8; bottom: parent.bottom }
+        anchors { fill: frame; margins: 6; topMargin: 8; bottomMargin: 8 }
         contentWidth: width
-        contentHeight: content.height + 18
+        contentHeight: content.height + 12
         clip: true
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
@@ -150,7 +155,7 @@ Item {
     Component {
         id: look
         Column {
-            spacing: 8
+            spacing: 4
             ChoiceRow {
                 width: parent.width
                 label: qsTr("Look")
@@ -165,24 +170,40 @@ Item {
             }
             Rectangle {
                 width: parent.width
-                height: 62
-                radius: Theme.buttonRadius
-                color: Theme.surface
-                border.color: Theme.line
+                height: 64
+                color: "transparent"
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
                 DeckText {
                     anchors { left: parent.left; leftMargin: 14; right: colours.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     text: qsTr("Colour")
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     font.weight: Font.Medium
+                    anchors.verticalCenterOffset: Prefs.accent === "picture" ? -10 : 0
+                }
+                DeckText {
+                    anchors { left: parent.left; leftMargin: 14; right: colours.left; rightMargin: 10; verticalCenter: parent.verticalCenter; verticalCenterOffset: 11 }
+                    visible: Prefs.accent === "picture"
+                    text: qsTr("Goes with the picture")
+                    color: Theme.quiet
+                    font.pixelSize: 14
                 }
                 ColourPicker {
                     id: colours
                     anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
-                    width: 456
-                    size: 48
+                    width: 450
+                    size: 46
                 }
             }
+            ChoiceRow {
+                width: parent.width
+                label: qsTr("Surfaces")
+                detail: Prefs.surfaces === "clear" ? qsTr("The background shines through") : qsTr("Nothing shines through, a little less work for the graphics")
+                options: [{ value: "clear", label: qsTr("Glass") }, { value: "solid", label: qsTr("Solid") }]
+                current: Prefs.surfaces
+                onPicked: value => Prefs.surfaces = value
+            }
             SwitchRow {
+                plain: true
                 width: parent.width
                 visible: Desk.alone || Session.simulated
                 label: qsTr("Other programs follow")
@@ -220,6 +241,7 @@ Item {
                 onPicked: value => Prefs.headline = value
             }
             SwitchRow {
+                plain: true
                 id: logo
                 readonly property var offer: (Daemon.tweaks.tweaks ?? []).find(t => t.id === "boot-logo") ?? ({ on: false, possible: false, busy: false })
                 Component.onCompleted: Daemon.loadTweaks()
@@ -233,6 +255,7 @@ Item {
                 Timer { interval: 2000; repeat: true; running: logo.offer.busy; onTriggered: Daemon.loadTweaks() }
             }
             SwitchRow {
+                plain: true
                 readonly property var offer: (Daemon.tweaks.tweaks ?? []).find(t => t.id === "login-screen") ?? ({ on: false, possible: false })
                 width: parent.width
                 visible: offer.possible
@@ -254,6 +277,7 @@ Item {
                 }
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 label: qsTr("Show the frame rate")
                 detail: qsTr("In the corner, to see how smooth it really is")
@@ -266,7 +290,7 @@ Item {
         id: start
         Column {
             id: startColumn
-            spacing: 8
+            spacing: 4
             readonly property bool own: Prefs.background.startsWith("own:")
             Connections {
                 target: Pictures
@@ -282,7 +306,7 @@ Item {
             Row {
                 visible: startColumn.own
                 width: parent.width
-                spacing: 8
+                spacing: 4
                 ChoiceRow {
                     width: parent.width - remove.width - 8
                     label: qsTr("Visible part")
@@ -319,6 +343,7 @@ Item {
                 onPicked: value => Prefs.startOrder = value
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 label: qsTr("Games on the start page")
                 detail: qsTr("What you have played last, here or from the PC")
@@ -342,6 +367,7 @@ Item {
                 }
             }
             Panel {
+                inner: true
                 width: parent.width
                 height: linesColumn.height + 28
                 visible: Prefs.startCard
@@ -354,18 +380,18 @@ Item {
                     Column {
                         width: parent.width
                         spacing: 2
-                        DeckText { width: parent.width; text: qsTr("Below it on the card"); font.pixelSize: 15; font.weight: Font.Medium }
-                        DeckText { width: parent.width; text: qsTr("The first %1 that have something to say. A touch leads there.").arg(lines.most); color: Theme.quiet; font.pixelSize: 13 }
+                        DeckText { width: parent.width; text: qsTr("Below it on the card"); font.pixelSize: 16; font.weight: Font.Medium }
+                        DeckText { width: parent.width; text: qsTr("The first %1 that have something to say. A touch leads there.").arg(lines.most); color: Theme.quiet; font.pixelSize: 14 }
                     }
                     Flow {
                         width: parent.width
-                        spacing: 8
+                        spacing: 4
                         Repeater {
                             model: lines.chosen.concat(Object.keys(lines.names).filter(id => !lines.chosen.includes(id)))
                             QuickTile {
                                 required property string modelData
                                 objectName: "startLine-" + modelData
-                                width: (linesColumn.width - 4 * 8) / 5
+                                width: (linesColumn.width - 3 * 4) / 4
                                 icon: lines.names[modelData].icon
                                 label: lines.names[modelData].label
                                 on: lines.chosen.includes(modelData)
@@ -390,7 +416,7 @@ Item {
         id: display
         Column {
             id: displayColumn
-            spacing: 8
+            spacing: 4
             // A screen nobody can read any more would be hard to repair.
             function arrange(name: string, before: var, wish: var): void {
                 Desk.arrange(name, wish, false);
@@ -409,7 +435,9 @@ Item {
                 }
             }
             SliderRow {
-                width: parent.width
+                x: 14
+                width: parent.width - 28
+                height: 56
                 visible: Backlight.available
                 label: qsTr("Brightness")
                 from: 0.05
@@ -469,6 +497,7 @@ Item {
                 onPicked: value => Prefs.nightWarmth = value
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 visible: Desk.alone || Session.simulated
                 label: qsTr("Bar over other programs")
@@ -485,6 +514,7 @@ Item {
                 onPicked: value => Prefs.barBottom = value
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 visible: Desk.alone
                 label: qsTr("Readings over other programs")
@@ -493,10 +523,11 @@ Item {
                 onToggled: Prefs.overlay = !Prefs.overlay
             }
             Panel {
+                inner: true
                 width: parent.width
                 visible: Desk.alone && Prefs.overlay
                 height: items.height + 56
-                DeckText { x: 14; y: 12; text: qsTr("What is shown"); font.pixelSize: 15; font.weight: Font.Medium }
+                DeckText { x: 14; y: 12; text: qsTr("What is shown"); font.pixelSize: 16; font.weight: Font.Medium }
                 Flow {
                     id: items
                     x: 14; y: 42
@@ -541,8 +572,9 @@ Item {
     Component {
         id: messages
         Column {
-            spacing: 8
+            spacing: 4
             SwitchRow {
+                plain: true
                 width: parent.width
                 enabled: Desk.alone
                 label: qsTr("Quiet")
@@ -551,6 +583,7 @@ Item {
                 onToggled: Prefs.quiet = !Prefs.quiet
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 label: qsTr("Warn over other programs")
                 detail: qsTr("Heat and low voltage also while you play")
@@ -578,7 +611,7 @@ Item {
     Component {
         id: control
         Column {
-            spacing: 8
+            spacing: 4
             ChoiceRow {
                 width: parent.width
                 label: qsTr("First page")
@@ -592,6 +625,7 @@ Item {
                 onPicked: value => Prefs.startPage = value
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 label: qsTr("Hide the mouse pointer")
                 detail: qsTr("Comes back as soon as you move it")
@@ -610,8 +644,9 @@ Item {
     Component {
         id: edge
         Column {
-            spacing: 8
+            spacing: 4
             SwitchRow {
+                plain: true
                 width: parent.width
                 visible: Desk.alone
                 label: qsTr("Handle over other programs")
@@ -680,6 +715,7 @@ Item {
                 onPicked: value => Prefs.edgeSide = value
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 label: qsTr("Swipe inside Pi-Deck")
                 detail: qsTr("Pulls the quick menu in from the whole edge")
@@ -704,7 +740,7 @@ Item {
     Component {
         id: warnings
         Column {
-            spacing: 8
+            spacing: 4
             ChoiceRow {
                 width: parent.width
                 enabled: Daemon.connected
@@ -720,9 +756,10 @@ Item {
                 onPicked: value => Daemon.change("warn-temp", value)
             }
             Panel {
+                inner: true
                 width: parent.width
                 height: 282
-                Heading { x: 16; y: 12; text: qsTr("Last warnings") }
+                Heading { leftPadding: 14; x: 16; y: 12; text: qsTr("Last warnings") }
                 Column {
                     x: 16; y: 48
                     width: parent.width - 32
@@ -748,7 +785,7 @@ Item {
     Component {
         id: assistant
         Column {
-            spacing: 8
+            spacing: 4
             ChoiceRow {
                 width: parent.width
                 enabled: Daemon.connected
@@ -776,13 +813,14 @@ Item {
                 onPicked: value => Prefs.assistantModel = value
             }
             Panel {
+                inner: true
                 width: parent.width
                 height: 62
                 Column {
                     anchors { left: parent.left; leftMargin: 14; right: own.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    DeckText { width: parent.width; text: qsTr("Local AI"); font.pixelSize: 15; font.weight: Font.Medium }
-                    DeckText { width: parent.width; text: qsTr("Its own language model and voice, without the internet"); color: Theme.quiet; font.pixelSize: 13 }
+                    DeckText { width: parent.width; text: qsTr("Local AI"); font.pixelSize: 16; font.weight: Font.Medium }
+                    DeckText { width: parent.width; text: qsTr("Its own language model and voice, without the internet"); color: Theme.quiet; font.pixelSize: 14 }
                 }
                 DeckButton {
                     id: own
@@ -792,26 +830,27 @@ Item {
                 }
             }
             Panel {
+                inner: true
                 width: parent.width
                 height: 212
                 Column {
                     x: 16; y: 12
                     width: parent.width - 32
                     spacing: 4
-                    Heading { text: qsTr("Help from the phone") }
+                    Heading { leftPadding: 14; text: qsTr("Help from the phone") }
                     DeckText {
                         width: parent.width
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
                         lineHeight: 1.2
                         color: Theme.quiet
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                         text: qsTr("Starts Claude Code in a terminal on this deck. The session then appears in the Claude app on your phone and in the browser. It can use the tools of the deck, and other commands only if you allow them there. It ends when you close the terminal.")
                     }
                 }
                 Row {
                     anchors { left: parent.left; bottom: parent.bottom; margins: 16 }
-                    spacing: 8
+                    spacing: 4
                     DeckButton {
                         primary: true
                         height: 52
@@ -824,7 +863,7 @@ Item {
                         visible: Chat.state !== "ready"
                         text: Chat.state === "missing" ? qsTr("Claude Code is not installed yet.") : qsTr("You are not signed in to Claude Code yet.")
                         color: Theme.quiet
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                 }
             }
@@ -834,7 +873,7 @@ Item {
         id: deck
         Column {
             id: deckColumn
-            spacing: 8
+            spacing: 4
             readonly property var host: Daemon.host
             readonly property var sessions: host.sessions ?? []
             // The choice before Pi-Deck, or anything else.
@@ -902,6 +941,7 @@ Item {
             }
 
             SwitchRow {
+                plain: true
                 objectName: "desktopSwitch"
                 width: parent.width
                 enabled: Daemon.connected && deckColumn.sessions.some(s => s.id === "pideck") && !!deckColumn.host.session
@@ -921,6 +961,7 @@ Item {
                     name => deckColumn.choose(deckColumn.sessions.find(s => s.name === name).id))
             }
             SwitchRow {
+                plain: true
                 objectName: "autologin"
                 width: parent.width
                 enabled: Daemon.connected && ["sddm", "lightdm"].includes(deckColumn.host.login_screen) && !!deckColumn.host.session
@@ -955,6 +996,7 @@ Item {
                 onRequested: page.placeRequested()
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 enabled: Daemon.connected && typeof deckColumn.host.ssh === "boolean"
                 label: qsTr("Access over SSH")
@@ -968,8 +1010,9 @@ Item {
     Component {
         id: system
         Column {
-            spacing: 8
+            spacing: 4
             SwitchRow {
+                plain: true
                 width: parent.width
                 visible: !Desk.alone
                 label: qsTr("Open Pi-Deck on the desktop")
@@ -979,6 +1022,7 @@ Item {
                 height: 62
             }
             SwitchRow {
+                plain: true
                 width: parent.width
                 enabled: Daemon.connected
                 label: qsTr("Look for updates every day")
@@ -999,7 +1043,7 @@ Item {
             }
             Item { width: 1; height: 6 }
             Row {
-                spacing: 8
+                spacing: 4
                 DeckButton {
                     height: 52
                     text: qsTr("Show the setup again")
@@ -1017,6 +1061,7 @@ Item {
     Component {
         id: about
         Panel {
+            inner: true
             height: 422
             Column {
                 x: 20; y: 16

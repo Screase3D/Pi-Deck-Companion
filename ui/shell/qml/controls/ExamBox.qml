@@ -166,6 +166,7 @@ Item {
 
     // ------------------------------------------------------- words
     Panel {
+        box: true
         anchors.centerIn: parent
         anchors.verticalCenterOffset: box.kind === "touch" ? 40 : 0
         width: 560

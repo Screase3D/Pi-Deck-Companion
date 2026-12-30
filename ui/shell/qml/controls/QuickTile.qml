@@ -14,10 +14,8 @@ Rectangle {
     signal held
 
     implicitHeight: 64
-    radius: Theme.radius
+    radius: 19
     color: on ? Theme.accent : Theme.raised
-    border.color: Theme.line
-    border.width: on ? 0 : 1
     opacity: enabled ? 1 : 0.45
     scale: tap.down ? 0.95 : 1
     activeFocusOnTab: true
@@ -47,7 +45,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: tile.stateText || tile.label
         color: tile.on ? Theme.accentText : Theme.text
-        font.pixelSize: 13
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
     Tap {

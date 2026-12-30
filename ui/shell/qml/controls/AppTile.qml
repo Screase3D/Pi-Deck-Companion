@@ -9,6 +9,8 @@ Rectangle {
     property bool running: false
     property bool pinned: false
     property int iconSize: 64
+    // Its name stands inside.
+    property bool named: true
     signal activated
     signal held
 
@@ -32,17 +34,17 @@ Rectangle {
         }
     }
 
-    Image {
+    RoundPicture {
         id: cover
-        anchors { fill: parent; margins: 3 }
+        anchors { fill: parent; margins: tile.selected ? 3 : 0 }
         source: tile.program.cover ?? ""
-        sourceSize: Qt.size(0, height * 2)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        visible: status === Image.Ready
+        radius: tile.selected ? tile.radius - 3 : tile.radius
+        visible: ready
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            visible: tile.named
             height: 56
+            radius: cover.radius
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
                 GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.8) }
@@ -51,7 +53,7 @@ Rectangle {
     }
     ProgramIcon {
         visible: !cover.visible
-        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -14 }
+        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: tile.named ? -14 : 0 }
         width: tile.iconSize
         height: tile.iconSize
         program: tile.program
@@ -77,9 +79,10 @@ Rectangle {
     DeckText {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10 }
         horizontalAlignment: Text.AlignHCenter
+        visible: tile.named
         text: tile.program.name ?? ""
         color: Theme.onTone
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
     }
     Tap {

@@ -108,7 +108,8 @@ private Q_SLOTS:
         Desk::create(nullptr, nullptr)->activate(2);
         QTRY_COMPARE(active(), 2);
         touchHandle();
-        touch(QPoint(300, 480));
+        // Next to everything, in the line with the clock.
+        touch(QPoint(640, 36));
         QTRY_COMPARE(active(), 2);
         QVERIFY(!item("quickMenu")->property("shown").toBool());
     }

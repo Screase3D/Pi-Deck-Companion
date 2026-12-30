@@ -29,7 +29,7 @@ Column {
             anchors { left: number.right; leftMargin: 14; right: degrees.visible ? sign.left : parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             spacing: 1
             DeckText { width: parent.width; text: Qt.locale().standaloneDayName(card.now.getDay()); font.weight: Font.DemiBold }
-            DeckText { width: parent.width; text: Qt.locale().standaloneMonthName(card.now.getMonth()); color: Theme.quiet; font.pixelSize: 14 }
+            DeckText { width: parent.width; text: Qt.locale().standaloneMonthName(card.now.getMonth()); color: Theme.quiet; font.pixelSize: 15 }
         }
         WeatherIcon {
             id: sign
@@ -66,14 +66,14 @@ Column {
                     horizontalAlignment: Text.AlignHCenter
                     text: day.index === 0 ? qsTr("Today") : day.it.date ? Qt.locale().standaloneDayName(new Date(day.it.date).getDay(), Locale.ShortFormat) : ""
                     color: Theme.quiet
-                    font.pixelSize: 12
+                    font.pixelSize: 14
                 }
                 WeatherIcon { anchors.horizontalCenter: parent.horizontalCenter; code: day.it.code ?? 0; size: 24; tone: Theme.text }
                 DeckText {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: Math.round(day.it.high ?? 0) + "° " + Math.round(day.it.low ?? 0) + "°"
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                     font.weight: Font.DemiBold
                 }
             }
@@ -84,7 +84,7 @@ Column {
         visible: !Weather.place.name
         text: qsTr("Tap for weather, calendar and timers")
         color: Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         wrapMode: Text.Wrap
     }
     DeckText {
@@ -92,7 +92,7 @@ Column {
         visible: Timers.alarmAt > 0
         text: visible ? qsTr("Alarm %1").arg(Fmt.soon(Timers.alarmAt)) : ""
         color: Theme.accent
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
 }

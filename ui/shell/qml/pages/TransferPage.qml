@@ -56,21 +56,9 @@ Item {
 
     readonly property var placeNames: ({ games: qsTr("Games"), pictures: qsTr("Pictures"), music: qsTr("Music"), videos: qsTr("Videos"), documents: qsTr("Documents"), downloads: qsTr("Downloads") })
 
-    DeckButton {
-        id: back
-        x: Theme.margin
-        y: 10
-        width: 48
-        padding: 0
-        icon: "back"
-        Accessible.name: qsTr("To the files")
-        onClicked: page.openRequested("files")
-    }
-    Heading { anchors { left: back.right; leftMargin: 14; verticalCenter: back.verticalCenter } text: qsTr("From phone to deck and back"); font.pixelSize: 24 }
-
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Rectangle {
             id: frame
             x: 16; y: 16
@@ -131,8 +119,8 @@ Item {
             anchors { left: parent.left; right: parent.right; top: frame.bottom; margins: 16; topMargin: 12 }
             height: visible ? 40 : 0
             visible: Exchange.current.name !== undefined
-            DeckText { id: arrivingName; width: parent.width - 60; text: Exchange.current.name ?? ""; font.pixelSize: 15; font.weight: Font.DemiBold }
-            DeckText { anchors.right: parent.right; text: Fmt.percent(100 * (Exchange.current.done ?? 0) / Math.max(1, Exchange.current.total ?? 1)); font.pixelSize: 15 }
+            DeckText { id: arrivingName; width: parent.width - 60; text: Exchange.current.name ?? ""; font.pixelSize: 16; font.weight: Font.DemiBold }
+            DeckText { anchors.right: parent.right; text: Fmt.percent(100 * (Exchange.current.done ?? 0) / Math.max(1, Exchange.current.total ?? 1)); font.pixelSize: 16 }
             SlashMeter { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 14; bars: 48; value: (Exchange.current.done ?? 0) / Math.max(1, Exchange.current.total ?? 1); limits: [0, 0, 1.1] }
         }
         ListView {
@@ -158,8 +146,8 @@ Item {
                 Accessible.name: one.name ?? ""
                 Keys.onReturnPressed: show()
                 Rectangle { x: 6; width: parent.width - 12; height: 1; color: Theme.line }
-                DeckText { anchors { left: parent.left; leftMargin: 8; right: where.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: row.one.name ?? ""; font.pixelSize: 15; font.weight: Font.DemiBold }
-                DeckText { id: where; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: (page.placeNames[row.one.place] ?? "") + (row.one.console ? ", " + row.one.console : ""); color: Theme.quiet; font.pixelSize: 14 }
+                DeckText { anchors { left: parent.left; leftMargin: 8; right: where.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: row.one.name ?? ""; font.pixelSize: 16; font.weight: Font.DemiBold }
+                DeckText { id: where; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: (page.placeNames[row.one.place] ?? "") + (row.one.console ? ", " + row.one.console : ""); color: Theme.quiet; font.pixelSize: 15 }
                 Tap { onHit: row.show() }
             }
         }
@@ -171,14 +159,13 @@ Item {
             height: Math.max(66, words.height + 24)
             radius: Theme.buttonRadius
             color: Theme.raised
-            border.color: Theme.line
             Glyph { id: mark; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } name: page.hurdle?.icon ?? "info"; size: 26; tone: Theme.accent }
             Column {
                 id: words
                 anchors { left: mark.right; leftMargin: 14; right: remedy.visible ? remedy.left : parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 spacing: 2
-                DeckText { width: parent.width; text: page.hurdle?.title ?? ""; font.weight: Font.DemiBold; font.pixelSize: 15; wrapMode: Text.Wrap; elide: Text.ElideNone }
-                DeckText { width: parent.width; text: page.hurdle?.text ?? ""; color: Theme.quiet; font.pixelSize: 14; wrapMode: Text.Wrap; elide: Text.ElideNone }
+                DeckText { width: parent.width; text: page.hurdle?.title ?? ""; font.weight: Font.DemiBold; font.pixelSize: 16; wrapMode: Text.Wrap; elide: Text.ElideNone }
+                DeckText { width: parent.width; text: page.hurdle?.text ?? ""; color: Theme.quiet; font.pixelSize: 15; wrapMode: Text.Wrap; elide: Text.ElideNone }
             }
             DeckButton {
                 id: remedy
@@ -195,9 +182,10 @@ Item {
     Column {
         id: side
         anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
-        width: 316
+        width: 300
         spacing: 8
         SwitchRow {
+            floating: true
             width: parent.width
             label: qsTr("Sort what arrives")
             detail: qsTr("By kind, games by console")
@@ -215,7 +203,7 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.2
                 color: Theme.quiet
-                font.pixelSize: 15
+                font.pixelSize: 16
                 text: qsTr("Choose files, then “More” and “To the phone”. They show up here and in the browser of the phone.")
             }
             ListView {
@@ -234,7 +222,7 @@ Item {
                     height: 46
                     radius: Theme.buttonRadius
                     color: Theme.raised
-                    DeckText { anchors { left: parent.left; leftMargin: 12; right: gone.left; verticalCenter: parent.verticalCenter } text: offer.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold }
+                    DeckText { anchors { left: parent.left; leftMargin: 12; right: gone.left; verticalCenter: parent.verticalCenter } text: offer.modelData.name; font.pixelSize: 16; font.weight: Font.DemiBold }
                     DeckButton { id: gone; anchors { right: parent.right; verticalCenter: parent.verticalCenter } width: 46; height: 44; padding: 0; icon: "close"; color: "transparent"; border.width: 0; Accessible.name: qsTr("Remove %1").arg(offer.modelData.name); onClicked: Exchange.withdraw(offer.modelData.path) }
                 }
             }

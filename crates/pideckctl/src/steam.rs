@@ -346,8 +346,8 @@ fn begin(address: Option<&str>) -> Result<()> {
     ensure!(
         page_size() == 4096,
         say(
-            "Steam braucht den Kernel mit 4K-Seiten. Du findest ihn in Pi-Deck unter Tuning, Takt.\nEr gilt zuerst nur für einen Start.",
-            "Steam needs the kernel with 4K pages. In Pi-Deck it is under Tuning, Clock.\nIt only counts for one start at first."
+            "Steam braucht den Kernel mit 4K-Seiten. Du findest ihn in Pi-Deck unter System, Leistung, Eigene.\nEr gilt zuerst nur für einen Start.",
+            "Steam needs the kernel with 4K pages. In Pi-Deck it is under System, Performance, Your own.\nIt only counts for one start at first."
         )
     );
     if fresh {

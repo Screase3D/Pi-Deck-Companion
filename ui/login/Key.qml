@@ -9,14 +9,16 @@ Rectangle {
     property string label: text
     property bool strong: false
     property bool on: false
+    // Lies on the picture, or on something else that is dark.
+    property color ground: "#B0141312"
     signal used
 
     width: 48
     height: 48
-    radius: 8
-    color: strong || on ? (touch.pressed ? "#F2A277" : "#E8703A") : touch.pressed ? "#45423C" : "#2B2A27"
-    border.color: activeFocus ? "#FAF9F5" : strong || on ? "#E8703A" : "#45423C"
-    border.width: activeFocus ? 2 : 1
+    radius: 16
+    color: strong || on ? (touch.pressed ? "#F2A277" : "#E8703A") : touch.pressed ? "#55524D" : ground
+    border.color: activeFocus ? "#FAF9F5" : "transparent"
+    border.width: 2
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: label

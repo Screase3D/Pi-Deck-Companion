@@ -54,6 +54,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 480
@@ -104,7 +105,7 @@ Item {
                     visible: !entry.modelData.heading
                     radius: Theme.buttonRadius
                     color: Theme.raised
-                    border.color: entry.modelData.marked ? Theme.accent : Theme.line
+                    border { color: entry.modelData.marked ? Theme.accent : "transparent"; width: 2 }
                 }
                 Glyph {
                     id: glyph
@@ -129,7 +130,7 @@ Item {
                         visible: !!entry.modelData.detail
                         text: entry.modelData.detail ?? ""
                         color: Theme.quiet
-                        font.pixelSize: 13
+                        font.pixelSize: 14
                     }
                 }
                 Tap {

@@ -8,7 +8,6 @@ Item {
     property bool shown: false
     signal openRequested(string id)
     signal launchRequested(string id)
-    signal menuRequested(string title, string text, var entries, var callback, var refused)
     signal moreRequested(var program)
 
     // One of `kinds`, or `recent`, or empty for all.
@@ -39,57 +38,64 @@ Item {
             return words.every(w => all.includes(w));
         });
     }
-    function chooseKind(): void {
-        menuRequested(qsTr("Which programs?"), "", kinds.map(k => ({ kind: k, count: ofKind(k.id).length })).filter(k => k.count > 0 || k.kind.id === "")
-            .map(k => ({ id: k.kind.id, icon: k.kind.icon, label: k.kind.label + " · " + k.count, marked: k.kind.id === page.kind })), id => {
-            search.text = "";
-            page.kind = id;
-        }, null);
-    }
     readonly property var hints: [
         { key: "Enter", label: qsTr("Start") },
         { key: "F", label: qsTr("More, or hold with the finger") },
         { key: "Esc", label: qsTr("Back") }
     ]
     // The first program rather than the search above it.
-    readonly property Item entry: (grid.count > 0 && grid.contentHeight > 0 ? grid.itemAtIndex(0)?.tile : null) ?? kindButton
+    readonly property Item entry: (grid.count > 0 && grid.contentHeight > 0 ? grid.itemAtIndex(0)?.tile : null) ?? chips.itemAtIndex(0)
     readonly property string note: qsTr("%n program(s)", "", found.length)
 
-    Row {
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 10
+    ListView {
+        id: chips
+        anchors { left: parent.left; right: search.left; rightMargin: 12; top: parent.top; topMargin: Theme.top - 4 }
+        height: 56
+        orientation: ListView.Horizontal
+        leftMargin: Theme.margin
+        rightMargin: 8
         spacing: 8
-        DeckButton {
-            id: kindButton
-            objectName: "kindButton"
-            height: 48
-            readonly property var chosen: page.kinds.find(k => k.id === page.kind)
-            icon: chosen.icon
-            text: chosen.label
-            Accessible.description: qsTr("Which programs?")
-            onClicked: page.chooseKind()
+        clip: true
+        keyNavigationEnabled: false
+        boundsBehavior: Flickable.StopAtBounds
+        cacheBuffer: 2000
+        // Kinds without a program stay away.
+        model: page.kinds.filter(k => k.id === "" || page.ofKind(k.id).length > 0)
+        delegate: DeckButton {
+            required property var modelData
+            y: 4
+            floating: true
+            icon: modelData.icon
+            text: modelData.label
+            selected: page.kind === modelData.id && search.text === ""
+            onClicked: {
+                search.text = "";
+                page.kind = modelData.id;
+            }
         }
-        TextField {
-            id: search
-            objectName: "programSearch"
-            width: 210
-            height: 48
-            placeholder: qsTr("Search")
-            onAccepted: if (page.found.length > 0) page.launchRequested(page.found[0].id)
-        }
+    }
+    TextField {
+        id: search
+        objectName: "programSearch"
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
+        width: 200
+        height: 48
+        floating: true
+        placeholder: qsTr("Search")
+        onAccepted: if (page.found.length > 0) page.launchRequested(page.found[0].id)
     }
 
     GridView {
         id: grid
         // The margins leave room for the focus ring, which is clipped too.
-        anchors { fill: parent; topMargin: 60; leftMargin: Theme.margin - 8; rightMargin: Theme.margin - 12 }
+        anchors { fill: parent; topMargin: Theme.top + 56; leftMargin: Theme.margin - 8; rightMargin: Theme.margin - 14 }
         topMargin: 8
         leftMargin: 8
-        bottomMargin: 12
+        bottomMargin: Theme.bottom - 14
         clip: true
         readonly property int columns: Math.max(4, Math.floor((width - 8) / 165))
         cellWidth: Math.floor((width - 8) / columns)
-        cellHeight: 148
+        cellHeight: 150
         keyNavigationEnabled: false
         cacheBuffer: 4000
         model: page.found
@@ -100,7 +106,7 @@ Item {
             property alias tile: tile
             AppTile {
                 id: tile
-                anchors { fill: parent; rightMargin: 12; bottomMargin: 12 }
+                anchors { fill: parent; rightMargin: 14; bottomMargin: 14 }
                 program: parent.modelData
                 running: Desk.windows.some(w => w.program === program.id)
                 pinned: Prefs.pinned.includes(program.id)

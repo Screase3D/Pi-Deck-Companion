@@ -61,8 +61,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Rectangle {
             id: frame
             x: 16; y: 16
@@ -89,7 +88,7 @@ Item {
             Heading {
                 width: parent.width
                 text: Remote.link ? qsTr("Open it in a browser") : qsTr("The deck from elsewhere")
-                font.pixelSize: 24
+                font.pixelSize: 22
             }
             DeckText {
                 width: parent.width
@@ -97,7 +96,7 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.2
                 color: Theme.quiet
-                font.pixelSize: 15
+                font.pixelSize: 16
                 text: Remote.link ? qsTr("On a computer type the address, on a phone point the camera at the code. The first time the browser warns, because the deck vouches for itself. Go on anyway.")
                                   : qsTr("See and use this screen on a computer, or make your phone a touch pad, a keyboard and a controller. Nothing has to be installed there.")
             }
@@ -128,8 +127,8 @@ Item {
                     height: 30
                     visible: index < 3
                     Rectangle { x: 2; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 5; color: Theme.accent }
-                    DeckText { anchors { left: parent.left; leftMargin: 22; right: what.left; rightMargin: 8; verticalCenter: parent.verticalCenter } text: parent.one.name ?? ""; font.pixelSize: 15; font.weight: Font.DemiBold }
-                    DeckText { id: what; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: parent.one.kind === "screen" ? qsTr("sees the screen") : qsTr("connected"); color: Theme.quiet; font.pixelSize: 14 }
+                    DeckText { anchors { left: parent.left; leftMargin: 22; right: what.left; rightMargin: 8; verticalCenter: parent.verticalCenter } text: parent.one.name ?? ""; font.pixelSize: 16; font.weight: Font.DemiBold }
+                    DeckText { id: what; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: parent.one.kind === "screen" ? qsTr("sees the screen") : qsTr("connected"); color: Theme.quiet; font.pixelSize: 15 }
                 }
             }
         }
@@ -140,14 +139,13 @@ Item {
             height: Math.max(66, words.height + 24)
             radius: Theme.buttonRadius
             color: Theme.raised
-            border.color: Theme.line
             Glyph { id: mark; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } name: page.hurdle?.icon ?? "info"; size: 26; tone: Theme.accent }
             Column {
                 id: words
                 anchors { left: mark.right; leftMargin: 14; right: remedy.visible ? remedy.left : parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 spacing: 2
-                DeckText { width: parent.width; text: page.hurdle?.title ?? ""; font.weight: Font.DemiBold; font.pixelSize: 15; wrapMode: Text.Wrap; elide: Text.ElideNone }
-                DeckText { width: parent.width; text: page.hurdle?.text ?? ""; color: Theme.quiet; font.pixelSize: 14; wrapMode: Text.Wrap; elide: Text.ElideNone }
+                DeckText { width: parent.width; text: page.hurdle?.title ?? ""; font.weight: Font.DemiBold; font.pixelSize: 16; wrapMode: Text.Wrap; elide: Text.ElideNone }
+                DeckText { width: parent.width; text: page.hurdle?.text ?? ""; color: Theme.quiet; font.pixelSize: 15; wrapMode: Text.Wrap; elide: Text.ElideNone }
             }
             DeckButton {
                 id: remedy
@@ -164,9 +162,10 @@ Item {
     Column {
         id: side
         anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
-        width: 316
+        width: 300
         spacing: 8
         SwitchRow {
+            floating: true
             id: toggle
             objectName: "remote"
             width: parent.width
@@ -187,7 +186,7 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.2
                 color: Theme.quiet
-                font.pixelSize: 15
+                font.pixelSize: 16
                 text: qsTr("Whoever has entered the code once may come back without it. You can take that away here.")
             }
             ListView {
@@ -208,8 +207,8 @@ Item {
                     color: Theme.raised
                     Column {
                         anchors { left: parent.left; leftMargin: 12; right: gone.left; verticalCenter: parent.verticalCenter }
-                        DeckText { width: parent.width; text: device.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold }
-                        DeckText { width: parent.width; text: Fmt.moment(device.modelData.last * 1000); color: Theme.quiet; font.pixelSize: 13 }
+                        DeckText { width: parent.width; text: device.modelData.name; font.pixelSize: 16; font.weight: Font.DemiBold }
+                        DeckText { width: parent.width; text: Fmt.moment(device.modelData.last * 1000); color: Theme.quiet; font.pixelSize: 14 }
                     }
                     DeckButton {
                         id: gone

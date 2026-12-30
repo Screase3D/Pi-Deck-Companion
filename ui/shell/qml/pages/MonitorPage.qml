@@ -34,14 +34,13 @@ Item {
             text: parent.value
             font.family: Theme.display
             font.weight: Font.Bold
-            font.pixelSize: 15
+            font.pixelSize: 16
         }
     }
 
     Panel {
         id: load
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         Item {
             id: numbers
@@ -115,9 +114,8 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: load.top }
-        width: 316
-        height: 422
+        anchors { right: parent.right; rightMargin: Theme.margin; top: load.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        width: 300
         Column {
             x: 16; y: 14
             width: parent.width - 32

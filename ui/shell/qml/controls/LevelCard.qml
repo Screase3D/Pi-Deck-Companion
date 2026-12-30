@@ -18,9 +18,8 @@ Rectangle {
     signal picked
 
     radius: Theme.buttonRadius
-    color: area.pressed ? Theme.raised : Theme.surface
-    border.width: chosen ? 2 : 1
-    border.color: chosen ? Theme.accent : Theme.line
+    color: Theme.raised
+    border { color: chosen ? Theme.accent : "transparent"; width: 2 }
     clip: true
     activeFocusOnTab: true
     Accessible.role: Accessible.RadioButton
@@ -45,22 +44,22 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: Theme.normal } }
     }
     DeckText {
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; topMargin: 11 }
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 11; topMargin: 10 }
         text: card.title
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
     Column {
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12; bottomMargin: 10 }
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 11; bottomMargin: 10 }
         spacing: 0
         Row {
-            spacing: 5
+            spacing: 3
             DeckText {
                 id: number
                 text: card.value
                 font.family: Theme.display
                 font.weight: Font.ExtraBold
-                font.pixelSize: 32
+                font.pixelSize: 30
                 font.letterSpacing: -1
             }
             DeckText {
@@ -68,10 +67,10 @@ Rectangle {
                 visible: card.unit !== ""
                 text: card.unit
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
-        DeckText { width: parent.width; text: card.note; color: Theme.quiet; font.pixelSize: 13 }
+        DeckText { width: parent.width; text: card.note; color: Theme.quiet; font.pixelSize: 14 }
     }
     Rectangle {
         anchors { left: parent.left; leftMargin: 10; top: parent.top; topMargin: 34 }
@@ -86,7 +85,7 @@ Rectangle {
             width: Math.min(implicitWidth, parent.width - 10)
             text: card.badge
             color: card.running ? Theme.accentText : Theme.quiet
-            font.pixelSize: 12
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
     }

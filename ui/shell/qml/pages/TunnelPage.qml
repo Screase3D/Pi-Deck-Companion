@@ -77,8 +77,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Column {
             anchors { fill: parent; margins: 14 }
             spacing: 8
@@ -116,7 +115,7 @@ Item {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
             lineHeight: 1.25
-            font.pixelSize: 15
+            font.pixelSize: 16
             color: Theme.quiet
             text: page.purpose
         }
@@ -140,9 +139,8 @@ Item {
     }
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         width: 340
-        height: 422
         Column {
             x: 16; y: 14
             width: parent.width - 32
@@ -169,7 +167,7 @@ Item {
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
                 lineHeight: 1.2
-                font.pixelSize: 14
+                font.pixelSize: 15
                 color: Theme.quiet
                 text: qsTr("What you switch by hand counts until the deck changes the network. If a Wi-Fi first shows a page to log in, the tunnel waits for it.")
             }

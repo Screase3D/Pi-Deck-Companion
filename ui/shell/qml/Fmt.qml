@@ -45,6 +45,10 @@ QtObject {
     function bytes(size: var): string {
         return size >= 1e9 ? unit(size / 1e9, size < 1e10 ? 1 : 0, "GB") : size >= 1e6 ? unit(size / 1e6, 0, "MB") : size >= 1000 ? unit(size / 1e3, 0, "kB") : unit(size, 0, "B");
     }
+    // Large numbers do without the letter.
+    function degrees(value: var): string {
+        return value === undefined || value === null ? none : Math.round(value) + "°";
+    }
     function gigabytes(megabytes: var): string {
         return megabytes === undefined || megabytes === null ? none : unit(megabytes / 1024, 1, "GB");
     }
@@ -475,9 +479,9 @@ QtObject {
         case "undo/not-undone": return qsTr("The way back did not work.");
         case "undo/damaged": return qsTr("The history is damaged.");
         case "trial/no-config": return qsTr("No config.txt was found.");
-        case "trial/never": return qsTr("Never used so far, see Tuning, Clock.");
+        case "trial/never": return qsTr("Never used so far, see System, Performance.");
         case "watchdog/none": return qsTr("Not found.");
-        case "watchdog/off": return qsTr("Off, see Tuning, Optimise.");
+        case "watchdog/off": return qsTr("Off, see System, Optimise.");
         case "ssd/no-ssd": return qsTr("None found.");
         case "ssd/no-readings": return qsTr("Does not tell everything.");
         case "ssd/hot": return qsTr("Gets hot.");
@@ -502,7 +506,7 @@ QtObject {
         case "graphics/software": return qsTr("The processor draws, not the GPU.");
         case "graphics/slow": return qsTr("Not smooth.");
         case "load/heavy": return qsTr("Needs more than it should.");
-        case "speed/lower": return qsTr("It does not reach the clock that is set, see Tuning, Performance.");
+        case "speed/lower": return qsTr("It does not reach the clock that is set, see System, Performance.");
         case "speed/wrong": return qsTr("The processor makes mistakes at this clock!");
         case "speed/seen": return qsTr("The measurement did not work.");
         case "controller/none": return qsTr("None connected.");
@@ -576,7 +580,7 @@ QtObject {
         case "bootloader-old": return { title: qsTr("The bootloader is old"), detail: qsTr("A newer one makes the memory faster: \"sudo rpi-eeprom-update -a\" in the terminal, then a restart.") };
         case "ssd-slow": return { title: qsTr("The SSD is connected more slowly than it could be"), detail: qsTr("PCIe Gen %1 instead of Gen %2. Usually the flat cable does not sit right.").arg(a.link).arg(a.wanted) };
         case "no-trim": return { title: qsTr("The SSD is never tidied up"), detail: qsTr("Once a week the system should tell it what is not needed any more. It stays fast that way.") };
-        case "halt-draw": return { title: qsTr("Switched off, the deck still draws power"), detail: qsTr("About a watt. Tuning, Optimise shows how the bootloader cuts it.") };
+        case "halt-draw": return { title: qsTr("Switched off, the deck still draws power"), detail: qsTr("About a watt. System, Optimise shows how the bootloader cuts it.") };
         case "time-unsynced": return { title: qsTr("The time is not set"), detail: a.asks === false ? qsTr("Nothing here asks the internet for it.") : qsTr("It comes from the internet. Is the deck online?") };
         }
         return { title: finding.text, detail: "" };

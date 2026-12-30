@@ -14,12 +14,11 @@ Item {
     ]
     // Somebody else has the address as well.
     readonly property bool shared: Daemon.findings.some(f => f.kind === "address-conflict")
-    readonly property string note: Network.scanning ? qsTr("Looking for networks …") : ""
+    readonly property string going: Network.scanning ? qsTr("Looking for networks …") : ""
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         WifiList {
             id: list
             objectName: "wifiList"
@@ -31,9 +30,8 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
-        width: 316
-        height: 422
+        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        width: 300
         Column {
             id: facts
             x: 16; y: 14
@@ -60,7 +58,7 @@ Item {
             elide: Text.ElideNone
             lineHeight: 1.2
             color: Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
             text: qsTr("The password lies with the desktop. Without the desktop the deck could not connect by itself.")
         }
         Column {

@@ -231,6 +231,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 - 14 * (1 - box.opacity) }
         width: 720
         height: Math.min(544, head.height + (box.entries.length > 0 ? list.contentHeight + 12 : 0) + tips.height)
@@ -316,7 +317,7 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     text: row.modelData.detail ?? ""
                     color: Theme.quiet
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                 }
                 Tap { enabled: !row.modelData.idle; onHit: box.pick(row.modelData) }
             }

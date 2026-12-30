@@ -72,7 +72,7 @@ QtObject {
             if (Mind.busy)
                 return Fmt.mindPhase(Mind.phase, "").title;
             // How much of the memory it takes right now.
-            return Mind.loaded !== "" ? qsTr("awake · %1").arg(Fmt.gigabytes(model?.memory ?? 0)) : Mind.name !== "" ? qsTr("hears its name") : qsTr("asleep");
+            return Mind.loaded !== "" ? qsTr("%1 RAM").arg(Fmt.gigabytes(model?.memory ?? 0)) : Mind.name !== "" ? qsTr("hears its name") : qsTr("asleep");
         case "media": return Player.artist;
         case "timers": return Timers.list.length > 0 ? Fmt.countdown(Math.max(0, Math.round((Timers.list[0].ends - time.getTime()) / 1000))) : Fmt.soon(Timers.alarmAt);
         case "controller": return Controllers.charge >= 0 ? Fmt.percent(Controllers.charge) : "";

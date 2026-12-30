@@ -13,9 +13,8 @@ Rectangle {
     signal toggled
 
     radius: Theme.radius
-    color: on ? Theme.raised : Theme.surface
-    border.color: on ? Theme.accent : Theme.line
-    border.width: on ? 2 : 1
+    color: Theme.pane
+    border { color: on ? Theme.accent : "transparent"; width: 2 }
     opacity: done ? 0.6 : 1
     scale: tap.down ? 0.97 : 1
     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
@@ -51,7 +50,7 @@ Rectangle {
         anchors { left: sign.right; leftMargin: 12; right: mark.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 2
         DeckText { width: parent.width; text: tile.name; font.pixelSize: 16; font.weight: Font.DemiBold }
-        DeckText { width: parent.width; text: tile.done ? qsTr("Already there") : tile.about; color: Theme.quiet; font.pixelSize: 13 }
+        DeckText { width: parent.width; text: tile.done ? qsTr("Already there") : tile.about; color: Theme.quiet; font.pixelSize: 14 }
     }
     Rectangle {
         id: mark

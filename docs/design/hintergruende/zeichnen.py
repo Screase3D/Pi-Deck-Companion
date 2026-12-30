@@ -647,7 +647,14 @@ def render(text, png):
     subprocess.run(["rsvg-convert", "-o", png], input=text.encode(), check=True)
 
 
+def calm(png, name):
+    # Lies behind the pages, blurred, so few pixels are enough.
+    subprocess.run(["convert", png, "-resize", "384x", "-blur", "0x11", "-strip", "-quality", "92", OUT / f"{name}-calm.jpg"], check=True)
+
+
 def main():
+    # The sea was drawn on its own, only its blurred copy is made here.
+    calm(OUT / "sea.jpg", "sea")
     wanted = sys.argv[1:] or list(SCENES)
     with tempfile.TemporaryDirectory() as tmp:
         for name in wanted:
@@ -665,6 +672,7 @@ def main():
                 print(name, part, x, y, w, h)
             render(svg(W, H, defs, whole), png)
             subprocess.run(["convert", png, "-resize", "320x", "-quality", "86", OUT / f"{name}-small.jpg"], check=True)
+            calm(png, name)
             if name == "slashes":
                 # The login screen shows it without anything moving.
                 subprocess.run(["convert", png, "-quality", "88", LOGIN], check=True)

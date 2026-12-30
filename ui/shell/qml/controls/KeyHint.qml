@@ -18,13 +18,13 @@ Row {
             anchors.centerIn: parent
             font.family: Theme.display
             font.weight: Font.Medium
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
     }
     DeckText {
         id: text
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
     }
 }

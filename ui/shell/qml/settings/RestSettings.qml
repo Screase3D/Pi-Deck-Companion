@@ -50,11 +50,12 @@ Column {
         onPicked: value => Prefs.dimAfter = value
     }
     Panel {
+        inner: true
         width: parent.width
         height: 148
         enabled: Prefs.dimAfter > 0
         opacity: enabled ? 1 : 0.45
-        DeckText { x: 14; y: 10; text: qsTr("While it is dark"); font.pixelSize: 15; font.weight: Font.Medium }
+        DeckText { x: 14; y: 10; text: qsTr("While it is dark"); font.pixelSize: 16; font.weight: Font.Medium }
         ListView {
             id: faces
             objectName: "clockFaces"
@@ -139,6 +140,7 @@ Column {
         onPicked: value => Prefs.offAfter = value
     }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: rest.lockable
         label: qsTr("Lock with the screen off")

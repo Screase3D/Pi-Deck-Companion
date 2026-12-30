@@ -9,6 +9,7 @@ Column {
     spacing: 8
 
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Controller")
         detail: qsTr("Cross and buttons lead through Pi-Deck, the one in the middle opens the quick menu")
@@ -16,6 +17,7 @@ Column {
         onToggled: Prefs.controller = !on
     }
     SwitchRow {
+        plain: true
         width: parent.width
         enabled: Prefs.controller
         label: qsTr("The right button confirms")
@@ -23,10 +25,11 @@ Column {
         on: Prefs.controllerSwap
         onToggled: Prefs.controllerSwap = !on
     }
-    Heading { text: qsTr("Connected"); height: 30 }
+    Heading { leftPadding: 14; text: qsTr("Connected"); height: 30 }
     Repeater {
         model: Controllers.devices
         Panel {
+            inner: true
             id: pad
             required property var modelData
             width: pads.width
@@ -40,7 +43,7 @@ Column {
                 anchors { left: parent.left; leftMargin: 216; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 DeckText { width: parent.width; text: pad.modelData.name; font.weight: Font.DemiBold }
-                DeckText { width: parent.width; text: qsTr("Layout as on %1").arg(ControllerMaps.makers[pad.modelData.family] ?? "Xbox") + (pad.modelData.family === "steam" && Controllers.charge >= 0 ? ", " + (Controllers.charging ? qsTr("charging, %1") : qsTr("battery %1")).arg(Fmt.percent(Controllers.charge)) : ""); color: Theme.quiet; font.pixelSize: 14 }
+                DeckText { width: parent.width; text: qsTr("Layout as on %1").arg(ControllerMaps.makers[pad.modelData.family] ?? "Xbox") + (pad.modelData.family === "steam" && Controllers.charge >= 0 ? ", " + (Controllers.charging ? qsTr("charging, %1") : qsTr("battery %1")).arg(Fmt.percent(Controllers.charge)) : ""); color: Theme.quiet; font.pixelSize: 15 }
                 DeckButton { height: 44; text: qsTr("Try it out"); onClicked: pads.owner.controllerRequested("", pad.modelData.name) }
             }
         }
@@ -55,6 +58,7 @@ Column {
     }
 
     SwitchRow {
+        plain: true
         width: parent.width
         visible: Controllers.devices.some(d => d.family === "steam")
         label: qsTr("Pads are a mouse")
@@ -63,8 +67,9 @@ Column {
         onToggled: Prefs.controllerPads = !on
     }
 
-    Heading { visible: Desk.alone || Session.simulated; text: qsTr("In other programs"); height: 30 }
+    Heading { leftPadding: 14; visible: Desk.alone || Session.simulated; text: qsTr("In other programs"); height: 30 }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: Desk.alone || Session.simulated
         label: qsTr("Mouse in programs")
@@ -73,6 +78,7 @@ Column {
         onToggled: Prefs.controllerMouse = !on
     }
     Panel {
+        inner: true
         width: parent.width
         height: 58
         visible: Desk.alone || Session.simulated

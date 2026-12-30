@@ -22,7 +22,7 @@ Item {
             width: parent.width
             text: stepper.label
             color: Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
         }
         Heading { text: stepper.value }
     }
@@ -32,6 +32,7 @@ Item {
         spacing: Theme.buttonGap
         DeckButton {
             id: lessButton
+            objectName: "less"
             width: 52; height: 52
             text: "−"
             fontSize: 24
@@ -41,6 +42,7 @@ Item {
         }
         DeckButton {
             id: moreButton
+            objectName: "more"
             width: 52; height: 52
             text: "+"
             fontSize: 24

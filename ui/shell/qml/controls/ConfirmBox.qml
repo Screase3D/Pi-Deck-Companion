@@ -62,6 +62,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 460

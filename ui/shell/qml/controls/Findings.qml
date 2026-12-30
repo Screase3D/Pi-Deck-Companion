@@ -48,8 +48,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; right: side.left; rightMargin: Theme.gap; top: parent.top }
-        height: 374
+        anchors { left: parent.left; right: side.left; rightMargin: Theme.gap; top: parent.top; bottom: parent.bottom }
         Heading {
             x: 16; y: 14
             text: Daemon.checking && !page.report.time ? qsTr("Looking …")
@@ -59,7 +58,7 @@ Item {
             objectName: "hiddenOnes"
             anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 7 }
             height: 38
-            fontSize: 14
+            fontSize: 15
             padding: 12
             visible: Daemon.hiddenFindings.length > 0
             icon: page.hiddenOnes ? "back" : "eye-off"
@@ -91,7 +90,7 @@ Item {
                     anchors { left: parent.left; leftMargin: 34; right: button.visible ? button.left : clear.visible ? clear.left : hide.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     spacing: 3
                     DeckText { width: parent.width; text: row.words.title; font.weight: Font.DemiBold }
-                    DeckText { width: parent.width; text: row.words.detail; color: Theme.quiet; font.pixelSize: 14; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.95 }
+                    DeckText { width: parent.width; text: row.words.detail; color: Theme.quiet; font.pixelSize: 15; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.95 }
                 }
                 DeckButton {
                     id: button
@@ -139,9 +138,8 @@ Item {
     }
     Panel {
         id: side
-        anchors { right: parent.right; top: main.top }
+        anchors { right: parent.right; top: main.top; bottom: main.bottom }
         width: 300
-        height: 374
         Column {
             x: 16; y: 14
             width: parent.width - 32
@@ -153,8 +151,8 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.2
                 color: Theme.quiet
-                font.pixelSize: 14
-                text: qsTr("Readings, logs and settings are compared with what a healthy deck shows.")
+                font.pixelSize: 15
+                text: qsTr("Fixed rules compare readings, logs and settings with what a healthy deck shows. No AI is involved.")
             }
             Repeater {
                 model: [
@@ -167,7 +165,7 @@ Item {
                     width: side.width - 32
                     height: Math.max(24, said.height)
                     Glyph { y: 1; name: way.modelData.icon; size: 20; tone: Theme.accent }
-                    DeckText { id: said; x: 32; width: parent.width - 32; text: way.modelData.text; wrapMode: Text.Wrap; elide: Text.ElideNone; lineHeight: 1.2; font.pixelSize: 14 }
+                    DeckText { id: said; x: 32; width: parent.width - 32; text: way.modelData.text; wrapMode: Text.Wrap; elide: Text.ElideNone; lineHeight: 1.2; font.pixelSize: 15 }
                 }
             }
         }

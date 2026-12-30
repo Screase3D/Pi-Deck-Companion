@@ -4,16 +4,20 @@ import PiDeck
 Rectangle {
     id: row
 
+    // Lies on the background and not on a panel.
+    property bool floating: false
+    // One of a list, with a line below instead of a box around it.
+    property bool plain: false
     property string label
     // Smaller second line.
     property string detail
     property bool on: false
     signal toggled
 
-    implicitHeight: detail ? 62 : Theme.touch
+    implicitHeight: Math.max(plain ? 64 : detail ? 62 : Theme.touch, words.implicitHeight + 16)
+    Rectangle { visible: row.plain; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
     radius: Theme.buttonRadius
-    color: Theme.raised
-    border.color: Theme.line
+    color: row.plain ? "transparent" : row.floating ? Theme.pane : Theme.raised
     opacity: enabled ? 1 : 0.45
     scale: tap.down ? 0.985 : 1
     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
@@ -31,20 +35,25 @@ Rectangle {
         }
     }
     Column {
+        id: words
         anchors { left: parent.left; leftMargin: 14; right: state.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
         DeckText {
             width: parent.width
             text: row.label
-            font.pixelSize: 15
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            font.pixelSize: 16
             font.weight: Font.Medium
         }
         DeckText {
             width: parent.width
             visible: text !== ""
             text: row.detail
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             color: Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
     }
     DeckText {
@@ -52,7 +61,7 @@ Rectangle {
         anchors { right: toggle.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
         text: row.on ? qsTr("On") : qsTr("Off")
         color: row.on ? Theme.accent : Theme.quiet
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
     }
     Item {

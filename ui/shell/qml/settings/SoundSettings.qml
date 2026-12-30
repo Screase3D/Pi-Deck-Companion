@@ -24,7 +24,7 @@ Column {
         width: sound.width
         spacing: 8
         visible: entries.length > 0
-        Heading { text: group.title; height: 30 }
+        Heading { leftPadding: 14; topPadding: 4; text: group.title; height: 34 }
         Repeater {
             model: group.entries.length
             DeviceRow {
@@ -48,6 +48,7 @@ Column {
     Devices { title: qsTr("Sound goes to"); entries: Mixer.outputs }
     Devices { title: qsTr("Sound comes from"); entries: Mixer.inputs; limit: Mixer.loudestInput }
     MicrophoneTest {
+        inner: true
         width: parent.width
         visible: Mixer.inputs.length > 0
         source: Mixer.inputs.find(i => i.chosen) ?? null

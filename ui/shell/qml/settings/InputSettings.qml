@@ -11,7 +11,7 @@ Column {
     spacing: 8
     Component.onCompleted: Layouts.load()
 
-    Heading { text: qsTr("Keyboard"); height: 30 }
+    Heading { leftPadding: 14; text: qsTr("Keyboard"); height: 30 }
     ActionRow {
         width: parent.width
         label: qsTr("Layout")
@@ -62,6 +62,7 @@ Column {
     TextField { width: parent.width; placeholder: qsTr("Try it here") }
 
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Remember what was copied")
         detail: qsTr("The last texts until you log out, with Super + V. Never the ones a password manager marks")
@@ -69,6 +70,7 @@ Column {
         onToggled: Prefs.clipHistory = !Prefs.clipHistory
     }
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Remember files")
         detail: qsTr("The search and the files offer what you used last")
@@ -78,8 +80,9 @@ Column {
             Prefs.openedFiles = [];
         }
     }
-    Heading { text: qsTr("Mouse and touchpad"); height: 30 }
+    Heading { leftPadding: 14; text: qsTr("Mouse and touchpad"); height: 30 }
     Panel {
+        inner: true
         width: parent.width
         height: 104
         SliderRow {
@@ -103,6 +106,7 @@ Column {
         }
     }
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Same speed all the time")
         detail: qsTr("The pointer moves exactly like the hand, better for games")
@@ -110,6 +114,7 @@ Column {
         onToggled: Prefs.pointerSteady = !on
     }
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("The page follows the fingers")
         detail: qsTr("Scrolling like on a phone")
@@ -117,6 +122,7 @@ Column {
         onToggled: Prefs.scrollNatural = !on
     }
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Swap left and right")
         on: Prefs.leftHanded

@@ -48,20 +48,12 @@ Item {
         onMoved: value => page.take({ [tuner.part]: Math.round(value * most) })
     }
 
-    DeckButton {
-        id: back
-        x: Theme.margin
-        y: 10
-        width: 48
-        padding: 0
-        icon: "back"
-        Accessible.name: qsTr("To the settings")
-        onClicked: page.openRequested("settings")
-    }
-    Heading { anchors { left: back.right; leftMargin: 14; verticalCenter: back.verticalCenter } text: qsTr("Colours of the screen"); font.pixelSize: 24 }
     Segmented {
         id: presets
-        anchors { right: parent.right; rightMargin: Theme.margin; verticalCenter: back.verticalCenter }
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        padding: 14
+        floating: true
         options: Tint.presets
         current: Tint.preset
         onPicked: value => page.take(Tint.presets.find(p => p.value === value).tint)
@@ -69,7 +61,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         TestPicture { anchors { fill: parent; margins: 14; bottomMargin: 70 } }
         DeckButton {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14 }
@@ -99,13 +91,13 @@ Item {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14 }
             visible: Session.simulated || Desk.range.now !== undefined
             spacing: 6
-            DeckText { text: qsTr("Levels on the HDMI cable"); font.pixelSize: 15; font.weight: Font.Medium }
+            DeckText { text: qsTr("Levels on the HDMI cable"); font.pixelSize: 16; font.weight: Font.Medium }
             Segmented {
                 width: parent.width
                 stretch: true
                 padding: 4
                 options: [
-                    { value: "automatic", label: qsTr("Automatic") },
+                    { value: "automatic", label: qsTr("Auto") },
                     { value: "full", label: "0–255" },
                     { value: "limited", label: "16–235" }
                 ]
@@ -117,7 +109,7 @@ Item {
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
                 color: Desk.range.now !== Desk.range.next ? Theme.accent : Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
                 text: Desk.range.now !== Desk.range.next ? qsTr("Applies the next time you log in or switch on.") : qsTr("If black looks grey, try 0–255. If dark parts drown, try 16–235.")
             }
         }

@@ -30,17 +30,13 @@ Item {
     Rectangle {
         id: frame
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: name.top; bottomMargin: 6 }
-        radius: 6
+        radius: 14
         color: Theme.raised
-        border.color: tile.selected ? Theme.accent : Theme.line
-        border.width: tile.selected ? 3 : 1
-        Image {
-            anchors { fill: parent; margins: tile.selected ? 5 : 2 }
+        border { color: tile.selected ? Theme.accent : "transparent"; width: 3 }
+        RoundPicture {
+            anchors { fill: parent; margins: tile.selected ? 5 : 0 }
             source: tile.source
-            sourceSize.width: 320
-            fillMode: Image.PreserveAspectCrop
-            autoTransform: true
-            asynchronous: true
+            radius: tile.selected ? 10 : 14
         }
         DeckText {
             anchors.centerIn: parent
@@ -58,7 +54,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: tile.label
         color: tile.selected ? Theme.text : Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: tile.selected ? Font.DemiBold : Font.Normal
     }
     Tap {

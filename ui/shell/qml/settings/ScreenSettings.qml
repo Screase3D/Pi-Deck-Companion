@@ -17,8 +17,9 @@ Column {
         return mode ? mode[0] + " × " + mode[1] + (mode[2] ? ", " + Fmt.unit(mode[2] / 1000, 0, "Hz") : "") : Fmt.none;
     }
 
-    Heading { visible: screen.several; text: screen.output.title || screen.output.name; height: 30 }
+    Heading { leftPadding: 14; visible: screen.several; text: screen.output.title || screen.output.name; height: 30 }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: screen.several
         label: qsTr("In use")

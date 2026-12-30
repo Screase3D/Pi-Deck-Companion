@@ -146,17 +146,19 @@ Item {
 
     DeckButton {
         id: back
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 8
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        width: 48
+        padding: 0
+        floating: true
         icon: "back"
-        text: qsTr("Back")
-        implicitHeight: 44
+        Accessible.name: qsTr("Back")
         onClicked: sheet.close()
     }
 
     Flickable {
         id: scroll
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 62; bottom: parent.bottom }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom }
         contentHeight: about.height + 24
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -189,7 +191,7 @@ Item {
                     DeckText {
                         width: parent.width
                         text: sheet.app.about || sheet.more.about || ""
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                         maximumLineCount: 2
                         wrapMode: Text.Wrap
                     }
@@ -198,7 +200,7 @@ Item {
                         visible: text !== ""
                         text: (sheet.more.by ?? "") + (sheet.source.verified ? " · ✓ " + qsTr("published by its makers") : "")
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                     }
                 }
             }
@@ -222,7 +224,7 @@ Item {
                     width: !visible ? 0 : Math.max(140, Math.min(340, picture.status === Image.Ready ? picture.implicitWidth / Math.max(1, picture.implicitHeight) * height : 300))
                     radius: Theme.buttonRadius
                     color: Theme.raised
-                    border.color: activeFocus ? Theme.accent : Theme.line
+                    border { color: activeFocus ? Theme.accent : "transparent"; width: 2 }
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: shot.modelData.text || qsTr("Picture %1").arg(shot.index + 1)
@@ -252,21 +254,21 @@ Item {
                 color: Theme.text
                 linkColor: Theme.text
                 font.family: Theme.body
-                font.pixelSize: 15
+                font.pixelSize: 16
                 lineHeight: 1.3
             }
             DeckText {
                 visible: !sheet.more.text && sheet.more.ready === false
                 text: qsTr("Looking for more about it …")
                 color: Theme.quiet
-                font.pixelSize: 15
+                font.pixelSize: 16
             }
         }
     }
 
     Column {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 62 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
         width: 308
         spacing: 14
         Panel {
@@ -289,7 +291,7 @@ Item {
                         height: 58
                         radius: Theme.buttonRadius
                         color: Theme.raised
-                        border.color: on ? Theme.accent : Theme.line
+                        border { color: on ? Theme.accent : "transparent"; width: 2 }
                         activeFocusOnTab: sheet.sources.length > 1
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: place.text
@@ -314,9 +316,9 @@ Item {
                                 readonly property bool exact: origin.on && (sheet.plan?.download ?? 0) > 0 && sheet.plan.exact === true
                                 readonly property real download: exact ? sheet.plan.download : origin.one.download ?? 0
                                 readonly property real disk: exact && sheet.plan.disk > 0 ? sheet.plan.disk : origin.size
-                                text: Store.stamp >= 0 && Store.has(origin.one.pick) ? qsTr("Installed") : download > 0 && disk > 0 ? qsTr("%1 to download, %2 on the disk").arg(Fmt.bytes(download)).arg(Fmt.bytes(disk)) : download > 0 ? qsTr("%1 to download").arg(Fmt.bytes(download)) : disk > 0 ? Fmt.bytes(disk) : "…"
+                                text: Store.stamp >= 0 && Store.has(origin.one.pick) ? qsTr("Installed") : download > 0 && disk > 0 ? qsTr("%1, installed %2").arg(Fmt.bytes(download)).arg(Fmt.bytes(disk)) : download > 0 ? qsTr("%1 to download").arg(Fmt.bytes(download)) : disk > 0 ? Fmt.bytes(disk) : "…"
                                 color: Theme.quiet
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                             }
                         }
                         Tap { onHit: sheet.picked = origin.one.pick }
@@ -330,7 +332,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: sheet.blocked ? Theme.errorText : Theme.quiet
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                 }
                 DeckButton {
                     id: action
@@ -366,7 +368,7 @@ Item {
                    sheet.more.old ? qsTr("Nobody looks after it any more.") : ""].filter(t => t !== "").join("\n").replace(/ · $/, "")
             color: Theme.quiet
             wrapMode: Text.Wrap
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
         DeckButton {
             visible: !!sheet.more.home
@@ -414,7 +416,7 @@ Item {
             anchors { left: parent.left; leftMargin: Theme.margin; right: turns.left; rightMargin: 16; verticalCenter: turns.verticalCenter }
             text: large.one?.text ?? ""
             color: Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
         }
         Row {
             id: turns

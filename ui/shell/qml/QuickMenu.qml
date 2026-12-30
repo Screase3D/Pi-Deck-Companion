@@ -1,7 +1,8 @@
 import QtQuick
 import PiDeck
 
-// Slides in from the right on every page.
+// Slides in from the edge over every page: what is open and what was said on one
+// side, the switches on the other.
 Item {
     id: menu
 
@@ -176,24 +177,104 @@ Item {
         NumberAnimation { duration: Theme.normal * 1.2; easing.type: Easing.OutCubic }
     }
 
-    Rectangle { anchors.fill: parent; color: Theme.ground; opacity: (Desk.alone ? 0.92 : 0.72) * menu.progress }
+    // Over another program there is nothing else to see, so the background of the
+    // pages takes its place.
+    Ground {
+        anchors.fill: parent
+        opacity: (Desk.alone ? 1 : 0.86) * Math.min(1, 1.4 * menu.progress)
+    }
     MouseArea { anchors.fill: parent; enabled: menu.shown; onClicked: menu.close() }
+
+    Item {
+        id: top
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 26; rightMargin: 20; topMargin: 14 }
+        height: 48
+        opacity: menu.progress
+        // Leads to the day, the weather and the timers.
+        Row {
+            id: watch
+            objectName: "menuClock"
+            spacing: 14
+            activeFocusOnTab: true
+            readonly property int focusMargin: 8
+            readonly property int radius: 14
+            property date now: new Date()
+            function lead(): void {
+                const window = menu.origin;
+                menu.leave();
+                menu.todayRequested(window);
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: hour.text
+            Accessible.description: qsTr("Day, weather and timers")
+            Keys.onReturnPressed: lead()
+            Keys.onEnterPressed: lead()
+            Timer { interval: 1000; repeat: true; running: menu.shown; triggeredOnStart: true; onTriggered: watch.now = new Date() }
+            DeckText {
+                id: hour
+                height: 48
+                verticalAlignment: Text.AlignVCenter
+                text: Qt.formatTime(watch.now, "hh:mm")
+                font.family: Theme.display
+                font.weight: Font.ExtraBold
+                font.pixelSize: 36
+                font.letterSpacing: -1
+            }
+            DeckText {
+                anchors.baseline: hour.baseline
+                text: watch.now.toLocaleDateString(Qt.locale(), Qt.locale().name.startsWith("de") ? "dddd, d. MMMM" : "dddd, d MMMM")
+                font.pixelSize: 17
+            }
+            WeatherIcon { anchors.verticalCenter: parent.verticalCenter; visible: Weather.now.temp !== undefined; code: Weather.now.code ?? 0; day: Weather.now.day ?? true; size: 26; tone: Theme.accent }
+            DeckText { anchors.baseline: hour.baseline; visible: Weather.now.temp !== undefined; text: Math.round(Weather.now.temp ?? 0) + "°"; font.pixelSize: 17; font.weight: Font.DemiBold }
+            // Not also the ground below, which closes the menu.
+            Tap { margin: 6; onHit: watch.lead() }
+        }
+        MouseArea { anchors.fill: watch; anchors.margins: -6; z: -1 }
+        Row {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 10
+            DeckButton {
+                visible: Desk.alone
+                width: 48
+                radius: 24
+                padding: 0
+                floating: true
+                icon: "paste"
+                Accessible.name: qsTr("Clipboard")
+                onClicked: {
+                    const window = menu.origin;
+                    menu.leave();
+                    menu.clipsRequested(window);
+                }
+            }
+            DeckButton {
+                width: 48
+                radius: 24
+                padding: 0
+                floating: true
+                icon: "close"
+                Accessible.name: qsTr("Close menu")
+                onClicked: menu.close()
+            }
+        }
+    }
 
     // What is open and what programs have said. Only known when there is no
     // desktop below.
-    Item {
+    Panel {
         id: aside
-        x: menu.leftSide ? sheet.width + 12 + Theme.margin : Theme.margin
-        width: parent.width - sheet.width - 12 - 2 * Theme.margin
-        anchors { top: parent.top; topMargin: 26; bottom: parent.bottom; bottomMargin: 26 }
+        x: menu.leftSide ? sheet.width + 34 : 20
+        width: parent.width - sheet.width - 54
+        anchors { top: top.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        radius: 28
         visible: Desk.alone
         opacity: menu.progress
         transform: Translate { x: (1 - menu.progress) * 40 * menu.inwards }
+        MouseArea { anchors.fill: parent }
         Flickable {
             id: lists
-            anchors { left: parent.left; right: parent.right; margins: -6; top: parent.top }
-            // No higher than needed, a touch below closes the menu.
-            height: Math.min(contentHeight, home.y - 12)
+            anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; top: parent.top; topMargin: 10; bottom: playing.visible ? playing.top : home.top; bottomMargin: 10 }
             contentWidth: width
             contentHeight: both.height + 12
             interactive: contentHeight > height
@@ -206,52 +287,19 @@ Item {
                 spacing: 10
                 Item {
                     width: parent.width
-                    height: 40
-                    Heading { id: opened; text: qsTr("Open"); font.pixelSize: 22; height: 40 }
+                    height: 44
+                    Heading { id: opened; text: qsTr("Open"); font.pixelSize: 20; height: 44; verticalAlignment: Text.AlignVCenter }
                     DeckButton {
                         objectName: "allSpaces"
-                        anchors { left: opened.right; leftMargin: 14; top: parent.top; topMargin: -4 }
-                        height: 40
+                        anchors { right: parent.right; top: parent.top }
+                        height: 44
                         visible: Desk.windows.length > 0
                         padding: 14
-                        fontSize: 14
+                        fontSize: 15
                         icon: "grid"
                         text: Desk.spaces > 1 ? qsTr("Workspace %1 of %2").arg(Desk.space).arg(Desk.spaces) : qsTr("Workspaces")
-                        MouseArea { anchors.fill: parent; z: -1 }
                         onClicked: menu.spacesRequested(menu.origin)
                     }
-                    // The time, for those who come from a program.
-                    Row {
-                        id: watch
-                        objectName: "menuClock"
-                        anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 1 }
-                        spacing: 10
-                        activeFocusOnTab: true
-                        readonly property int focusMargin: 6
-                        readonly property int radius: 8
-                        property date now: new Date()
-                        function lead(): void {
-                            const window = menu.origin;
-                            menu.leave();
-                            menu.todayRequested(window);
-                        }
-                        Accessible.role: Accessible.Button
-                        Accessible.name: hour.text
-                        Accessible.description: qsTr("Day, weather and timers")
-                        Keys.onReturnPressed: lead()
-                        Keys.onEnterPressed: lead()
-                        Timer { interval: 1000; repeat: true; running: menu.shown; triggeredOnStart: true; onTriggered: watch.now = new Date() }
-                        WeatherIcon { anchors.verticalCenter: hour.verticalCenter; visible: Weather.now.temp !== undefined; code: Weather.now.code ?? 0; day: Weather.now.day ?? true; size: 22; tone: Theme.quiet }
-                        DeckText {
-                            anchors.verticalCenter: hour.verticalCenter
-                            text: (Weather.now.temp !== undefined ? Math.round(Weather.now.temp) + "°  " : "") + Qt.locale().standaloneDayName(watch.now.getDay(), Locale.ShortFormat) + " " + watch.now.getDate() + "."
-                            color: Theme.quiet
-                        }
-                        DeckText { id: hour; text: Qt.formatTime(watch.now, "hh:mm"); font.family: Theme.display; font.weight: Font.Bold; font.pixelSize: 22 }
-                        // Not also the ground below, which closes the menu.
-                        Tap { margin: 6; onHit: watch.lead() }
-                    }
-                    MouseArea { anchors.fill: watch; anchors.margins: -6; z: -1 }
                 }
                 DeckText {
                     visible: Desk.windows.length === 0
@@ -275,8 +323,6 @@ Item {
                             company: Desk.windows.length > 1
                             game: Games.running.entry && modelData.program === Games.running.entry ? Games.running : null
                             paused: game !== null && Games.paused
-                            // A finger would reach the area that closes the menu as well.
-                            MouseArea { anchors.fill: parent; z: -1 }
                             onChosen: menu.show(modelData.id)
                             onBesideRequested: menu.beside(modelData.id)
                             onFillRequested: menu.fill(modelData.id)
@@ -304,7 +350,7 @@ Item {
                             }).join("  |  ");
                         }
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                     }
                     Segmented {
                         id: shares
@@ -325,7 +371,6 @@ Item {
                             Desk.split(left, right, focus, value);
                         }
                     }
-                    MouseArea { anchors.fill: shares; z: -1 }
                 }
                 Item {
                     width: parent.width
@@ -337,7 +382,6 @@ Item {
                         height: 44
                         text: qsTr("Clear")
                         onClicked: Desk.clearNotices()
-                        MouseArea { anchors.fill: parent; z: -1 }
                     }
                 }
                 Repeater {
@@ -346,7 +390,6 @@ Item {
                         required property var modelData
                         width: both.width
                         notice: modelData
-                        MouseArea { anchors.fill: parent; z: -1 }
                         onDropped: Desk.dropNotice(modelData.id)
                         onChosen: {
                             const id = program.id ?? "";
@@ -360,25 +403,41 @@ Item {
                 }
             }
         }
+        // What plays, whoever plays it.
+        Rectangle {
+            id: playing
+            anchors { left: parent.left; right: parent.right; bottom: home.top; margins: 16; bottomMargin: 10 }
+            height: 68
+            radius: 20
+            color: Theme.raised
+            visible: Player.available
+            Column {
+                anchors { left: parent.left; leftMargin: 18; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                spacing: 2
+                DeckText { width: parent.width; text: Player.title; font.weight: Font.DemiBold }
+                DeckText { width: parent.width; visible: text !== ""; text: Player.artist; color: Theme.quiet; font.pixelSize: 15 }
+            }
+            PlayerButtons { id: controls; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } }
+        }
         DeckButton {
             id: home
-            anchors { left: parent.left; bottom: parent.bottom }
+            anchors { left: parent.left; bottom: parent.bottom; margins: 16 }
+            width: Desk.windows.length > 1 ? (parent.width - 42) / 2 : parent.width - 32
             height: 52
             icon: "home"
             text: qsTr("To the start page")
-            MouseArea { anchors.fill: parent; z: -1 }
             onClicked: {
                 menu.leave();
                 menu.homeRequested();
             }
         }
         DeckButton {
-            anchors { left: home.right; leftMargin: 10; bottom: parent.bottom }
+            anchors { right: parent.right; bottom: parent.bottom; margins: 16 }
+            width: home.width
             height: 52
             visible: Desk.windows.length > 1
             icon: "close"
             text: qsTr("Close all")
-            MouseArea { anchors.fill: parent; z: -1 }
             onClicked: {
                 menu.origin = 0;
                 // Those with unsaved work ask themselves.
@@ -387,12 +446,19 @@ Item {
             }
         }
     }
+    component PlayerButtons: Row {
+        spacing: 6
+        DeckButton { width: 48; radius: 24; padding: 0; icon: "previous"; Accessible.name: qsTr("Previous title"); onClicked: Player.previous() }
+        DeckButton { width: 48; radius: 24; padding: 0; icon: Player.playing ? "pause" : "play"; color: Theme.text; tone: Theme.ground; Accessible.name: Player.playing ? qsTr("Pause") : qsTr("Play"); onClicked: Player.playPause() }
+        DeckButton { width: 48; radius: 24; padding: 0; icon: "next"; Accessible.name: qsTr("Next title"); onClicked: Player.next() }
+    }
 
     Panel {
         id: sheet
-        anchors { top: parent.top; bottom: parent.bottom; margins: 12 }
-        x: menu.leftSide ? (width + 12) * menu.progress - width : parent.width - (width + 12) * menu.progress
-        width: 360
+        anchors { top: top.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        x: menu.leftSide ? (width + 20) * menu.progress - width : parent.width - (width + 20) * menu.progress
+        width: 500
+        radius: 28
         MouseArea { anchors.fill: parent }
         DragHandler {
             target: null
@@ -410,47 +476,37 @@ Item {
             onActiveTranslationChanged: if (active) menu.progress = Math.max(0, Math.min(1, begun + activeTranslation.x * menu.inwards / sheet.width))
         }
 
-        Item {
-            id: title
-            x: 20; y: 14
-            width: parent.width - 40
-            height: 44
-            Heading { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Quick menu"); font.pixelSize: 22 }
-            DeckButton {
-                anchors { right: shut.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                visible: Desk.alone
-                width: 44; height: 44
-                padding: 0
-                icon: "paste"
-                Accessible.name: qsTr("Clipboard")
-                onClicked: {
-                    const window = menu.origin;
-                    menu.leave();
-                    menu.clipsRequested(window);
-                }
-            }
-            DeckButton {
-                id: shut
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                width: 44; height: 44
-                padding: 0
-                text: "×"
-                fontSize: 24
-                Accessible.name: qsTr("Close menu")
-                onClicked: menu.close()
-            }
-        }
         Column {
-            anchors { left: title.left; right: title.right; top: title.bottom; topMargin: 12 }
-            spacing: 8
+            id: switches
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+            spacing: 11
 
-            ProfilePicker { id: profile; width: parent.width; padding: 0; buttonHeight: 54 }
+            WideSlider {
+                width: parent.width
+                icon: "brightness"
+                label: qsTr("Brightness")
+                visible: Backlight.available
+                from: 0.05
+                value: Backlight.level
+                text: Fmt.percent(Backlight.level * 100)
+                onMoved: value => Backlight.level = value
+            }
+            WideSlider {
+                width: parent.width
+                icon: Audio.muted ? "sound-off" : "sound"
+                label: qsTr("Volume")
+                enabled: Audio.available
+                value: Audio.volume
+                text: Audio.available ? Fmt.percent(Audio.volume * 100) : Fmt.none
+                onMoved: value => Audio.volume = value
+            }
+            ProfilePicker { id: profile; width: parent.width; padding: 0 }
             Grid {
                 id: tiles
                 readonly property real third: (width - 2 * spacing) / 3
                 width: parent.width
                 columns: 3
-                spacing: 8
+                spacing: 10
                 Repeater {
                     model: kinds.chosen.filter(id => kinds.there(id))
                     QuickTile {
@@ -472,79 +528,52 @@ Item {
                     }
                 }
             }
-            SliderRow {
-                width: parent.width
-                height: 40
-                icon: Audio.muted ? "sound-off" : "sound"
-                label: qsTr("Volume")
-                enabled: Audio.available
-                value: Audio.volume
-                text: Audio.available ? Fmt.percent(Audio.volume * 100) : Fmt.none
-                onMoved: value => Audio.volume = value
-            }
-            SliderRow {
-                width: parent.width
-                height: 40
-                icon: "brightness"
-                label: qsTr("Brightness")
-                visible: Backlight.available
-                from: 0.05
-                value: Backlight.level
-                text: Fmt.percent(Backlight.level * 100)
-                onMoved: value => Backlight.level = value
-            }
-            Item {
-                width: parent.width
-                height: 48
-                visible: Player.available
-                Column {
-                    anchors { left: parent.left; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    DeckText { width: parent.width; text: Player.title; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    DeckText { width: parent.width; visible: text !== ""; text: Player.artist; color: Theme.quiet; font.pixelSize: 13 }
-                }
-                Row {
-                    id: controls
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    spacing: 4
-                    DeckButton { width: 44; padding: 0; icon: "previous"; Accessible.name: qsTr("Previous title"); onClicked: Player.previous() }
-                    DeckButton { width: 44; padding: 0; icon: Player.playing ? "pause" : "play"; Accessible.name: Player.playing ? qsTr("Pause") : qsTr("Play"); onClicked: Player.playPause() }
-                    DeckButton { width: 44; padding: 0; icon: "next"; Accessible.name: qsTr("Next title"); onClicked: Player.next() }
-                }
-            }
         }
-        Column {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 20 }
-            spacing: 8
+        // On top of a desktop there is no other side for it.
+        Item {
+            anchors { left: parent.left; right: parent.right; bottom: last.top; margins: 18; bottomMargin: 10 }
+            height: 48
+            visible: Player.available && !Desk.alone && last.y - switches.y - switches.height > 66
+            Column {
+                anchors { left: parent.left; right: buttons.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                DeckText { width: parent.width; text: Player.title; font.pixelSize: 15; font.weight: Font.DemiBold }
+                DeckText { width: parent.width; visible: text !== ""; text: Player.artist; color: Theme.quiet; font.pixelSize: 14 }
+            }
+            PlayerButtons { id: buttons; anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
+        }
+        Row {
+            id: last
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 18 }
+            spacing: 10
+            readonly property real part: (width - (Desk.alone ? 1 : 2) * spacing) / (Desk.alone ? 2 : 3)
             DeckButton {
-                width: parent.width
+                width: last.part
+                height: 52
+                icon: "settings"
+                text: qsTr("Settings")
+                onClicked: {
+                    menu.leave();
+                    menu.openRequested("settings");
+                }
+            }
+            DeckButton {
+                width: last.part
                 height: 52
                 visible: !Desk.alone
-                text: qsTr("To the desktop")
+                icon: "display"
+                text: qsTr("Desktop")
+                Accessible.name: qsTr("To the desktop")
                 onClicked: Session.quit()
             }
-            Row {
-                width: parent.width
-                spacing: 8
-                DeckButton {
-                    width: (parent.width - 8) / 2
-                    height: 52
-                    icon: "settings"
-                    text: qsTr("Settings")
-                    onClicked: {
-                        menu.leave();
-                        menu.openRequested("settings");
-                    }
-                }
-                DeckButton {
-                    objectName: "powerButton"
-                    width: (parent.width - 8) / 2
-                    height: 52
-                    icon: "power"
-                    text: qsTr("Power")
-                    onClicked: {
-                        menu.leave();
-                        menu.powerRequested();
-                    }
+            DeckButton {
+                objectName: "powerButton"
+                width: last.part
+                height: 52
+                icon: "power"
+                text: qsTr("Power")
+                onClicked: {
+                    menu.leave();
+                    menu.powerRequested();
                 }
             }
         }

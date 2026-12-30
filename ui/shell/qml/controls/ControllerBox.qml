@@ -96,6 +96,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: Math.min(976, box.width - 24)
@@ -117,7 +118,7 @@ Item {
             elide: Text.ElideNone
             lineHeight: 1.2
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             text: Controllers.devices.length === 0 ? qsTr("No controller is connected. The buttons can be tapped here.")
                 : (box.subject ? qsTr("Press a button on the controller or tap it here.") : qsTr("Press everything once.")) + " " + qsTr("Holding %1 closes this.").arg(ControllerMaps.button("east", box.family))
         }
@@ -139,7 +140,7 @@ Item {
                 width: parent.width
                 text: ControllerMaps.presetDetails[box.map.preset] ?? qsTr("What is changed has a coloured edge.")
                 color: Theme.quiet
-                font.pixelSize: 14
+                font.pixelSize: 15
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
             }

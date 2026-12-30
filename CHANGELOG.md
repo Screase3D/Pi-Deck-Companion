@@ -2,6 +2,36 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 3.0.0
+
+Eine neue Oberfläche. Jede Seite ist neu gezeichnet: Der Hintergrund scheint überall durch, die Bereiche stehen am linken Rand, die Schrift ist größer.
+
+**Aussehen**
+
+- **Hintergrund auf allen Seiten:** Er liegt weich gezeichnet hinter allem, auch eigene Bilder. Darauf liegen halb durchsichtige Flächen mit größeren Rundungen
+- **Farbe aus dem Bild:** Die Akzentfarbe passt sich dem Hintergrund an, zum Beispiel Orange auf See und Türkis unter Nordlichtern. Alle acht Farben gibt es weiterhin unter Einstellungen, Aussehen
+- **Flächen:** „Glas“ oder „Deckend“, falls dir das ruhiger lieber ist oder etwas ruckelt
+- Größere Schrift, größere Tasten, mehr Platz: Die Fußzeile mit den Tasten erscheint nur noch, wenn du die Tastatur benutzt
+
+**Aufbau**
+
+- **Leiste links** statt Reiter oben: Start, Spiele, Programme, Dateien, System, Einstellungen. Der Punkt unten ist die lokale KI, halten spricht sofort
+- **System** beginnt mit einer Übersicht: Temperatur mit Verlauf, Speicher, Lüfter, Netzwerk, Diagnose, Strom, Updates und mehr. Jede Kachel führt zu ihrer Seite. Alles aus „Tuning“ liegt jetzt hier
+- **Projekte** (früher „Code“) gehören zu den Programmen
+- **Schnellmenü:** neu mit großen Reglern, links die offenen Programme. Es öffnet sich über die Anzeige rechts oben, vom Rand oder mit Super + A. Die Uhrzeit öffnet den Tag
+- **Spiele:** ein großes Bild des gewählten Spiels, daneben die Bibliothek zum Wischen
+- **Lokale KI:** großer Knopf zum Sprechen, Vorschläge zum Antippen, eine Welle zeigt Zuhören und Sprechen
+- Startseite, Einstellungen, Ersteinrichtung, Anmeldung und die Übersicht der Arbeitsflächen im selben Stil
+
+**Bewegung**
+
+- Kacheln der System-Übersicht wachsen zu ihrer Seite auf und schrumpfen beim Zurückgehen wieder zusammen (Stufe „Lebendig“)
+
+**Behoben**
+
+- Bilder mit runden Ecken waren auf großen Bildschirmen abgeschnitten
+- Lange Zeilen brechen um, statt abgeschnitten zu werden
+
 ## 2.3.0
 
 Die lokale KI spricht lauter, mit elf Stimmen zur Auswahl, und zeigt immer, was sie gerade tut. KI und Prüfungen sind klar getrennt.

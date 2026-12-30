@@ -26,7 +26,7 @@ Column {
         color: Theme.quiet
         wrapMode: Text.Wrap
     }
-    Heading { text: qsTr("In the menu"); height: 28 }
+    Heading { leftPadding: 14; text: qsTr("In the menu"); height: 28 }
     Flow {
         width: parent.width
         spacing: 8
@@ -40,7 +40,7 @@ Column {
             }
         }
     }
-    Heading { text: qsTr("Also available"); height: 28 }
+    Heading { leftPadding: 14; text: qsTr("Also available"); height: 28 }
     Flow {
         width: parent.width
         spacing: 8

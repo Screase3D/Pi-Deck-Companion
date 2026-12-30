@@ -24,7 +24,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: row.icon ? "" : row.label
         color: Theme.quiet
-        font.pixelSize: 15
+        font.pixelSize: 16
     }
     Glyph { anchors.verticalCenter: parent.verticalCenter; visible: row.icon !== ""; name: row.icon; tone: Theme.quiet; size: 22 }
     DeckSlider {
@@ -40,10 +40,10 @@ Item {
     DeckText {
         id: number
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        width: 46
+        width: 50
         horizontalAlignment: Text.AlignRight
         text: row.text
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
     }
 }

@@ -140,7 +140,7 @@ Item {
                         anchors.centerIn: parent
                         spacing: 5
                         Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: button.modelData.icon; tone: button.tone; size: 24 }
-                        DeckText { anchors.horizontalCenter: parent.horizontalCenter; text: button.modelData.label; color: button.tone; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        DeckText { anchors.horizontalCenter: parent.horizontalCenter; text: button.modelData.label; color: button.tone; font.pixelSize: 14; font.weight: Font.DemiBold }
                     }
                 }
             }
@@ -162,8 +162,7 @@ Item {
                     height: 40
                     radius: 8
                     color: modelData
-                    border.color: chosen ? Theme.accent : Theme.line
-                    border.width: chosen ? 3 : 1
+                    border { color: chosen ? Theme.accent : "transparent"; width: 3 }
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: qsTr("Colour")
@@ -181,7 +180,7 @@ Item {
             lineHeight: 1.2
             text: sketch.tool === "cut" ? qsTr("Drag over what should stay.") : qsTr("Drag over what nobody should read.")
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
         }
         DeckButton {
             width: parent.width

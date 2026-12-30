@@ -31,7 +31,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text: graph.label(parent.modelData)
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
     }
@@ -49,7 +49,8 @@ Item {
         }
     }
     DeckText {
-        anchors.centerIn: parent
+        anchors { left: parent.left; leftMargin: graph.labelWidth; right: parent.right; bottom: parent.verticalCenter; bottomMargin: 8 }
+        horizontalAlignment: Text.AlignHCenter
         visible: graph.values.length < 2 && Daemon.connected
         text: qsTr("Collecting readings …")
         color: Theme.quiet

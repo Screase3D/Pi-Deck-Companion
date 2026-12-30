@@ -13,7 +13,6 @@ Rectangle {
     implicitHeight: 54
     radius: Theme.buttonRadius
     color: Theme.raised
-    border.color: Theme.line
     clip: true
     // What has passed already.
     Rectangle {
@@ -42,7 +41,7 @@ Rectangle {
         height: 42
         padding: 12
         text: "+1 min"
-        fontSize: 14
+        fontSize: 15
         onClicked: Timers.prolong(row.timer.id, 60)
     }
     DeckButton {

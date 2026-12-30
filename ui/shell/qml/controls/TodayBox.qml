@@ -51,6 +51,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: Math.min(960, box.width - 32)
@@ -107,7 +108,7 @@ Item {
                         width: parent.width
                         text: Weather.now.temp === undefined ? (Weather.offline ? qsTr("The weather service cannot be reached") : qsTr("One moment …")) : Fmt.weather(Weather.now.code)
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                     }
                     Tap { margin: 8; onHit: box.placeWanted() }
                 }
@@ -128,7 +129,7 @@ Item {
                     text: qsTr("Weather data by Open-Meteo.com, CC BY 4.0")
                     color: Theme.quiet
                     opacity: 0.7
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                 }
                 Row {
                     id: daysRow
@@ -146,14 +147,14 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: day.index === 0 ? qsTr("Today") : Qt.locale().standaloneDayName(new Date(day.it.date).getDay(), Locale.ShortFormat)
                                 color: Theme.quiet
-                                font.pixelSize: 13
+                                font.pixelSize: 14
                             }
                             WeatherIcon { anchors.horizontalCenter: parent.horizontalCenter; code: day.it.code ?? 0; size: 26; tone: Theme.text }
                             DeckText {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 text: Math.round(day.it.high ?? 0) + "° " + Math.round(day.it.low ?? 0) + "°"
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                                 font.weight: Font.DemiBold
                             }
                             DeckText {
@@ -161,7 +162,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: Fmt.percent(day.it.rain)
                                 color: (day.it.rain ?? 0) >= 50 ? Theme.accent : Theme.quiet
-                                font.pixelSize: 12
+                                font.pixelSize: 14
                             }
                         }
                     }
@@ -188,7 +189,6 @@ Item {
                 height: 62
                 radius: Theme.buttonRadius
                 color: Theme.raised
-                border.color: Theme.line
                 Glyph { id: bell; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } name: "alarm"; size: 26; tone: Timers.alarm.on ? Theme.accent : Theme.quiet }
                 DeckText {
                     id: ringTime
@@ -203,7 +203,7 @@ Item {
                     anchors { left: ringTime.right; leftMargin: 14; right: change.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     text: Timers.alarm.on ? Fmt.days(Timers.alarm.days) : qsTr("Alarm")
                     color: Theme.quiet
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                 }
                 DeckButton {
                     id: change
@@ -232,7 +232,6 @@ Item {
                 height: 50
                 radius: Theme.buttonRadius
                 color: Theme.raised
-                border.color: Theme.line
                 DeckText {
                     anchors { left: parent.left; leftMargin: 14; right: stay.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     text: qsTr("Switches off in %1").arg(Fmt.countdown(Math.max(0, (Timers.offAt - box.now.getTime()) / 1000)))
@@ -266,7 +265,7 @@ Item {
                             height: 46
                             padding: 4
                             text: modelData + " min"
-                            fontSize: 14
+                            fontSize: 15
                             Accessible.name: qsTr("Timer for %1 minutes").arg(modelData)
                             onClicked: Timers.start(modelData * 60, "")
                         }

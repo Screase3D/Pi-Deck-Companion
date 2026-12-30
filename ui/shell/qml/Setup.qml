@@ -2,7 +2,7 @@ import QtQuick
 import PiDeck
 
 // Shown once before the first start.
-Rectangle {
+Item {
     id: setup
 
     property int step: 0
@@ -48,7 +48,8 @@ Rectangle {
     // For the test that looks at every page.
     function show(id: string): void { step = Math.max(0, steps.findIndex(s => s.id === id)); }
 
-    color: Theme.ground
+    // The chosen picture, so that a choice shows at once.
+    Ground { anchors.fill: parent }
 
     component Fact: Rectangle {
         property string label
@@ -57,56 +58,33 @@ Rectangle {
         width: (grid.width - 10) / 2
         height: 84
         radius: Theme.radius
-        color: Theme.raised
-        border.color: found ? Theme.accent : Theme.line
+        color: Theme.pane
+        border { color: found ? Theme.accent : "transparent"; width: 2 }
         Column {
             anchors { left: parent.left; leftMargin: 16; right: badge.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             spacing: 3
             DeckText { width: parent.width; text: parent.parent.label; font.pixelSize: 17; font.weight: Font.DemiBold }
-            DeckText { width: parent.width; text: parent.parent.detail; color: Theme.quiet; font.pixelSize: 15 }
+            DeckText { width: parent.width; text: parent.parent.detail; color: Theme.quiet; font.pixelSize: 16 }
         }
         DeckText {
             id: badge
             anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             text: parent.found ? qsTr("Found") : qsTr("Missing")
             color: parent.found ? Theme.accent : Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
     }
 
     MouseArea { anchors.fill: parent }
 
-    Rectangle {
+    Panel {
         id: rail
-        width: 264
-        height: parent.height
-        color: Theme.surface
-        clip: true
-        // The chosen picture, so that a choice shows at once.
-        Backdrop {
-            id: scene
-            // Wide enough that the picture reaches the ground.
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
-            width: 340
-            height: 128
-            bare: true
-            choice: Prefs.background
-            cut: 0.6
-            Component.onCompleted: stir()
-            onChoiceChanged: stir()
-            Rectangle {
-                width: parent.width
-                height: 60
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Theme.surface }
-                    GradientStop { position: 1; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0) }
-                }
-            }
-        }
-        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.line }
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.bottom }
+        width: 250
+        radius: 24
         DeckText {
-            x: 24; y: 30
+            x: 24; y: 24
             textFormat: Text.StyledText
             text: "PI<font color=\"" + Theme.accent + "\">//</font>DECK"
             font.family: Theme.display
@@ -115,8 +93,8 @@ Rectangle {
             font.letterSpacing: -1
         }
         Column {
-            x: 16; y: 88
-            width: parent.width - 32
+            x: 10; y: 80
+            width: parent.width - 20
             spacing: 4
             Repeater {
                 model: setup.steps.length
@@ -135,7 +113,7 @@ Rectangle {
                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                         width: 24; height: 24; radius: 12
                         color: mark.past ? Theme.accent : "transparent"
-                        border.color: mark.past || mark.here ? Theme.accent : Theme.line
+                        border.color: mark.past || mark.here ? Theme.accent : Theme.quiet
                         border.width: 2
                         Glyph { anchors.centerIn: parent; visible: mark.past; name: "check"; size: 16; tone: Theme.accentText }
                         DeckText {
@@ -145,7 +123,7 @@ Rectangle {
                             color: mark.here ? Theme.accent : Theme.quiet
                             font.family: Theme.display
                             font.weight: Font.Bold
-                            font.pixelSize: 13
+                            font.pixelSize: 14
                         }
                     }
                     DeckText {
@@ -164,7 +142,7 @@ Rectangle {
 
     Item {
         id: content
-        anchors { left: rail.right; leftMargin: 36; right: parent.right; rightMargin: 36; top: parent.top; topMargin: 30; bottom: parent.bottom; bottomMargin: 26 }
+        anchors { left: rail.right; leftMargin: 32; right: parent.right; rightMargin: 32; top: parent.top; topMargin: 30; bottom: parent.bottom; bottomMargin: 26 }
         transform: Translate { id: slide }
         ParallelAnimation {
             id: enter
@@ -202,12 +180,13 @@ Rectangle {
             spacing: 12
             // Both names are written in their own language, for whoever cannot
             // read the rest.
-            DeckText { text: "Sprache · Language"; color: Theme.quiet; font.pixelSize: 15 }
+            DeckText { text: "Sprache · Language"; color: Theme.quiet; font.pixelSize: 16 }
             Segmented {
                 id: languages
                 width: parent.width
                 stretch: true
-                buttonHeight: 72
+                floating: true
+                buttonHeight: 76
                 options: [{ value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
                 current: Prefs.language !== "system" ? Prefs.language : Qt.locale().name.startsWith("de") ? "de" : "en"
                 onPicked: value => setup.speak(value)
@@ -216,6 +195,7 @@ Rectangle {
             // After a new start on an empty disk.
             ActionRow {
                 width: parent.width
+                color: Theme.pane
                 label: qsTr("There is a backup")
                 detail: qsTr("Settings, games and projects of a deck from before")
                 action: setup.restore ? qsTr("Comes after the setup") : qsTr("Bring it back")
@@ -236,10 +216,11 @@ Rectangle {
                     model: countries.close
                     DeckButton {
                         required property string modelData
+                        floating: true
                         width: (countries.width - 3 * countries.spacing) / 4
                         height: 54
                         padding: 6
-                        fontSize: 15
+                        fontSize: 16
                         enabled: Daemon.connected && !region.working
                         selected: region.fits(modelData)
                         text: Regions.countryName(modelData)
@@ -248,22 +229,32 @@ Rectangle {
                 }
                 DeckButton {
                     objectName: "otherCountry"
+                    floating: true
                     width: (countries.width - 3 * countries.spacing) / 4
                     height: 54
                     padding: 6
-                    fontSize: 15
+                    fontSize: 16
                     enabled: Daemon.connected && !region.working
                     text: qsTr("Another one")
                     onClicked: region.chooseCountry()
                 }
             }
-            RegionRows {
-                id: region
+            Panel {
                 width: parent.width
-                onPickRequested: (title, entries, current, callback) => setup.pickRequested(title, entries, current, callback)
+                height: region.height + 12
+                RegionRows {
+                    id: region
+                    x: 6; y: 6
+                    width: parent.width - 12
+                    onPickRequested: (title, entries, current, callback) => setup.pickRequested(title, entries, current, callback)
+                }
             }
         }
 
+        Panel {
+            visible: setup.now === "wifi"
+            anchors { left: parent.left; right: parent.right; top: headline.bottom; topMargin: 14; bottom: buttons.top; bottomMargin: 14 }
+        }
         WifiList {
             visible: setup.now === "wifi"
             shown: visible
@@ -278,6 +269,7 @@ Rectangle {
             Segmented {
                 width: parent.width
                 stretch: true
+                floating: true
                 buttonHeight: 54
                 options: [{ value: "dark", label: qsTr("Dark") }, { value: "bright", label: qsTr("Bright") }, { value: "day", label: qsTr("By time of day") }]
                 current: Prefs.look
@@ -308,6 +300,7 @@ Rectangle {
                 }
             }
             SwitchRow {
+                floating: true
                 width: parent.width
                 label: qsTr("Start screen of Pi-Deck")
                 visible: Daemon.connected && (tweak("boot-logo").possible ?? false)
@@ -317,46 +310,53 @@ Rectangle {
             }
         }
 
-        Column {
+        Panel {
             visible: setup.now === "start"
             anchors { left: parent.left; right: parent.right; top: headline.bottom; topMargin: 26 }
-            spacing: 10
-            SwitchRow {
-                width: parent.width
-                visible: !Desk.alone
-                height: 64
-                label: qsTr("Open Pi-Deck after switching on")
-                detail: qsTr("The desktop stays installed. The quick menu leads back to it.")
-                on: Prefs.autostart
-                onToggled: Prefs.autostart = !Prefs.autostart
-            }
-            SwitchRow {
-                objectName: "setupAutologin"
-                width: parent.width
-                visible: Desk.alone || Session.simulated
-                enabled: Daemon.connected && !!Daemon.host.login_screen && !!Daemon.host.session
-                height: 64
-                label: qsTr("Start without a password")
-                detail: qsTr("Whoever switches the deck on is in. SSH and changes to the system still ask for it.")
-                on: Daemon.host.autologin ?? false
-                onToggled: Daemon.change("autologin", on ? "" : Session.user)
-            }
-            ChoiceRow {
-                width: parent.width
-                height: 64
-                label: qsTr("Power button")
-                options: [{ value: "ask", label: qsTr("Ask") }, { value: "screen", label: qsTr("Screen off") }, { value: "off", label: qsTr("Switch off") }]
-                current: Prefs.powerButton
-                onPicked: value => Prefs.powerButton = value
-            }
-            ChoiceRow {
-                width: parent.width
-                height: 64
-                label: qsTr("Quick menu")
-                detail: qsTr("Pull at this edge to open it")
-                options: [{ value: "left", label: qsTr("Left") }, { value: "right", label: qsTr("Right") }]
-                current: Prefs.edgeSide
-                onPicked: value => Prefs.edgeSide = value
+            height: habits.height + 12
+            Column {
+                id: habits
+                x: 6; y: 6
+                width: parent.width - 12
+                SwitchRow {
+                    plain: true
+                    width: parent.width
+                    visible: !Desk.alone
+                    height: 64
+                    label: qsTr("Open Pi-Deck after switching on")
+                    detail: qsTr("The desktop stays installed. The quick menu leads back to it.")
+                    on: Prefs.autostart
+                    onToggled: Prefs.autostart = !Prefs.autostart
+                }
+                SwitchRow {
+                    plain: true
+                    objectName: "setupAutologin"
+                    width: parent.width
+                    visible: Desk.alone || Session.simulated
+                    enabled: Daemon.connected && !!Daemon.host.login_screen && !!Daemon.host.session
+                    height: 64
+                    label: qsTr("Start without a password")
+                    detail: qsTr("Whoever switches the deck on is in. SSH and changes to the system still ask for it.")
+                    on: Daemon.host.autologin ?? false
+                    onToggled: Daemon.change("autologin", on ? "" : Session.user)
+                }
+                ChoiceRow {
+                    width: parent.width
+                    height: 64
+                    label: qsTr("Power button")
+                    options: [{ value: "ask", label: qsTr("Ask") }, { value: "screen", label: qsTr("Screen off") }, { value: "off", label: qsTr("Switch off") }]
+                    current: Prefs.powerButton
+                    onPicked: value => Prefs.powerButton = value
+                }
+                ChoiceRow {
+                    width: parent.width
+                    height: 64
+                    label: qsTr("Quick menu")
+                    detail: qsTr("Pull at this edge to open it")
+                    options: [{ value: "left", label: qsTr("Left") }, { value: "right", label: qsTr("Right") }]
+                    current: Prefs.edgeSide
+                    onPicked: value => Prefs.edgeSide = value
+                }
             }
         }
 
@@ -401,9 +401,10 @@ Rectangle {
             Fact { label: qsTr("Clock control"); found: setup.machine.has_clock_control ?? false; detail: found ? qsTr("Profiles work") : qsTr("Profiles are off") }
             SwitchRow {
                 objectName: "setupFit"
+                floating: true
                 width: grid.width
                 label: qsTr("Set the system up for a handheld")
-                detail: qsTr("Quicker start and network, more memory for games. Tuning, Optimise shows each switch.")
+                detail: qsTr("Quicker start and network, more memory for games. System, Optimise shows each switch.")
                 on: setup.fit
                 onToggled: setup.fit = !setup.fit
             }
@@ -430,6 +431,7 @@ Rectangle {
                 height: parent.height
                 padding: 26
                 fontSize: 16
+                floating: true
                 visible: setup.step > 0
                 text: qsTr("Back")
                 onClicked: setup.go(setup.step - 1)

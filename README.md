@@ -6,15 +6,15 @@ Turns a Raspberry Pi 5 with a small touch screen into a handheld with an interfa
 
 ![Start page](docs/bilder/start.jpg)
 
-| Open programs | Day, weather, timers |
+| Quick menu with the open programs | System at a glance |
 |---|---|
-| ![Open programs](docs/bilder/fenster.jpg) | ![Day](docs/bilder/tag.jpg) |
-| **Games** | **Streaming** |
-| ![Library](docs/bilder/spiele.jpg) | ![Streaming](docs/bilder/streaming.jpg) |
+| ![Quick menu](docs/bilder/fenster.jpg) | ![System](docs/bilder/system.jpg) |
+| **Games** | **Local AI, colours from the background** |
+| ![Library](docs/bilder/spiele.jpg) | ![Local AI](docs/bilder/sprechen.jpg) |
 | **Performance** | **Diagnostics** |
 | ![Performance](docs/bilder/takt.jpg) | ![Findings](docs/bilder/befunde.jpg) |
-| **Language model on the deck** | **Talk to it** |
-| ![Models](docs/bilder/modelle.jpg) | ![Talking](docs/bilder/sprechen.jpg) |
+| **Language models** | **Controller** |
+| ![Models](docs/bilder/modelle.jpg) | ![Controller](docs/bilder/controller.jpg) |
 | **Bright look** | **Login** |
 | ![Bright look](docs/bilder/hell.jpg) | ![Login](docs/bilder/anmeldung.jpg) |
 | **Workspaces** | **All programs** |
@@ -23,8 +23,8 @@ Turns a Raspberry Pi 5 with a small touch screen into a handheld with an interfa
 | ![Remote](docs/bilder/fernzugriff.jpg) | ![Phone](docs/bilder/handy.jpg) |
 | **Files** | **Emojis and characters** |
 | ![Files](docs/bilder/dateien.jpg) | ![Emojis](docs/bilder/zeichen.jpg) |
-| **Controller** | **First setup** |
-| ![Controller](docs/bilder/controller.jpg) | ![First setup](docs/bilder/einrichtung.jpg) |
+| **Day, weather, timers** | **Streaming** |
+| ![Day](docs/bilder/tag.jpg) | ![Streaming](docs/bilder/streaming.jpg) |
 
 *Pictures from the simulation, the games are made up. Pi-Deck speaks English and German.*
 
@@ -38,6 +38,7 @@ Turns a Raspberry Pi 5 with a small touch screen into a handheld with an interfa
 - **Tuning:** overclocking with a trial start, fan curve, power monitor, switches for the system
 - **Search:** programs, files, settings, sums, units, commands
 - **Programs:** all of Debian and Flathub to search and install, with pictures and sizes, tidy up, switch services, Windows programs with Wine
+- **Look:** the background shines through every page and gives the accent colour, or one of eight others, dark, bright or by the time of day
 - **Every day:** workspaces with an overview, programs side by side or small in a corner, a slim bar, clipboard with a memory, emojis by name, screenshots to cut and draw on, calendar, weather, timers, alarm
 - **System:** Wi-Fi, Bluetooth, sound, screens, WireGuard, updates, backup, camera, self test
 - **Assistant:** finds problems and fixes them after you agree, with Claude, [also from the phone](docs/KI.md), or with a language model on the deck itself, which listens, speaks and remembers without the internet
@@ -58,7 +59,7 @@ The script looks which desktop and login screen are there and only adds what is 
 | Raspberry Pi OS **Lite** | Pi-Deck becomes the interface, with a login screen, sound, Bluetooth, camera, network folders and programs for every day |
 | With a desktop | Pi-Deck is added, the desktop stays. *Settings, Device* makes it the interface |
 
-Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 2.3.0`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
+Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 3.0.0`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
 
 ## Keys
 

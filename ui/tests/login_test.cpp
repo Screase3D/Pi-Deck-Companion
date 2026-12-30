@@ -133,7 +133,7 @@ private Q_SLOTS:
         QCOMPARE(m_view.status(), QQuickView::Ready);
         // Everything is in its place before anybody sees it.
         QVERIFY(!item("pad")->property("visible").toBool());
-        QCOMPARE(item("form")->y(), 128.0);
+        QCOMPARE(item("form")->y() + item("form")->height(), 556.0);
         m_view.show();
         m_view.requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(&m_view));

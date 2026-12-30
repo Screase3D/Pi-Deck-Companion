@@ -43,9 +43,10 @@ Item {
     }
 
     DeckButton {
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 10
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
         visible: page.ready
+        floating: true
         icon: "display"
         text: page.host.name ?? ""
         onClicked: page.chooseHost()
@@ -54,11 +55,11 @@ Item {
     // The way from there to here.
     Panel {
         id: way
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: 14; top: parent.top; topMargin: 68 }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: 14; top: parent.top; topMargin: Theme.top }
         height: 176
         visible: page.ready
         clip: true
-        readonly property color line: "#57534a"
+        readonly property color line: Theme.bright ? "#9A9284" : "#6B665C"
         Rectangle {
             id: tower
             x: 40; y: 34
@@ -159,16 +160,16 @@ Item {
             anchors { bottom: parent.bottom; bottomMargin: 10; horizontalCenter: bars.horizontalCenter }
             text: page.waking ? qsTr("wakes up …") : page.host.running ? qsTr("%1 is running").arg(page.host.running) : page.awake ? qsTr("ready") : page.host.state === "off" ? (page.host.wakes ? qsTr("sleeps, will be woken") : qsTr("cannot be reached")) : qsTr("looking …")
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
         }
     }
     ListView {
         id: list
-        anchors { left: way.left; leftMargin: -6; right: way.right; rightMargin: -6; top: way.bottom; topMargin: 6; bottom: parent.bottom }
+        anchors { left: way.left; leftMargin: -6; right: way.right; rightMargin: -6; top: way.bottom; topMargin: Theme.gap - 6; bottom: parent.bottom; bottomMargin: Theme.bottom - 6 }
         orientation: ListView.Horizontal
         leftMargin: 6
         rightMargin: 6
-        spacing: 12
+        spacing: Theme.gap
         clip: true
         keyNavigationEnabled: false
         interactive: contentWidth > width
@@ -181,8 +182,8 @@ Item {
             required property int index
             readonly property var one: page.apps[index] ?? ({})
             y: 6
-            width: 148
-            height: list.height - 14
+            width: 156
+            height: list.height - 12
             game: ({ title: one.name, cover: one.cover, console: "stream" + index, consoleName: page.host.name })
             selected: one.name === page.app.name
             onChosen: page.chosen = one.name
@@ -192,21 +193,21 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 68; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         width: 330
         visible: page.ready
         Column {
             x: 16; y: 14
             width: parent.width - 32
             spacing: 6
-            component Words: DeckText { color: Theme.quiet; font.pixelSize: 14 }
+            component Words: DeckText { color: Theme.quiet; font.pixelSize: 15 }
             Words { text: qsTr("Resolution") }
             Segmented {
                 width: parent.width
                 stretch: true
                 padding: 2
                 buttonHeight: 46
-                options: [{ value: "1024x600", label: "1024 × 600" }, { value: "720", label: "720p" }, { value: "1080", label: "1080p" }]
+                options: [{ value: "1024x600", label: "600p" }, { value: "720", label: "720p" }, { value: "1080", label: "1080p" }]
                 current: Prefs.streamSize
                 onPicked: value => Prefs.streamSize = value
             }
@@ -244,7 +245,7 @@ Item {
                     Accessible.name: qsTr("Bit rate")
                     onMoved: value => Prefs.streamRate = Math.round(value)
                 }
-                DeckText { width: 74; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Fmt.unit(Prefs.streamRate, 0, "Mbit"); font.pixelSize: 15; font.weight: Font.DemiBold }
+                DeckText { width: 74; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Fmt.unit(Prefs.streamRate, 0, "Mbit"); font.pixelSize: 16; font.weight: Font.DemiBold }
             }
         }
         Row {

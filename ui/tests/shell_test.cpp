@@ -90,9 +90,8 @@ class ShellTest : public QObject
     {
         QList<QQuickItem *> all;
         collect(page(), all);
-        if (auto *tabs = qobject_cast<QQuickItem *>(item("pivot")); tabs && tabs->isEnabled()) {
-            collect(tabs, all);
-        }
+        // Pages put things of their own next to the title.
+        collect(qobject_cast<QQuickItem *>(item("header")), all);
         for (qsizetype i = 0; i < all.size(); ++i) {
             for (qsizetype j = i + 1; j < all.size(); ++j) {
                 const auto both = seenPart(all[i]) & seenPart(all[j]);
@@ -120,6 +119,7 @@ class ShellTest : public QObject
             truncated(child, found);
         }
     }
+    static QPoint middle(const QQuickItem *item) { return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint(); }
     /// The focus is on something of the open page.
     bool focusOnPage() const { return focus() && focus()->activeFocusOnTab() && page()->isAncestorOf(focus()); }
     bool focusIn(QObject *box) const { return focus() && qobject_cast<QQuickItem *>(box)->isAncestorOf(focus()); }
@@ -299,7 +299,7 @@ private Q_SLOTS:
         key(Qt::Key_Right);
         QTRY_COMPARE(focus()->property("name").toString(), u"photo 1.png"_s);
         key(Qt::Key_Down);
-        QTRY_COMPARE(focus()->property("name").toString(), u"photo 5.png"_s);
+        QTRY_COMPARE(focus()->property("name").toString(), u"photo 4.png"_s);
         Prefs::create(nullptr, nullptr)->setProperty("fileTiles", false);
         QMetaObject::invokeMethod(right, "enter", Q_ARG(QString, dir.filePath(u"b"_s)), Q_ARG(QVariant, QString()));
         QTRY_COMPARE(count(right), 3);
@@ -427,8 +427,7 @@ private Q_SLOTS:
         page()->setProperty("own", true);
         QTest::qWait(400);
         const int before = page()->property("arm").toInt();
-        // The plus of the first row.
-        const QPoint plus{958, 164};
+        const QPoint plus = middle(below(page(), "more"));
         for (int i = 0; i < 6; ++i) {
             QTest::mouseClick(m_window, Qt::LeftButton, {}, plus);
         }
@@ -438,7 +437,7 @@ private Q_SLOTS:
         QTest::qWait(1500);
         QCOMPARE(page()->property("arm").toInt(), before + 6 * 50);
         for (int i = 0; i < 6; ++i) {
-            QTest::mouseClick(m_window, Qt::LeftButton, {}, {902, 164});
+            QTest::mouseClick(m_window, Qt::LeftButton, {}, middle(below(page(), "less")));
         }
         QVERIFY(!page()->property("different").toBool());
     }
@@ -675,7 +674,7 @@ private Q_SLOTS:
         QFile::remove(reported.first().first().toString());
 
         // Leaving ends it.
-        QMetaObject::invokeMethod(page(), "begin", Q_ARG(QVariant, QVariantList({u"time"_s, u"edges"_s})));
+        QVERIFY(QMetaObject::invokeMethod(below(page(), "selfTest"), "begin", Q_ARG(QVariant, QVariantList({u"time"_s, u"edges"_s}))));
         open("start");
         QTest::qWait(300);
         QVERIFY(!exam->property("shown").toBool());
@@ -741,21 +740,35 @@ private Q_SLOTS:
 
     void areasOpenWhereTheUserLeftThem()
     {
-        const auto middle = [this](const char *name) {
-            auto *tab = below(m_window->contentItem(), name);
-            return tab->mapToScene(QPointF(tab->width() / 2, tab->height() / 2)).toPoint();
-        };
-        const QPoint start = middle("tab-start");
-        const QPoint system = middle("tab-system");
-        open("history");
+        const QPoint start = middle(below(m_window->contentItem(), "tab-start"));
+        const QPoint games = middle(below(m_window->contentItem(), "tab-games"));
+        const QPoint system = middle(below(m_window->contentItem(), "tab-system"));
+        open("stream");
         QTest::mouseClick(m_window, Qt::LeftButton, {}, start);
         QTRY_COMPARE(route(), u"start"_s);
         QTest::qWait(400);
-        QTest::mouseClick(m_window, Qt::LeftButton, {}, system);
-        QTRY_COMPARE(route(), u"history"_s);
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, games);
+        QTRY_COMPARE(route(), u"stream"_s);
+        QTest::qWait(400);
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, games);
+        QTRY_COMPARE(route(), u"games"_s);
+        // The overview is the way to everything about the system, and back.
+        open("history");
         QTest::qWait(400);
         QTest::mouseClick(m_window, Qt::LeftButton, {}, system);
-        QTRY_COMPARE(route(), u"monitor"_s);
+        QTRY_COMPARE(route(), u"system"_s);
+        open("fan");
+        QTest::qWait(400);
+        key(Qt::Key_Escape);
+        QTRY_COMPARE(route(), u"system"_s);
+        QTest::qWait(500);
+        auto *back = below(m_window->contentItem(), "backButton");
+        QVERIFY(!back->isVisible());
+        open("power");
+        QTest::qWait(500);
+        QVERIFY(back->isVisible());
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, middle(back));
+        QTRY_COMPARE(route(), u"system"_s);
     }
 
     void quickMenuKeepsTheKeysToItself()
@@ -781,7 +794,7 @@ private Q_SLOTS:
         QTest::qWait(400);
         const auto arm = [this] { return page()->property("arm").toInt(); };
         const int before = arm();
-        const QPoint plus{958, 164};
+        const QPoint plus = middle(below(page(), "more"));
         auto *menu = item("quickMenu");
         QMetaObject::invokeMethod(menu, "open");
         QTRY_COMPARE(menu->property("progress").toReal(), 1.0);
@@ -1023,6 +1036,49 @@ private Q_SLOTS:
         prefs->setProperty("mindModel", QString());
     }
 
+    void aPageComesOutOfItsTile()
+    {
+        auto *host = qobject_cast<QQuickItem *>(item("host"));
+        auto *back = below(m_window->contentItem(), "backButton");
+        // Neither what is asleep nor the other pages may be left behind visible.
+        const auto alone = [&] {
+            if (host->property("moving").toBool() || page()->opacity() < 0.999 || page()->scale() != 1) {
+                return false;
+            }
+            const auto children = host->childItems();
+            return std::count_if(children.cbegin(), children.cend(), [](const QQuickItem *child) { return child->isVisible() && child->property("item").isValid(); }) == 1;
+        };
+        open("system");
+        QTRY_VERIFY(alone());
+        const QString pictures = qEnvironmentVariable("PIDECK_MOTION");
+        const auto film = [&](const QString &name) {
+            for (int i = 0; !pictures.isEmpty() && i < 9; ++i) {
+                m_window->grabWindow().save(u"%1/%2-%3.png"_s.arg(pictures, name).arg(i));
+                QTest::qWait(5);
+            }
+        };
+        const QPoint tile = middle(below(page(), "tile-storage"));
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, tile);
+        QTRY_COMPARE(route(), u"storage"_s);
+        QVERIFY(host->property("moving").toBool());
+        film(u"in"_s);
+        QTRY_VERIFY(alone());
+        QVERIFY(focusOnPage());
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, middle(back));
+        QTRY_COMPARE(route(), u"system"_s);
+        QVERIFY(host->property("moving").toBool());
+        film(u"out"_s);
+        QTRY_VERIFY(alone());
+        // In a hurry, before the way back has ended.
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, tile);
+        QTRY_COMPARE(route(), u"storage"_s);
+        key(Qt::Key_Escape);
+        QTRY_COMPARE(route(), u"system"_s);
+        open("fan");
+        open("start");
+        QTRY_VERIFY(alone());
+    }
+
     void theTouchThatWakesDoesNothingElse()
     {
         open("power");
@@ -1030,7 +1086,7 @@ private Q_SLOTS:
         const int before = idle->after();
         idle->setAfter(1);
         QTRY_VERIFY(idle->asleep());
-        const QPoint start{180, 30};
+        const QPoint start = middle(below(m_window->contentItem(), "tab-start"));
         QTest::mouseClick(m_window, Qt::LeftButton, {}, start);
         QVERIFY(!idle->asleep());
         QTest::qWait(400);
@@ -1853,7 +1909,7 @@ private Q_SLOTS:
         }
         QCoreApplication::removeTranslator(&translator);
         m_engine.retranslate();
-        QCOMPARE(faults.join(u'\n'), QString());
+        QVERIFY2(faults.isEmpty(), qPrintable(faults.join(u'\n')));
         open("start");
     }
 

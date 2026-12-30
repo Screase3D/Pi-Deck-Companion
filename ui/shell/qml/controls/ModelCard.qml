@@ -15,8 +15,7 @@ Panel {
     signal removeRequested
     signal loadRequested
 
-    border.color: chosen ? Theme.accent : Theme.line
-    border.width: chosen ? 2 : 1
+    border { color: chosen ? Theme.accent : "transparent"; width: 2 }
 
     Rectangle {
         id: badge
@@ -29,7 +28,7 @@ Panel {
             anchors.centerIn: parent
             text: card.entry.fit === "best" ? qsTr("Recommended") : card.entry.fit === "quick" ? qsTr("Quick") : qsTr("Strongest")
             color: card.entry.fit === "best" ? Theme.accentText : Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
     }
@@ -37,14 +36,14 @@ Panel {
         anchors { left: parent.left; right: parent.right; top: badge.bottom; margins: 16; topMargin: 10 }
         spacing: 4
         Heading { width: parent.width; text: card.entry.name ?? ""; font.pixelSize: 19 }
-        DeckText { width: parent.width; text: qsTr("by %1").arg(card.entry.maker ?? ""); color: Theme.quiet; font.pixelSize: 13 }
-        Item { width: 1; height: 4 }
+        DeckText { width: parent.width; text: qsTr("by %1").arg(card.entry.maker ?? ""); color: Theme.quiet; font.pixelSize: 14 }
+        Item { width: 1; height: 2 }
         DeckText {
             width: parent.width
             wrapMode: Text.Wrap
             elide: Text.ElideNone
-            lineHeight: 1.2
-            font.pixelSize: 14
+            lineHeight: 1.15
+            font.pixelSize: 15
             color: Theme.quiet
             text: card.entry.fit === "best" ? qsTr("Good German, uses the deck reliably and rather quickly.")
                 : card.entry.fit === "quick" ? qsTr("Answers sooner, but knows less and only understands plain orders.")
@@ -55,7 +54,7 @@ Panel {
         anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; bottom: buttons.top; bottomMargin: 10 }
         text: card.loading ? Mind.progress.total > 0 ? qsTr("%1 of %2").arg(Fmt.bytes(Mind.progress.done)).arg(Fmt.bytes(Mind.progress.total)) : qsTr("Starting …")
             : qsTr("%1 on the SSD, %2 in memory").arg(Fmt.bytes(card.entry.size ?? 0)).arg(Fmt.gigabytes(card.entry.memory ?? 0))
-        font.pixelSize: 13
+        font.pixelSize: 14
         color: card.loading ? Theme.accent : Theme.text
     }
     Row {

@@ -40,8 +40,7 @@ Item {
     signal confirmRequested(string title, string text, string action, var callback)
 
     Panel {
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         ListView {
             id: list
@@ -86,7 +85,7 @@ Item {
                     text: Fmt.moment(entry.modelData.time)
                     color: Theme.quiet
                     font.family: Theme.display
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 Column {
                     anchors { left: parent.left; leftMargin: 132; right: origin.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -110,7 +109,7 @@ Item {
                     anchors { right: undo.left; rightMargin: 24; verticalCenter: parent.verticalCenter }
                     text: Fmt.source(entry.modelData.source)
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 Item {
                     id: undo
@@ -148,7 +147,7 @@ Item {
                             return qsTr("Failed");
                         }
                         color: entry.modelData.status === "failed" ? Theme.errorText : Theme.quiet
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                 }
             }

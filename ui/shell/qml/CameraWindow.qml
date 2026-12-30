@@ -268,7 +268,7 @@ Window {
                     anchors { left: parent.left; right: parent.right; margins: 16; verticalCenter: parent.verticalCenter }
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: Camera.hint === "red" ? qsTr("The picture is almost only red. Some camera boards have a red light that shines into the lens, so cover it with black tape. If that is not it, switch off and press the small connector at the lens and the ribbon cable in again.")
                         : qsTr("The picture is black. Is there still a film or a cap on the lens?")
                 }
@@ -299,7 +299,7 @@ Window {
                     x: 16; y: 16
                     width: parent.width - 32
                     spacing: 8
-                    component Label: DeckText { color: Theme.quiet; font.pixelSize: 14; topPadding: 4 }
+                    component Label: DeckText { color: Theme.quiet; font.pixelSize: 15; topPadding: 4 }
                     Label { text: qsTr("Turn"); topPadding: 0 }
                     Segmented {
                         width: parent.width
@@ -451,7 +451,7 @@ Window {
                     cache: false
                 }
                 Glyph { anchors.centerIn: parent; visible: last.shot?.video ?? false; name: "play"; tone: "white"; size: 40 }
-                DeckText { anchors.centerIn: parent; visible: !last.shot; text: qsTr("No pictures yet"); color: Theme.quiet; font.pixelSize: 14 }
+                DeckText { anchors.centerIn: parent; visible: !last.shot; text: qsTr("No pictures yet"); color: Theme.quiet; font.pixelSize: 15 }
                 Tap { onHit: if (last.shot) viewer.show(0) }
             }
         }

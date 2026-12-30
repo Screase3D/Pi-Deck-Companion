@@ -50,18 +50,18 @@ Item {
         }
         DeckText {
             id: name
-            // The value makes room first, but not all of it.
+            // The value is there as a whole or not at all.
             readonly property real room: ground.width - x - 8
-            width: Math.min(implicitWidth, number.text ? room - Math.min(number.implicitWidth, room * 0.38) - 10 : room)
+            width: Math.min(implicitWidth, room)
             anchors { left: sign.right; leftMargin: 12; verticalCenter: parent.verticalCenter; verticalCenterOffset: line.share >= 0 ? -4 : 0 }
             text: line.text
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
         DeckText {
             id: number
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter; verticalCenterOffset: line.share >= 0 ? -4 : 0 }
-            width: Math.min(implicitWidth, name.room - name.width - 10)
+            visible: implicitWidth <= name.room - name.width - 10
             text: line.value
             color: Theme.quiet
             font.pixelSize: 14

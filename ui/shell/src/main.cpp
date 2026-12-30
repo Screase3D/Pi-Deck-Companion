@@ -52,12 +52,12 @@ bool startSimulatedDaemon(QProcess &process)
     return process.waitForStarted();
 }
 
-/// Shows every page once and stores what it looks like.
-void takeScreenshots(QQuickWindow *window, const QString &directory, int delay)
+/// Shows every page once, or only some, and stores what it looks like.
+void takeScreenshots(QQuickWindow *window, const QString &directory, const QStringList &only, int delay)
 {
     QVariant pages;
     QMetaObject::invokeMethod(window, "screenshotPages", Q_RETURN_ARG(QVariant, pages));
-    auto *remaining = new QStringList(pages.toStringList());
+    auto *remaining = new QStringList(only.isEmpty() ? pages.toStringList() : only);
     auto *timer = new QTimer(window);
     auto *shown = new QString;
     QObject::connect(timer, &QTimer::timeout, window, [=] {
@@ -110,10 +110,12 @@ int main(int argc, char *argv[])
                                       QCoreApplication::translate("main", "Start in a window on small screens too."));
     QCommandLineOption screenshots(u"screenshots"_s, u"Save every page to a directory and quit."_s, u"directory"_s);
     screenshots.setFlags(QCommandLineOption::HiddenFromHelp);
+    QCommandLineOption only(u"only"_s, u"Only these pages, with commas in between."_s, u"pages"_s);
+    only.setFlags(QCommandLineOption::HiddenFromHelp);
     QCommandLineOption delay(u"screenshot-delay"_s, u"Milliseconds per page."_s, u"ms"_s, u"1500"_s);
     delay.setFlags(QCommandLineOption::HiddenFromHelp);
     const QCommandLineOption camera(u"camera"_s, QCoreApplication::translate("main", "Open only the camera."));
-    parser.addOptions({simulate, windowed, camera, screenshots, delay});
+    parser.addOptions({simulate, windowed, camera, screenshots, only, delay});
     parser.process(app);
     const bool onlyCamera = parser.isSet(camera);
     if (onlyCamera) {
@@ -144,7 +146,7 @@ int main(int argc, char *argv[])
         window->show();
     }
     if (capture) {
-        takeScreenshots(window, parser.value(screenshots), parser.value(delay).toInt());
+        takeScreenshots(window, parser.value(screenshots), parser.value(only).split(u',', Qt::SkipEmptyParts), parser.value(delay).toInt());
     }
 
     const int result = QGuiApplication::exec();

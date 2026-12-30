@@ -50,8 +50,7 @@ Item {
 
     // ------------------------------------------------------- not possible
     Panel {
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         visible: page.off || !["ready", "empty"].includes(Mind.state)
         Column {
             anchors.centerIn: parent
@@ -87,50 +86,41 @@ Item {
     // ------------------------------------------------- models and voice
     Item {
         id: workshop
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 66; bottomMargin: 12 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.top; bottomMargin: Theme.bottom }
         visible: !page.off && (Mind.state === "empty" || Mind.state === "ready" && page.arranging)
 
         Segmented {
             id: parts
             objectName: "parts"
-            height: 44
-            buttonHeight: 44
+            height: 48
             padding: 16
+            floating: true
             options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Its memory") }, { value: "commands", label: qsTr("Commands") }, { value: "rights", label: qsTr("Rights") }]
             current: page.part
             onPicked: value => page.part = value
         }
         DeckText {
             id: lead
-            anchors { left: parts.right; leftMargin: 16; right: done.visible ? done.left : parent.right; rightMargin: 12; top: parent.top }
-            height: 44
+            anchors { left: parts.right; leftMargin: 16; right: parent.right; top: parent.top }
+            height: 48
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.Wrap
             maximumLineCount: 2
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             text: page.part === "models" ? qsTr("Without an account, without the internet, without anybody listening.")
                 : page.part === "voice" ? qsTr("Hears and speaks without the internet as well.")
                 : page.part === "memory" ? qsTr("What you have told it. It stays on the deck.")
                 : page.part === "rights" ? qsTr("Counts for the local AI and for Claude.")
                 : qsTr("This works at once, also spoken. Touch one to try it.")
         }
-        DeckButton {
-            id: done
-            anchors { right: parent.right; top: parent.top }
-            visible: Mind.state === "ready"
-            height: 44
-            icon: "back"
-            text: qsTr("Conversation")
-            onClicked: page.arranging = false
-        }
         Row {
             id: cards
             objectName: "models"
             anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12 }
             visible: page.part === "models"
-            height: 236
-            spacing: 10
+            height: 280
+            spacing: Theme.gap
             Repeater {
                 model: Mind.models
                 ModelCard {
@@ -145,35 +135,38 @@ Item {
                 }
             }
         }
-        Column {
-            anchors { left: parent.left; right: parent.right; top: cards.bottom; topMargin: 8 }
+        Panel {
+            anchors { left: parent.left; right: parent.right; top: cards.bottom; topMargin: Theme.gap }
             visible: page.part === "models"
-            spacing: 8
-            ChoiceRow {
-                width: parent.width
-                height: 54
-                label: qsTr("Stays in memory after the last question")
-                detail: Mind.loaded !== "" ? qsTr("%1 is awake and answers at once").arg(Mind.models.find(m => m.id === Mind.loaded)?.name ?? "") : qsTr("Asleep, the next question wakes it up")
-                options: [{ value: 10, label: qsTr("%1 min").arg(10) }, { value: 60, label: qsTr("1 h") }, { value: 0, label: qsTr("Always") }]
-                buttonHeight: 40
-                current: Prefs.mindKeep
-                onPicked: value => Prefs.mindKeep = value
-            }
-            SwitchRow {
-                objectName: "looksUp"
-                width: parent.width
-                height: 54
-                label: qsTr("May look things up in the Wikipedia")
-                detail: qsTr("Knows more and errs less. Only the search term leaves the deck.")
-                on: Prefs.mindLooksUp
-                onToggled: Prefs.mindLooksUp = !Prefs.mindLooksUp
+            height: habits.height + 8
+            Column {
+                id: habits
+                x: 4; y: 4
+                width: parent.width - 8
+                ChoiceRow {
+                    width: parent.width
+                    label: qsTr("Stays in memory after the last question")
+                    detail: Mind.loaded !== "" ? qsTr("%1 is awake and answers at once").arg(Mind.models.find(m => m.id === Mind.loaded)?.name ?? "") : qsTr("Asleep, the next question wakes it up")
+                    options: [{ value: 10, label: qsTr("%1 min").arg(10) }, { value: 60, label: qsTr("1 h") }, { value: 0, label: qsTr("Always") }]
+                    current: Prefs.mindKeep
+                    onPicked: value => Prefs.mindKeep = value
+                }
+                SwitchRow {
+                    objectName: "looksUp"
+                    plain: true
+                    width: parent.width
+                    label: qsTr("May look things up in the Wikipedia")
+                    detail: qsTr("Knows more and errs less. Only the search term leaves the deck.")
+                    on: Prefs.mindLooksUp
+                    onToggled: Prefs.mindLooksUp = !Prefs.mindLooksUp
+                }
             }
         }
         Flickable {
             id: memory
             readonly property var all: Mind.memory.all ?? []
             readonly property bool on: Mind.memory.on ?? true
-            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: Theme.gap; bottom: parent.bottom }
             visible: page.part === "memory"
             contentHeight: things.height
             clip: true
@@ -187,6 +180,7 @@ Item {
                     spacing: 8
                     SwitchRow {
                         objectName: "remembers"
+                        floating: true
                         width: parent.width - add.width - 8 - (wipe.visible ? wipe.width + 8 : 0)
                         height: 62
                         label: qsTr("Remember things")
@@ -197,6 +191,7 @@ Item {
                     DeckButton {
                         id: add
                         objectName: "addMemory"
+                        floating: true
                         height: 62
                         enabled: memory.on
                         text: qsTr("Add")
@@ -204,6 +199,7 @@ Item {
                     }
                     DeckButton {
                         id: wipe
+                        floating: true
                         visible: memory.all.length > 1
                         height: 62
                         icon: "trash"
@@ -228,22 +224,21 @@ Item {
                         width: things.width
                         height: Math.max(56, fact.height + 22)
                         radius: Theme.buttonRadius
-                        color: Theme.surface
-                        border.color: Theme.line
+                        color: Theme.pane
                         DeckText {
                             id: fact
                             anchors { left: parent.left; leftMargin: 14; right: day.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                             text: thing.modelData.text
                             wrapMode: Text.Wrap
                             maximumLineCount: 4
-                            font.pixelSize: 15
+                            font.pixelSize: 16
                         }
                         DeckText {
                             id: day
                             anchors { right: gone.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: thing.modelData.day ? new Date(thing.modelData.day).toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
                             color: Theme.quiet
-                            font.pixelSize: 13
+                            font.pixelSize: 14
                         }
                         DeckButton {
                             id: gone
@@ -260,7 +255,7 @@ Item {
         }
         Flickable {
             id: commands
-            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: Theme.gap; bottom: parent.bottom }
             visible: page.part === "commands"
             contentHeight: groups.height
             clip: true
@@ -287,7 +282,7 @@ Item {
                         width: groups.width
                         height: chips.height + 24
                         Glyph { id: sign; x: 16; y: 23; name: set.modelData.icon; size: 22; tone: Theme.accent }
-                        DeckText { id: named; anchors { left: sign.right; leftMargin: 12; verticalCenter: sign.verticalCenter } width: 128; text: set.modelData.label; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        DeckText { id: named; anchors { left: sign.right; leftMargin: 12; verticalCenter: sign.verticalCenter } width: 128; text: set.modelData.label; font.pixelSize: 16; font.weight: Font.DemiBold }
                         Flow {
                             id: chips
                             anchors { left: named.right; leftMargin: 8; right: parent.right; rightMargin: 12 }
@@ -299,7 +294,7 @@ Item {
                                     required property string modelData
                                     height: 44
                                     padding: 14
-                                    fontSize: 14
+                                    fontSize: 15
                                     text: modelData
                                     onClicked: {
                                         page.arranging = false;
@@ -332,7 +327,7 @@ Item {
                     width: parent.width
                     height: 66
                     radius: Theme.buttonRadius
-                    color: press.down ? Theme.raised : Theme.surface
+                    color: press.down ? Theme.raised : Theme.pane
                     border { width: on ? 2 : 1; color: on ? Theme.accent : Theme.line }
                     opacity: Daemon.connected ? 1 : 0.45
                     activeFocusOnTab: true
@@ -349,7 +344,7 @@ Item {
                         anchors { left: mark.right; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         spacing: 2
                         DeckText { width: parent.width; text: right.modelData.label; font.pixelSize: 16; font.weight: Font.DemiBold }
-                        DeckText { width: parent.width; text: right.modelData.detail; color: Theme.quiet; font.pixelSize: 14 }
+                        DeckText { width: parent.width; text: right.modelData.detail; color: Theme.quiet; font.pixelSize: 15 }
                     }
                     Tap { id: press; onHit: right.choose() }
                 }
@@ -359,7 +354,7 @@ Item {
             id: voice
             readonly property bool loading: Mind.progress.what === "voice"
             readonly property var source: Mixer.inputs.find(i => i.chosen) ?? null
-            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: Theme.gap; bottom: parent.bottom }
             visible: page.part === "voice"
             contentHeight: rows.height
             clip: true
@@ -367,7 +362,7 @@ Item {
             Column {
                 id: rows
                 width: parent.width
-                spacing: 8
+                spacing: Theme.gap
                 Panel {
                     width: parent.width
                     height: 84
@@ -382,7 +377,7 @@ Item {
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             color: Theme.quiet
-                            font.pixelSize: 14
+                            font.pixelSize: 15
                             text: voice.loading ? qsTr("%1 of %2").arg(Fmt.bytes(Mind.progress.done)).arg(Fmt.bytes(Mind.progress.total))
                                 : !page.complete ? qsTr("One package of Debian is still missing, espeak-ng. It knows how words are pronounced.")
                                 : qsTr("Needs a microphone and %1 on the SSD.").arg(Fmt.bytes(Mind.voice.size ?? 0))
@@ -403,43 +398,52 @@ Item {
                     width: parent.width
                     visible: page.hears
                 }
-                ChoiceRow {
-                    objectName: "hears"
+                Panel {
                     width: parent.width
-                    label: qsTr("You speak")
-                    detail: Prefs.mindHears ? qsTr("It expects this language and understands more") : qsTr("If you choose a language, it understands more")
-                    options: [{ value: "", label: qsTr("Finds out itself") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
-                    current: Prefs.mindHears
-                    onPicked: value => Prefs.mindHears = value
-                }
-                ChoiceRow {
-                    objectName: "answers"
-                    width: parent.width
-                    label: qsTr("It answers in")
-                    detail: qsTr("Written and spoken")
-                    options: [{ value: "", label: qsTr("Like Pi-Deck") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
-                    current: Prefs.mindLanguage
-                    onPicked: value => Prefs.mindLanguage = value
-                }
-                ChoiceRow {
-                    objectName: "names"
-                    width: parent.width
-                    enabled: page.hears
-                    label: qsTr("It listens")
-                    detail: Prefs.mindName && voice.source?.wireless ? qsTr("Meanwhile the Bluetooth speaker sounds like a telephone")
-                        : Prefs.mindName ? qsTr("What is said before never leaves the memory")
-                        : qsTr("Microphone button, Super and S or the tile")
-                    options: [{ value: "", label: qsTr("On request") }, { value: "deck", label: "„Hey Deck“" }, { value: "computer", label: "„Computer“" }]
-                    current: Prefs.mindName
-                    onPicked: value => Prefs.mindName = value
-                }
-                ChoiceRow {
-                    width: parent.width
-                    enabled: page.hears
-                    label: qsTr("Reads aloud")
-                    options: [{ value: false, label: qsTr("Answers to spoken questions") }, { value: true, label: qsTr("Every answer") }]
-                    current: Prefs.mindAloud
-                    onPicked: value => Prefs.mindAloud = value
+                    height: habit.height + 8
+                    Column {
+                        id: habit
+                        x: 4; y: 4
+                        width: parent.width - 8
+                        ChoiceRow {
+                            objectName: "hears"
+                            width: parent.width
+                            label: qsTr("You speak")
+                            detail: Prefs.mindHears ? qsTr("It expects this language and understands more") : qsTr("If you choose a language, it understands more")
+                            options: [{ value: "", label: qsTr("Finds out itself") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
+                            current: Prefs.mindHears
+                            onPicked: value => Prefs.mindHears = value
+                        }
+                        ChoiceRow {
+                            objectName: "answers"
+                            width: parent.width
+                            label: qsTr("It answers in")
+                            detail: qsTr("Written and spoken")
+                            options: [{ value: "", label: qsTr("Like Pi-Deck") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
+                            current: Prefs.mindLanguage
+                            onPicked: value => Prefs.mindLanguage = value
+                        }
+                        ChoiceRow {
+                            objectName: "names"
+                            width: parent.width
+                            enabled: page.hears
+                            label: qsTr("It listens")
+                            detail: Prefs.mindName && voice.source?.wireless ? qsTr("Meanwhile the Bluetooth speaker sounds like a telephone")
+                                : Prefs.mindName ? qsTr("What is said before never leaves the memory")
+                                : qsTr("Microphone button, Super and S or the tile")
+                            options: [{ value: "", label: qsTr("On request") }, { value: "deck", label: "„Hey Deck“" }, { value: "computer", label: "„Computer“" }]
+                            current: Prefs.mindName
+                            onPicked: value => Prefs.mindName = value
+                        }
+                        ChoiceRow {
+                            width: parent.width
+                            enabled: page.hears
+                            label: qsTr("Reads aloud")
+                            options: [{ value: false, label: qsTr("Answers to spoken questions") }, { value: true, label: qsTr("Every answer") }]
+                            current: Prefs.mindAloud
+                            onPicked: value => Prefs.mindAloud = value
+                        }
+                    }
                 }
                 MicrophoneTest {
                     width: parent.width
@@ -449,6 +453,7 @@ Item {
                 ActionRow {
                     width: parent.width
                     visible: page.hears
+                    color: Theme.pane
                     label: qsTr("Hearing and speaking")
                     detail: qsTr("Takes about 800 MB on the SSD")
                     action: qsTr("Remove")
@@ -467,13 +472,51 @@ Item {
     onPartChanged: Microphone.stop()
     onTalkingChanged: Microphone.stop()
 
+    // ------------------------------------------- at the end of the title line
+    DeckButton {
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        visible: Mind.state === "ready" && page.arranging && !page.off
+        floating: true
+        icon: "back"
+        text: qsTr("Conversation")
+        onClicked: page.arranging = false
+    }
+    Row {
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        visible: page.talking
+        spacing: 8
+        DeckButton {
+            width: 48
+            padding: 0
+            floating: true
+            visible: Mind.messages.length > 0
+            enabled: !Mind.busy
+            icon: "plus"
+            Accessible.name: qsTr("New conversation")
+            onClicked: Mind.clear()
+        }
+        DeckButton {
+            objectName: "arrange"
+            readonly property var model: Mind.models.find(m => m.id === (Mind.loaded || Mind.model)) ?? null
+            floating: true
+            fontSize: 15
+            padding: 16
+            icon: "settings"
+            text: model ? model.name : qsTr("Models")
+            Accessible.name: qsTr("Models and voice")
+            onClicked: page.arranging = true
+        }
+    }
+
     // -------------------------------------------------------- conversation
     ListView {
         id: list
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 66; bottom: status.top; bottomMargin: 10 }
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: deed.top; bottomMargin: 12 }
         visible: page.talking
         clip: true
-        spacing: 10
+        spacing: 16
         keyNavigationEnabled: false
         model: Mind.messages
         property bool atEnd: true
@@ -491,11 +534,11 @@ Item {
             readonly property bool written: Mind.messages[Mind.messages.length - 1]?.who === "assistant"
             readonly property bool open: Mind.busy && !written && !["opening", "listening"].includes(Mind.phase)
             width: list.width
-            height: open ? answer.height + 10 : 0
+            height: open ? answer.height + 16 : 0
             visible: open
             Bubble {
                 id: answer
-                y: 10
+                y: 16
                 width: parent.width
                 who: "assistant"
                 text: Mind.answer
@@ -503,31 +546,22 @@ Item {
             }
         }
     }
-    MindStatus {
-        id: status
-        objectName: "status"
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; bottom: bar.top; bottomMargin: 8 }
-        visible: page.talking
-    }
     Column {
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: status.top; bottomMargin: 14 }
+        anchors { horizontalCenter: list.horizontalCenter; verticalCenter: list.verticalCenter }
         visible: page.talking && Mind.messages.length === 0 && !(Mind.busy && !Mind.spoken)
-        spacing: 14
-        VoiceOrb {
+        spacing: 20
+        DeckText {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 104; height: 104
-            phase: Mind.phase
-            level: Mind.level
-            Tap { enabled: page.hears; onHit: Mind.listen() }
-        }
-        Heading {
-            anchors.horizontalCenter: parent.horizontalCenter
-            font.pixelSize: 24
-            text: Mind.phase === "idle" || Mind.phase === "loading" ? qsTr("What shall I do?") : Fmt.mindPhase(Mind.phase, "").title
+            font.family: Theme.display
+            font.weight: Font.ExtraBold
+            font.pixelSize: 40
+            font.letterSpacing: -2
+            text: qsTr("What shall I do?")
+            Accessible.role: Accessible.Heading
         }
         Grid {
             columns: 2
-            spacing: 10
+            spacing: 12
             Repeater {
                 model: [
                     qsTr("How is the deck doing?"),
@@ -538,8 +572,9 @@ Item {
                 DeckButton {
                     required property string modelData
                     required property int index
-                    width: 400
-                    height: 52
+                    width: 380
+                    height: 56
+                    floating: true
                     text: modelData
                     onClicked: {
                         if (index < 3) {
@@ -554,39 +589,72 @@ Item {
         }
     }
 
-    Item {
-        id: bar
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; bottom: parent.bottom; bottomMargin: 12 }
-        height: 52
+    // What it does, with a large button for the voice and a line for the keys.
+    Panel {
+        id: deed
+        anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        height: 170
+        radius: 28
         visible: page.talking
-        Row {
-            id: left
-            spacing: 8
-            DeckButton {
-                objectName: "arrange"
-                width: 52; height: 52
-                padding: 0
-                icon: "settings"
-                Accessible.name: qsTr("Models and voice")
-                onClicked: page.arranging = true
+        Rectangle {
+            id: talk
+            objectName: "talk"
+            signal clicked
+            readonly property bool live: ["opening", "listening"].includes(Mind.phase)
+            readonly property bool waits: Mind.busy && !live
+            // Goes up quickly and comes down slowly, like a voice.
+            property real level: Mind.phase === "listening" ? Mind.level : 0
+            Behavior on level { NumberAnimation { duration: 120 } }
+            anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
+            width: 112; height: 112
+            radius: 56
+            color: waits ? Theme.raised : Theme.accent
+            Behavior on color { ColorAnimation { duration: Theme.normal } }
+            scale: press.down ? 0.94 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: waits ? qsTr("Stop") : qsTr("Talk")
+            Accessible.onPressAction: talk.clicked()
+            Keys.onPressed: event => {
+                if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key) && !event.isAutoRepeat) {
+                    event.accepted = true;
+                    talk.clicked();
+                }
             }
-            DeckButton {
-                width: 52; height: 52
-                visible: Mind.messages.length > 0
-                enabled: !Mind.busy
-                text: "+"
-                fontSize: 24
-                Accessible.name: qsTr("New conversation")
-                onClicked: Mind.clear()
+            onClicked: {
+                if (waits) {
+                    Mind.stop();
+                } else if (page.hears) {
+                    Mind.listen();
+                } else {
+                    page.part = "voice";
+                    page.arranging = true;
+                }
             }
+            Rectangle {
+                z: -1
+                anchors.centerIn: parent
+                width: parent.width + 18 + 34 * talk.level; height: width
+                radius: width / 2
+                color: Theme.accent
+                opacity: talk.waits ? 0 : 0.24
+            }
+            Glyph { anchors.centerIn: parent; name: talk.waits ? "stop" : "microphone"; size: 44; tone: talk.waits ? Theme.text : Theme.accentText }
+            Tap { id: press; onHit: talk.clicked() }
+        }
+        MindStatus {
+            id: status
+            objectName: "status"
+            anchors { left: talk.right; leftMargin: 32; right: parent.right; rightMargin: 20; top: parent.top; topMargin: 16 }
         }
         Rectangle {
             id: field
-            anchors { left: left.right; leftMargin: 8; right: talk.left; rightMargin: 8 }
-            height: 52
+            anchors { left: status.left; right: go.left; rightMargin: 8; bottom: parent.bottom; bottomMargin: 16 }
+            height: 50
             radius: Theme.buttonRadius
-            color: Theme.surface
-            border.color: input.activeFocus ? Theme.accent : Theme.line
+            color: Theme.raised
+            border { color: input.activeFocus ? Theme.accent : "transparent"; width: 2 }
             clip: true
             TextInput {
                 id: input
@@ -596,7 +664,7 @@ Item {
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.accentText
                 font.family: Theme.body
-                font.pixelSize: 16
+                font.pixelSize: 17
                 maximumLength: 1000
                 activeFocusOnTab: true
                 readonly property Item focusTarget: field
@@ -618,31 +686,14 @@ Item {
             }
         }
         DeckButton {
-            id: talk
-            objectName: "talk"
-            anchors { right: go.left; rightMargin: 8 }
-            width: 52; height: 52
-            padding: 0
-            selected: Mind.phase === "listening"
-            enabled: !Mind.busy || ["opening", "listening"].includes(Mind.phase)
-            icon: "microphone"
-            Accessible.name: qsTr("Talk")
-            onClicked: {
-                if (page.hears) {
-                    Mind.listen();
-                    return;
-                }
-                page.part = "voice";
-                page.arranging = true;
-            }
-        }
-        DeckButton {
             id: go
-            anchors.right: parent.right
-            height: 52
-            primary: !Mind.busy
+            anchors { right: parent.right; rightMargin: 20; verticalCenter: field.verticalCenter }
+            width: 58; height: 50
+            padding: 0
+            primary: input.text.trim() !== ""
             enabled: Mind.busy || input.text.trim() !== ""
-            text: Mind.busy ? qsTr("Stop") : qsTr("Send")
+            icon: Mind.busy ? "stop" : "up"
+            Accessible.name: Mind.busy ? qsTr("Stop") : qsTr("Send")
             onClicked: Mind.busy ? Mind.stop() : page.send(input.text)
         }
     }

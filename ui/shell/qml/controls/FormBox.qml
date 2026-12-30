@@ -63,6 +63,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 640
@@ -100,7 +101,7 @@ Item {
                         anchors { left: parent.left; right: field.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         text: line.modelData.label
                         color: Theme.quiet
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                     TextField {
                         id: field
@@ -119,7 +120,7 @@ Item {
                 height: 20
                 text: box.problem
                 color: Theme.errorText
-                font.pixelSize: 15
+                font.pixelSize: 16
             }
             Row {
                 spacing: 10

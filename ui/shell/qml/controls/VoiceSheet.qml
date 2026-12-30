@@ -30,8 +30,10 @@ Item {
     }
     MouseArea { anchors.fill: parent; enabled: sheet.shown; onClicked: { linger.stop(); Mind.stop(); } }
     Panel {
+        box: true
         id: panel
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; bottom: parent.bottom; bottomMargin: 18 }
+        anchors { left: parent.left; leftMargin: Theme.rail + Theme.margin; right: parent.right; rightMargin: Theme.margin; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        radius: 28
         height: Math.max(132, words.height + 40)
         transform: Translate { y: (1 - sheet.opacity) * 60 }
         Behavior on height { enabled: Theme.motion; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
@@ -53,7 +55,7 @@ Item {
                 visible: Mind.busy
                 text: state.title + (state.detail ? " · " + state.detail : "")
                 color: Mind.phase === "loading" ? Theme.cool : Theme.accent
-                font.pixelSize: Mind.question ? 14 : 19
+                font.pixelSize: Mind.question ? 16 : 20
                 font.weight: Font.DemiBold
             }
             DeckText {
@@ -61,7 +63,7 @@ Item {
                 visible: text !== ""
                 text: Mind.question
                 color: Theme.quiet
-                font.pixelSize: 15
+                font.pixelSize: 16
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
             }
