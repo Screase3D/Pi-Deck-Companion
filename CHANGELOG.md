@@ -2,6 +2,25 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 1.10.0
+
+Der neue Steam Controller und eine Leistungsseite, die zeigt, was wirklich ankommt.
+
+**Steam Controller (2026)**
+
+- Kernel vor 7.3 kennen ihn nur als Maus. Pi-Deck liest ihn jetzt selbst und gibt allen Programmen einen vollwertigen Controller, mit Kabel, über Bluetooth und über den Empfänger
+- Das rechte Pad bewegt den Zeiger, das linke scrollt, Drücken klickt. ••• zeigt die Bildschirmtastatur, die Steam-Taste führt zu Pi-Deck
+- Die vier Tasten auf der Rückseite lassen sich pro Programm belegen, Spiele können ihn vibrieren lassen, der Akkustand steht in den Einstellungen
+- Läuft Steam, hält sich Pi-Deck heraus
+
+**Tuning, Leistung** (früher „Takt“)
+
+- Fünf Stufen zum Antippen statt leerer Balken: Normal, Schnell, Sehr schnell, Maximum und eigene Werte
+- „Messen“ zählt den Takt wirklich, auch unter Volllast, und misst Rechenleistung, RAM und SSD. Daneben steht, was es gegenüber dem Standardtakt bringt
+- Rechts laufen Takt, Auslastung, Temperatur und Drosselung live mit
+- Nach einem Probestart führt die Seite durch Prüfen und Behalten. Limit suchen und Stresstest liegen unter „Eigene“
+- In der Kommandozeile: `pideckctl bench`
+
 ## 1.9.3
 
 Ton über Bluetooth und Controller, die man wiedererkennt.

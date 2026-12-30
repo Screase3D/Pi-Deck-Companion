@@ -30,7 +30,7 @@ Alle Bereiche sind gebaut. Die Reiter heißen anders als im Entwurf: Aus „Werk
 | Programme | Installiert, Entdecken |
 | Dateien | Dateien, Handy |
 | Code | Projekte |
-| Tuning | Takt, Lüfter, Strom, Optimieren |
+| Tuning | Leistung, Lüfter, Strom, Optimieren |
 | System | Monitor, Prozesse, Netzwerk, VPN, Speicher, Verlauf, Updates |
 | Symbole | Suche, Assistent (Befunde, Gespräch), Einstellungen |
 
