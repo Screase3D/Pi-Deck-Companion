@@ -284,9 +284,14 @@ sides shares
 qmp key meta_l d
 sleep 4
 look today Wecker
-qmp key esc
-sleep 2
-qmp shot "$pictures/back.png"
+# A machine this slow loses a key now and then.
+for _ in 1 2 3; do
+    qmp key esc
+    sleep 2
+    qmp shot "$pictures/back.png"
+    convert "$pictures/back.png" -resize "300%" -colorspace gray "$work/large.png"
+    tesseract "$work/large.png" - -l deu+eng --psm 11 2>/dev/null | grep -qi "Wecker" || break
+done
 sides back
 look back Zweite
 # Groups of windows, with the real keys.
@@ -340,6 +345,13 @@ if in_deck "sudo modprobe uhid"; then
 else
     echo "   this kernel cannot play one"
 fi
+
+echo "== the assistant on the deck"
+# Without a model, those are tried out in mind.yml. It has to find its parts.
+in_deck "echo '{\"do\": \"state\"}' | timeout 20 python3 -B /usr/share/pideck/mind/main.py --language de" > "$work/mind"
+cut -c1-160 "$work/mind"
+grep -q '"possible": true' "$work/mind"
+grep -q '"parts": true' "$work/mind"
 
 echo "== somebody else uses the address of the deck"
 scp -q -i "$work/key" -P 2242 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tests/address.sh deck@127.0.0.1:

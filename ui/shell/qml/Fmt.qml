@@ -418,6 +418,10 @@ QtObject {
         case "session": return qsTr("Session and screen");
         case "graphics": return qsTr("Graphics");
         case "load": return qsTr("Own consumption");
+        case "speed": return qsTr("Clock under full load");
+        case "controller": return qsTr("Controller");
+        case "mind": return qsTr("Assistant on the deck");
+        case "microphone": return qsTr("Microphone");
         case "wifi": return qsTr("Wi-Fi");
         case "bluetooth": return qsTr("Bluetooth");
         case "exchange": return qsTr("Reachable for the phone");
@@ -489,6 +493,15 @@ QtObject {
         case "graphics/software": return qsTr("The processor draws, not the GPU.");
         case "graphics/slow": return qsTr("Not smooth.");
         case "load/heavy": return qsTr("Needs more than it should.");
+        case "speed/lower": return qsTr("It does not reach the clock that is set, see Tuning, Performance.");
+        case "speed/wrong": return qsTr("The processor makes mistakes at this clock!");
+        case "speed/seen": return qsTr("The measurement did not work.");
+        case "controller/none": return qsTr("None connected.");
+        case "mind/missing": return qsTr("No language model yet.");
+        case "mind/impossible": return qsTr("Not possible on this system.");
+        case "microphone/quiet": return qsTr("Very quiet.");
+        case "microphone/nothing": return qsTr("Nothing arrives, not even noise.");
+        case "microphone/missing": return qsTr("None found.");
         case "wifi/weak": return qsTr("Weak.");
         case "wifi/offline": return qsTr("No connection.");
         case "bluetooth/missing": return qsTr("No adapter found.");
@@ -544,6 +557,15 @@ QtObject {
         case "packages-broken": return { title: qsTr("An installation was cut off"), detail: qsTr("Until it is repaired, nothing can be installed, removed or updated: %1").arg(a.names) };
         case "address-conflict": return { title: qsTr("Nobody in your network reaches the deck"), detail: qsTr("The device with the MAC %2 has used the address %1 as well. Switch the Wi-Fi off and on again, Pi-Deck then keeps the address.").arg(a.name).arg(a.other) };
         case "parts-missing": return { title: qsTr("Pi-Deck could do more"), detail: qsTr("These packages are missing: %1").arg(a.names) };
+        case "read-only": return { title: qsTr("The system cannot save anything any more"), detail: qsTr("Usually the drive has errors. Back up your data first, then start again.") };
+        case "hard-off": return { title: qsTr("The deck went off %1 times without shutting down").arg(a.count),
+            detail: a.raised ? qsTr("In the last seven days. If nobody pulled the cable, the clock may be too high: try a lower level.") : qsTr("In the last seven days. That can damage files. Switch it off in the menu, or check cable and power bank.") };
+        case "restart-due": return { title: qsTr("A restart is due"), detail: qsTr("The new kernel is waiting for it: %1").arg(a.kernel) };
+        case "updates-old": return { title: qsTr("No updates for %1 days").arg(a.days), detail: qsTr("They close security holes of the system.") };
+        case "wifi-weak": return { title: qsTr("The Wi-Fi is weak here"), detail: qsTr("%1 dBm, from about -70 on it gets better. Closer to the access point or an antenna outside of the case helps.").arg(a.dbm) };
+        case "bootloader-old": return { title: qsTr("The bootloader is old"), detail: qsTr("A newer one makes the memory faster: \"sudo rpi-eeprom-update -a\" in the terminal, then a restart.") };
+        case "ssd-slow": return { title: qsTr("The SSD is connected more slowly than it could be"), detail: qsTr("PCIe Gen %1 instead of Gen %2. Usually the flat cable does not sit right.").arg(a.link).arg(a.wanted) };
+        case "no-trim": return { title: qsTr("The SSD is never tidied up"), detail: qsTr("Once a week the system should tell it what is not needed any more. It stays fast that way.") };
         case "halt-draw": return { title: qsTr("Switched off, the deck still draws power"), detail: qsTr("About a watt. Tuning, Optimise shows how the bootloader cuts it.") };
         case "time-unsynced": return { title: qsTr("The time is not set"), detail: a.asks === false ? qsTr("Nothing here asks the internet for it.") : qsTr("It comes from the internet. Is the deck online?") };
         }

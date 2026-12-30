@@ -242,12 +242,16 @@ Item {
                 on: offer.on
                 onToggled: Daemon.change("tweak", { id: "login-screen", on: !on })
             }
-            SwitchRow {
+            ChoiceRow {
                 width: parent.width
                 label: qsTr("Animations")
-                detail: qsTr("Switched off, everything happens at once")
-                on: Prefs.motion
-                onToggled: Prefs.motion = !Prefs.motion
+                detail: !Prefs.motion ? qsTr("Everything happens at once") : Prefs.lively ? qsTr("With momentum, cards arrive one after the other") : qsTr("Short and calm")
+                options: [{ value: "off", label: qsTr("Off") }, { value: "calm", label: qsTr("Calm") }, { value: "lively", label: qsTr("Lively") }]
+                current: !Prefs.motion ? "off" : Prefs.lively ? "lively" : "calm"
+                onPicked: value => {
+                    Prefs.lively = value !== "calm";
+                    Prefs.motion = value !== "off";
+                }
             }
             SwitchRow {
                 width: parent.width

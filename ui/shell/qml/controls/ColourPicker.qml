@@ -24,7 +24,7 @@ Row {
             border.width: 3
             activeFocusOnTab: true
             scale: tap.down ? 0.92 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
             Accessible.role: Accessible.RadioButton
             Accessible.name: modelData.label
             Accessible.checked: here

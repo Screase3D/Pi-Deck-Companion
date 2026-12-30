@@ -320,9 +320,21 @@ add_parts() {
         as_root systemctl mask --runtime sddm.service >/dev/null 2>&1 || true
     fi
     step "Installiere, was ein Desktop mitbringen würde" "Installing what a desktop would bring along"
-    as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${extra[@]}" \
+    apt_install --no-install-recommends "${extra[@]}" \
         || fail "apt konnte nicht alles installieren. Pi-Deck fehlt noch." "apt could not install everything. Pi-Deck is still missing."
     as_root apt-mark auto "${extra[@]}" >/dev/null || true
+}
+
+# Servers cut off a download now and then. What has arrived is kept, so another
+# attempt only fetches the rest.
+apt_install() {
+    local attempt
+    for attempt in 1 2 3; do
+        as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@" && return 0
+        [ "$attempt" -lt 3 ] || return 1
+        warn "Das hat nicht geklappt, ich versuche es noch einmal." "That did not work, trying again."
+        sleep 5
+    done
 }
 
 add_programs() {
@@ -332,7 +344,7 @@ add_programs() {
         programs+=(hunspell-de-de)
         case " ${programs[*]} " in *" chromium "*) programs+=(chromium-l10n) ;; esac
     fi
-    as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${programs[@]}" \
+    apt_install --no-install-recommends "${programs[@]}" \
         || warn "Nicht alle Programme ließen sich installieren. Unter „Entdecken“ geht es später." \
             "Not all programs could be installed. \"Discover\" has them later."
 }
@@ -447,7 +459,7 @@ install_deck() {
     as_root dpkg --configure -a || true
     as_root apt-get update -qq || warn "Die Paketlisten ließen sich nicht erneuern." "The package lists could not be refreshed."
     add_parts
-    as_root apt-get install -y "$dir/$package"
+    apt_install "$dir/$package"
     [ -z "$lite" ] || add_programs
     [ -z "$new_login" ] || set_up_login
     if [ -n "$lite" ]; then

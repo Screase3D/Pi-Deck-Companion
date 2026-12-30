@@ -16,6 +16,7 @@ use crate::profile::ClockRange;
 use crate::services::{FailedUnit, Services, StartTime, SystemFacts, Unit};
 use crate::snapshot::{Disk, Machine, Memory, Ssd, Throttle};
 use crate::tweak::{Offer, Overview, Tweak, Tweaks};
+use crate::upkeep::Upkeep;
 
 const MIN_KHZ: u32 = 1_500_000;
 const STOCK_KHZ: u32 = 2_400_000;
@@ -458,6 +459,8 @@ impl Services for SimHandle {
             missing: Vec::new(),
             disorder: Vec::new(),
             conflicts: Vec::new(),
+            upkeep: Upkeep::default(),
+            trims: Some(true),
         }
     }
 

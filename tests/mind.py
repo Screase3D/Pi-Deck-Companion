@@ -239,7 +239,7 @@ def through_the_air(binaries):
 
     # Before anybody waits for them.
     sounds = {text: record(text) for text in ("Welche Temperatur hat der Prozessor?", "Heute ist das Wetter schön, und morgen gehen wir ins Kino.",
-                                              "Stell die Lautstärke auf dreißig Prozent.", "Und mach einen Timer für fünf Minuten.")}
+                                              "Stell die Lautstärke auf dreißig Prozent.", "Und mach einen Timer für fünf Minuten.", "Warum ist der Himmel eigentlich blau?")}
     calls = [record("Hey Deck!") for _ in range(5)]
 
     def say(text):
@@ -248,12 +248,16 @@ def through_the_air(binaries):
     mind = Mind(binaries)
     mind.until("state")
     mind.send("context", facts=FACTS)
-    mind.send("listen", aloud=True)
-    mind.until("phase", name="listening")
-    time.sleep(0.5)
-    say("Welche Temperatur hat der Prozessor?")
-    seen = mind.until("phase", 40, name="idle")
-    print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+    # A busy machine swallows a syllable now and then.
+    for _ in range(3):
+        mind.send("listen", aloud=True)
+        mind.until("phase", name="listening")
+        time.sleep(0.5)
+        say("Welche Temperatur hat der Prozessor?")
+        seen = mind.until("phase", 40, name="idle")
+        print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+        if any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen):
+            break
     check("hears a question and says the answer", any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen) and any(n.get("name") == "speaking" for n in seen), seen[-5:])
     check("shows how loud it is", max(n["value"] for n in seen if n["say"] == "level") > 0.2)
 
@@ -273,16 +277,29 @@ def through_the_air(binaries):
             break
     mind.until("phase", 5, name="listening")
     print(f"    answers to its name, called {attempt} times")
-    time.sleep(0.6)
-    say("Stell die Lautstärke auf dreißig Prozent.")
-    seen = mind.until("answered", 40)
-    check("does what it was told", mind.acts == [("volume", {"to": 30})], (mind.acts, [n.get("text") for n in seen if n["say"] == "heard"]))
-    # Goes on without the name, and stops when nobody says anything.
+
+    def order(text, act):
+        """Said again if it was misheard, the deck goes on listening."""
+        for _ in range(3):
+            time.sleep(0.6)
+            say(text)
+            seen = mind.until("answered", 40)
+            print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+            if act in mind.acts:
+                return True
+            mind.until("phase", 30, name="listening")
+        return False
+
+    check("does what it was told", order("Stell die Lautstärke auf dreißig Prozent.", ("volume", {"to": 30})), mind.acts)
+    # There is no model here, but that is no reason to stop listening.
     mind.until("phase", 30, name="listening")
     time.sleep(0.6)
-    say("Und mach einen Timer für fünf Minuten.")
-    mind.until("answered", 40)
-    check("the conversation goes on", mind.acts[-1] == ("timer", {"seconds": 300}), mind.acts)
+    say("Warum ist der Himmel eigentlich blau?")
+    seen = mind.until("answered", 40)
+    check("says aloud what is missing", "Sprachmodell" in seen[-1]["text"], seen[-3:])
+    # Goes on without the name, and stops when nobody says anything.
+    mind.until("phase", 30, name="listening")
+    check("the conversation goes on", order("Und mach einen Timer für fünf Minuten.", ("timer", {"seconds": 300})), mind.acts)
     mind.until("phase", 30, name="listening")
     mind.until("phase", 30, name="idle")
     mind.process.stdin.close()

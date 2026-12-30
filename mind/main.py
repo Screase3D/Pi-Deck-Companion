@@ -154,7 +154,7 @@ class Mind:
             parts += [w for w in self.context.get("weather", {}).values() if w]
         return ", ".join(p for p in parts if p)
 
-    def _words(self, text):
+    def _words(self, text, aloud):
         """The answer in pieces, from the rules or from the model."""
         known = quick.understand(text, self.context, self.german)
         if known:
@@ -164,6 +164,11 @@ class Mind:
                 if done != "ok":
                     words = done
             yield words
+            return
+        if aloud and not self.simulated and not store.has_model(self.model):
+            # Whoever speaks may not be looking at the screen.
+            yield ("Dafür brauche ich ein Sprachmodell. Du kannst es beim Assistenten laden." if self.german
+                   else "I need a language model for that. You find one on the page of the assistant.")
             return
         yield from self.think().answer(text, self._facts(text))
 
@@ -186,7 +191,7 @@ class Mind:
             speaker.start()
         rest = ""
         try:
-            for piece in self._words(text):
+            for piece in self._words(text, aloud):
                 if self.stop.is_set():
                     break
                 whole.append(piece)
@@ -232,13 +237,14 @@ class Mind:
         try:
             ear.open()
             text = quick.heard(ears.one_order(ear, self.stop.is_set))
+            self.tell("heard", text=text)
+            if text and not self.stop.is_set():
+                ear.hold()
+                self.answer(text, aloud)
+            else:
+                self.tell("phase", name="idle")
         finally:
             ear.close()
-        self.tell("heard", text=text)
-        if text and not self.stop.is_set():
-            self.answer(text, aloud)
-        else:
-            self.tell("phase", name="idle")
 
     def wait_for_calls(self, name, over):
         """Runs in a thread of its own until `over` is set."""
@@ -247,8 +253,7 @@ class Mind:
             ear = self._microphone()
             try:
                 ear.open()
-                before = ears.wait_for_name(ear, name, lambda: over.is_set() or self.busy())
-                if before is None:
+                if ears.wait_for_name(ear, name, lambda: over.is_set() or self.busy()) is None:
                     ear.close()
                     while self.busy() and not over.is_set():
                         time.sleep(0.1)
@@ -256,27 +261,36 @@ class Mind:
                 self.stop.clear()
                 self.tell("phase", name="listening")
                 ears.chime()
-                text = quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set()))
-                ear.close()
-                while text and not over.is_set():
+                while text := quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())):
                     self.tell("heard", text=text)
+                    ear.hold()
                     self.answer(text, True)
+                    ear.resume()
                     if self.stop.is_set() or over.is_set():
                         break
-                    # The conversation may go on.
-                    ear = self._microphone()
-                    ear.open()
+                    # The conversation may go on without the name.
                     self.tell("phase", name="listening")
-                    text = quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set()))
-                    ear.close()
                 self.tell("phase", name="idle")
+            except store.Trouble as error:
+                self.tell("phase", name="idle")
+                if error.kind != "microphone":
+                    self.trouble(error)
+                    self._deaf()
+                    return
+                # Right after the start there may be no sound yet, and a
+                # speaker with a microphone comes and goes.
+                over.wait(10)
             except Exception as error:  # pylint: disable=broad-exception-caught
-                ear.close()
                 self.trouble(error)
                 self.tell("phase", name="idle")
-                self.name = ""
-                self.tell_state()
+                self._deaf()
                 return
+            finally:
+                ear.close()
+
+    def _deaf(self):
+        self.name = ""
+        self.tell_state()
 
     def busy(self):
         return not self.jobs.empty() or self.working

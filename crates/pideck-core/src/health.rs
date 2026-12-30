@@ -13,6 +13,11 @@ use crate::tweak::{Tweak, TweakState};
 use crate::{Error, FanCurve, FanSetting, Profile, Result, Setting, Snapshot};
 
 const DAY_MS: u64 = 24 * 3600 * 1000;
+/// Since 22 January 2025 the bootloader sets up the memory so that programs
+/// get more out of it.
+const FAST_BOOTLOADER: u64 = 1_737_504_000;
+/// Days after which updates are overdue.
+const LONG_AGO: u64 = 30;
 /// Seconds an optional unit may take.
 const SLOW_START: f32 = 3.0;
 
@@ -109,6 +114,7 @@ pub fn check(s: &Situation) -> Vec<Finding> {
     heat(s, &mut found);
     storage(s, &mut found);
     system(s, &mut found);
+    upkeep(s, &mut found);
     for one in &mut found {
         // Something that got worse shows up again.
         one.hidden = s
@@ -421,11 +427,124 @@ fn system(s: &Situation, found: &mut Vec<Finding>) {
     }
 }
 
+/// How the deck is treated and how old it has become.
+fn upkeep(s: &Situation, found: &mut Vec<Finding>) {
+    let seen = &s.facts.upkeep;
+    if seen.read_only {
+        found.push(finding(
+            "read-only",
+            Severity::Problem,
+            json!({}),
+            "The system cannot write to its own drive any more, usually because of errors on it. \
+             Nothing can be saved or installed. Back up the data first, then start again."
+                .into(),
+        ));
+    }
+    let since = s.snapshot.time.saturating_sub(7 * DAY_MS);
+    let count = seen
+        .hard_stops
+        .iter()
+        .filter(|time| **time >= since)
+        .count();
+    if count >= 2 {
+        // What a processor does that is too fast looks the same.
+        let raised = !s.boot.is_stock() && (s.boot.arm_mhz.is_some() || s.boot.gpu_mhz.is_some());
+        found.push(finding(
+            "hard-off",
+            if count >= 5 { Severity::Problem } else { Severity::Warning },
+            json!({"count": count, "raised": raised}),
+            format!(
+                "The deck went off {count} times in the last week without shutting down{}. That can \
+                 damage files.",
+                if raised { ", maybe because the clock is too high" } else { "" }
+            ),
+        ));
+    }
+    if let Some(kernel) = &seen.new_kernel {
+        found.push(finding(
+            "restart-due",
+            Severity::Hint,
+            json!({"kernel": kernel}),
+            format!("The new kernel {kernel} is installed and runs after the next restart."),
+        ));
+    }
+    if let Some(days) = seen.lists_days.filter(|days| *days >= LONG_AGO) {
+        found.push(
+            finding(
+                "updates-old",
+                if days >= 4 * LONG_AGO {
+                    Severity::Warning
+                } else {
+                    Severity::Hint
+                },
+                json!({"days": days}),
+                format!("Nobody has looked for updates of the system for {days} days."),
+            )
+            .remedy(Some(Request::Upgrade)),
+        );
+    }
+    if let Some(dbm) = seen.wifi_dbm.filter(|dbm| *dbm <= -75) {
+        found.push(finding(
+            "wifi-weak",
+            if dbm <= -82 {
+                Severity::Warning
+            } else {
+                Severity::Hint
+            },
+            json!({"dbm": dbm}),
+            format!(
+                "The Wi-Fi is received badly here, {dbm} dBm. From about -70 on it gets better."
+            ),
+        ));
+    }
+    if seen.bootloader.is_some_and(|time| time < FAST_BOOTLOADER) {
+        found.push(finding(
+            "bootloader-old",
+            Severity::Hint,
+            json!({}),
+            "The bootloader is from before 2025. A newer one makes the memory faster. The user can \
+             install it with sudo rpi-eeprom-update -a and a restart."
+                .into(),
+        ));
+    }
+    let Some(ssd) = &s.snapshot.ssd else {
+        return;
+    };
+    let wanted = if s.boot.pcie_gen3 { 3 } else { 2 };
+    if let Some(link) = ssd.pcie_gen.filter(|link| *link < wanted) {
+        found.push(finding(
+            "ssd-slow",
+            Severity::Warning,
+            json!({"link": link, "wanted": wanted}),
+            format!(
+                "The SSD is connected with PCIe Gen {link} instead of Gen {wanted}. Usually the \
+                 flat cable does not sit right."
+            ),
+        ));
+    }
+    if s.facts.trims == Some(false) {
+        found.push(
+            finding(
+                "no-trim",
+                Severity::Hint,
+                json!({}),
+                "Nobody tells the SSD what is not needed any more, so it gets slower over time."
+                    .into(),
+            )
+            .remedy(set(Setting::Service(ServiceState {
+                unit: "fstrim.timer".into(),
+                enabled: true,
+            }))),
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::services::{FailedUnit, StartTime};
     use crate::snapshot::{Disk, Fan, Ssd, Throttle};
+    use crate::upkeep::Upkeep;
 
     fn calm() -> Snapshot {
         Snapshot {
@@ -465,6 +584,72 @@ mod tests {
             &SystemFacts::default(),
         );
         assert_eq!(found, []);
+    }
+
+    #[test]
+    fn sees_how_the_deck_is_treated() {
+        let snapshot = Snapshot {
+            ssd: Some(Ssd {
+                pcie_gen: Some(1),
+                ..Ssd::default()
+            }),
+            ..calm()
+        };
+        let facts = SystemFacts {
+            trims: Some(false),
+            upkeep: Upkeep {
+                hard_stops: vec![DAY_MS, 9 * DAY_MS, 10 * DAY_MS - 1],
+                new_kernel: Some("6.12.62+rpt-rpi-2712".into()),
+                lists_days: Some(45),
+                wifi_dbm: Some(-83),
+                bootloader: Some(1_700_000_000),
+                read_only: true,
+            },
+            ..SystemFacts::default()
+        };
+        let boot = BootConfig {
+            arm_mhz: Some(2800),
+            ..BootConfig::default()
+        };
+        let found = kinds(&snapshot, &Config::default(), boot, &facts);
+        let all: Vec<_> = found.iter().map(|f| f.kind).collect();
+        assert_eq!(
+            all,
+            [
+                "read-only",
+                "hard-off",
+                "wifi-weak",
+                "ssd-slow",
+                "restart-due",
+                "updates-old",
+                "bootloader-old",
+                "no-trim"
+            ]
+        );
+        // The first one was more than a week ago.
+        assert_eq!(found[1].args["count"], 2);
+        assert_eq!(found[1].args["raised"], true);
+        for one in &found {
+            if let Some(remedy) = &one.remedy {
+                remedy.validate().unwrap();
+            }
+        }
+        // One pulled plug is no pattern, and a good deck is left alone.
+        let fine = SystemFacts {
+            trims: Some(true),
+            upkeep: Upkeep {
+                hard_stops: vec![10 * DAY_MS],
+                lists_days: Some(3),
+                wifi_dbm: Some(-60),
+                bootloader: Some(1_760_000_000),
+                ..Upkeep::default()
+            },
+            ..SystemFacts::default()
+        };
+        assert_eq!(
+            kinds(&calm(), &Config::default(), BootConfig::default(), &fine),
+            []
+        );
     }
 
     #[test]

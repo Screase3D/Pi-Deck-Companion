@@ -18,7 +18,7 @@ Rectangle {
     border.width: on ? 2 : 1
     opacity: done ? 0.6 : 1
     scale: tap.down ? 0.97 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
     Behavior on border.color { ColorAnimation { duration: Theme.quick } }
     activeFocusOnTab: !done
 

@@ -31,7 +31,7 @@ def number(word):
 # What the ears take for something else, in German.
 MISHEARD = [
     (r"\b([Ww]ie) (?:warnt?|wahn|wann|wan|wam|arm)(?= ist| bist| wird)", r"\1 warm"),
-    (r"\bW(?:äh|eh|e)ler(?: ?ein|in)\b|\b[Ww]e(?:h|e)?[ -]?[Ll]ah?n\b", "WLAN"),
+    (r"\bW(?:äh|eh|e)ler(?: ?ein|in)\b|\b[Ww]e(?:he?|e)?[ -]?[Ll]a[hiy]?n\b", "WLAN"),
     (r"\b[Hh]ey,? (?:Dick|Deck|Dec|Tag|Jack)\b[,.!]?", "Hey Deck,"),
     (r"\bBluetooths?\b|\bBlue[ -]?[Tt]ooth\b|\bBlutu(?:th|s|f)\b", "Bluetooth"),
 ]
@@ -182,7 +182,7 @@ def understand(text, context, german=True):
         return [], say(f"Heute ist {now['date']}.", f"Today is {now['date']}.")
 
     # ---------------------------------------------------------- readings
-    if re.search(r"wie (?:warm|heiß) (?:ist|bist|wird)|temperatur|how (?:hot|warm) (?:is|are)|\btemperature\b", t) and not many \
+    if re.search(r"wie (?:warm|heiß) (?:ist|bist|wird)|temperat|how (?:hot|warm) (?:is|are)|\btemperature\b", t) and not many \
             and not re.search(r"wetter|draußen|morgen|heute|weather|outside|warum|why|zu heiß", t) and now.get("temp"):
         fan = now.get("fan")
         return [], say(f"Der Prozessor hat {now['temp']} Grad" + (f", der Lüfter läuft mit {fan} Prozent." if fan is not None else "."),

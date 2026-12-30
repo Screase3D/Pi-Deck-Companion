@@ -23,7 +23,7 @@ use pideck_core::engine::Engine;
 use pideck_core::sim::SimHandle;
 use pideck_core::stress::Tally;
 use pideck_core::trial::Restart;
-use pideck_core::{BUS_NAME, OBJECT_PATH, pi, sim};
+use pideck_core::{BUS_NAME, OBJECT_PATH, pi, sim, upkeep};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::time::MissedTickBehavior;
 
@@ -184,6 +184,13 @@ async fn run(args: &Args, sim: Option<&SimHandle>) -> Result<Option<Restart>> {
 
     let board = sim.map_or_else(pi::board, SimHandle::board);
     let engine = Engine::open(board, &state_dir).context("cannot open the state")?;
+    if !args.simulate {
+        let boot_id =
+            std::fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap_or_default();
+        if let Err(e) = upkeep::begin(&state_dir, &boot_id, pideck_core::now_ms()) {
+            tracing::warn!("cannot remember this start: {e}");
+        }
+    }
     let machine = engine.machine();
     tracing::info!(
         "Pi-Deck {} on {:?}, fan: {}, clock: {}, power sensor: {}",
@@ -290,6 +297,14 @@ async fn run(args: &Args, sim: Option<&SimHandle>) -> Result<Option<Restart>> {
     };
     checks.abort();
     notify::stopping();
+    if !args.simulate {
+        upkeep::end(
+            &args
+                .state_dir
+                .clone()
+                .unwrap_or_else(|| "/var/lib/pideck".into()),
+        );
+    }
     engine.with(Engine::release).await;
     // Clones of it live on in tasks, waiting for them would take forever.
     if let Err(e) = connection.close().await {

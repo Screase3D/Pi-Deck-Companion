@@ -2,6 +2,33 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 2.0.0
+
+Das Deck bekommt einen Assistenten, der auf ihm selbst läuft. Du kannst mit ihm sprechen.
+
+**Assistent, Auf dem Deck** (neben Claude)
+
+- Ein Sprachmodell ohne Konto und ohne Internet. Zur Wahl stehen Gemma 4 E2B (empfohlen), LFM2.5 1.2B (flott) und Gemma 4 E4B (gründlich). Geladen wird erst, was du auswählst
+- Es kennt Messwerte, Wetter und deine Programme und bedient das Deck: „Gibt es Probleme?“, „Installier VLC“, „Stell den Lüfter leiser“. Änderungen am System gibst du wie bei Claude am Bildschirm frei
+- Einfache Aufträge wie „Lauter“, „Öffne Steam“ oder „Timer auf zehn Minuten“ versteht es sofort
+- Sprechen und zuhören: mit dem Mikrofon-Knopf, mit Super und S oder über die Kachel „Sprechen“. Auf Wunsch hört das Deck auf „Hey Deck“ oder „Computer“. Antworten liest es vor
+- Das Mikrofon eines Bluetooth-Lautsprechers geht nur im Telefon-Modus. Solange das Deck zuhört, klingt der Lautsprecher deshalb schlechter, ein USB-Mikrofon hat das Problem nicht
+
+**Animationen**
+
+- Drei Stufen unter Einstellungen, Aussehen: Aus, Ruhig, Lebendig
+- Lebendig heißt: Karten kommen nacheinander herein, Programme öffnen sich aus der Stelle, die du berührst, Kacheln im Schnellmenü federn, Hell und Dunkel blenden ineinander. Beim Start ziehen die beiden Striche aus dem Logo den Bildschirm auf
+
+**Befunde und Selbsttest**
+
+- Acht neue Befunde: hart ausgegangen statt heruntergefahren, Neustart nach neuem Kernel fällig, lange keine Updates, schwaches WLAN, alter Bootloader, SSD zu langsam angebunden, SSD wird nie aufgeräumt, Laufwerk nur noch lesbar
+- Der Selbsttest prüft jetzt auch den Takt unter Volllast, Mikrofon, Controller und den Assistenten auf dem Deck
+
+**Behoben**
+
+- „Die KI darf“ zeigt eine neue Stufe sofort an
+- Bricht ein Download bei der Installation ab, versucht es das Skript noch zweimal
+
 ## 1.10.0
 
 Der neue Steam Controller und eine Leistungsseite, die zeigt, was wirklich ankommt.

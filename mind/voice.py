@@ -41,6 +41,28 @@ class Microphone:
     def __init__(self, numpy):
         self.numpy = numpy
         self.process = None
+        self.rest = None
+
+    def hold(self):
+        """Goes on recording, but nobody listens. A Bluetooth speaker changes
+        how it is connected when a recording ends, and would swallow half of
+        the answer."""
+        over = threading.Event()
+
+        def pour_away():
+            while not over.is_set() and self.read() is not None:
+                pass
+
+        thread = threading.Thread(target=pour_away, daemon=True)
+        thread.start()
+        self.rest = (thread, over)
+
+    def resume(self):
+        if self.rest:
+            thread, over = self.rest
+            over.set()
+            thread.join(timeout=2)
+            self.rest = None
 
     def open(self):
         for command in _record():
@@ -61,6 +83,7 @@ class Microphone:
         return self.numpy.frombuffer(data, dtype=self.numpy.int16).astype(self.numpy.float32) / 32768.0
 
     def close(self):
+        self.resume()
         if self.process:
             # Nobody has read for a while, so it waits for room in the pipe and
             # hears nothing else.
@@ -336,6 +359,12 @@ class PretendedVoice:
 
 class PretendedMicrophone:
     def open(self):
+        pass
+
+    def hold(self):
+        pass
+
+    def resume(self):
         pass
 
     def close(self):
