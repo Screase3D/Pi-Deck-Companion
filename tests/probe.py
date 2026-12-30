@@ -22,7 +22,7 @@ class One(lm.Tool):
         calls.append((self.d["function"]["name"], dict(p)))
         what = p.get("what")
         return {"problems": "warning: the service bluetooth has failed", "processes": "chromium: 82 % of a core, 900 MB\npipewire: 4 %, 30 MB"}.get(what, "ok")
-def F(name, text, **props):
+def F(name, text, /, **props):
     return {"type": "function", "function": {"name": name, "description": text, "parameters": {"type": "object", "properties": {k: v for k, v in props.items()}, "required": list(props)}}}
 S = {"type": "string"}
 MANY = [
