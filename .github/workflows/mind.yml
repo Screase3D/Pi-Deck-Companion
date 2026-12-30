@@ -1,0 +1,53 @@
+name: Local assistant
+
+# With real models on a machine with an Arm processor, as on the deck. The
+# answers are not the same each time, so a few may go wrong.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - mind/**
+      - tests/mind.py
+      - .github/workflows/mind.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mind-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  talk:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gemma-4-e2b, lfm2.5-1.2b]
+    steps:
+      - uses: actions/checkout@v4
+      - name: What it needs
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends dbus-daemon espeak-ng python3 build-essential
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: mind-${{ hashFiles('Cargo.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pideck/mind
+          key: models-${{ matrix.model }}-${{ hashFiles('mind/store.py') }}
+      - run: cargo build -p pideckd -p pideckctl --locked
+      - name: Ask it
+        run: |
+          python3 --version; nproc; free -m
+          dbus-run-session -- bash -c '
+            target/debug/pideckd --simulate --state-dir /tmp/state --cache-dir /tmp/cache >/dev/null 2>&1 &
+            sleep 2
+            tests/mind.py target/debug --real ${{ matrix.model }}'
+      - name: Speak and listen
+        if: matrix.model == 'gemma-4-e2b'
+        run: tests/mind.py target/debug --voice

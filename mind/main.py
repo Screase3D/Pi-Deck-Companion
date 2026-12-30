@@ -1,0 +1,443 @@
+#!/usr/bin/python3
+"""The assistant that needs nobody but the deck: a language model, hearing and
+speaking. Works for the interface, one JSON object per line on standard input
+and output. It runs as the user of the interface and has no rights of its own,
+settings go through the same tools as those of every other assistant."""
+
+import argparse
+import json
+import os
+import queue
+import re
+import signal
+import sys
+import threading
+import time
+
+import brain
+import quick
+import store
+import voice
+
+# So long after the last word, the memory is given back.
+FORGET = 600
+# After an answer somebody may go on without calling the name again.
+FOLLOW = 5.0
+
+
+class Mind:
+    def __init__(self, options):
+        self.simulated = options.simulate
+        self.pretended_deck = options.simulate_deck
+        self.language = options.language
+        self.german = options.language == "de"
+        self.out = threading.Lock()
+        self.jobs = queue.Queue()
+        self.context = {}
+        self.model = ""
+        self.brain = None
+        self.voice = None
+        self.deck = None
+        self.stop = threading.Event()
+        self.quit = threading.Event()
+        self.answers = {}
+        self.number = 0
+        self.answered = threading.Condition()
+        self.name = ""
+        self.calls = None
+        self.used = time.monotonic()
+        self.fetching = threading.Event()
+        self.unwanted = threading.Event()
+
+    # ------------------------------------------------------------- talking
+    def tell(self, _say, **facts):
+        with self.out:
+            sys.stdout.write(json.dumps({"say": _say, **facts}, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+
+    def tell_state(self):
+        if self.simulated:
+            facts = store.state(self.language)
+            for model in facts["models"]:
+                model["installed"] = model["id"] == "gemma-4-e2b" or model["id"] in self.context.get("pretend", [])
+            facts["voice"].update(installed=True, possible=True)
+            facts["possible"] = True
+        else:
+            facts = store.state(self.language)
+        self.tell("state", **facts, loaded=self.brain.model if self.brain else "", listening=bool(self.name))
+
+    def trouble(self, error):
+        if isinstance(error, store.Trouble):
+            self.tell("trouble", kind=error.kind, text=str(error))
+        else:
+            print(repr(error), file=sys.stderr)
+            self.tell("trouble", kind="broken", text=f"{type(error).__name__}: {error}"[:200])
+
+    # ------------------------------------------------- what only the interface can do
+    def act(self, action, value="", args=None):
+        """Asks the interface and waits for what has become of it."""
+        if args is None:
+            args = self._arguments(action, value)
+            if isinstance(args, str):
+                return args
+            action, args = args
+        with self.answered:
+            self.number += 1
+            number = self.number
+        self.tell("act", id=number, action=action, args=args)
+        with self.answered:
+            self.answered.wait_for(lambda: number in self.answers or self.stop.is_set(), timeout=8)
+            return self.answers.pop(number, "No answer from the interface.")
+
+    def _arguments(self, action, value):
+        """From the few words of a model to an order of the interface."""
+        count = quick.number(re.sub(r"[^\w-]", "", value.split(" ")[0])) if value else None
+        if action == "open":
+            name = quick._find(value, self.context.get("programs", []))  # pylint: disable=protected-access
+            return ("open", {"name": name}) if name else f"There is no program called {value}."
+        if action == "page":
+            return ("page", {"id": value}) if value in quick.PAGES else "There is no such page."
+        if action in ("volume", "brightness"):
+            return (action, {"to": min(100, max(0, count))}) if count is not None else "value has to be a number from 0 to 100"
+        if action == "timer":
+            return ("timer", {"seconds": count * 60}) if count else "value has to be a number of minutes"
+        if action in ("play", "pause", "next"):
+            return "media", {"do": action}
+        if action == "screen_off":
+            return "screen", {"on": False}
+        if action in ("close", "lock"):
+            return action, {}
+        return "action is one of: " + ", ".join(brain.ACTS)
+
+    # ------------------------------------------------------------- the model
+    def _tools(self):
+        if self.deck is None or self.deck.process.poll() is not None:
+            self.deck = brain.Deck(self.simulated or self.pretended_deck)
+        return self.deck
+
+    def think(self):
+        """The model that was chosen, loaded if it is not."""
+        if self.brain and self.brain.model != self.model:
+            self.forget()
+        if self.brain is None:
+            if not self.model or (not self.simulated and not store.has_model(self.model)):
+                raise store.Trouble("no-model")
+            self.tell("phase", name="loading")
+            make = brain.Pretended if self.simulated else brain.Brain
+            self.brain = make(self.model, self._tools(), self.act, "German" if self.german else "English", self.context.get("owner", ""))
+            self.brain.on_tool = lambda name: self.tell("tool", name=name)
+            self.tell_state()
+        return self.brain
+
+    def forget(self):
+        if self.brain:
+            self.brain.close()
+            self.brain = None
+            self.tell_state()
+
+    def _facts(self):
+        now = self.context.get("now", {})
+        parts = [f"{now.get('date', '')} {now.get('time', '')}".strip()]
+        for key, words in (("temp", "processor {} °C"), ("fan", "fan {} %"), ("load", "load {} %"), ("mhz", "clock {} MHz"), ("memory", "RAM {}"),
+                           ("disk", "SSD {}"), ("profile", "profile {}"), ("network", "network {}"), ("program", "program in front: {}"), ("watts", "power {} W")):
+            if now.get(key) not in (None, ""):
+                parts.append(words.format(now[key]))
+        if self.context.get("weather", {}).get("today"):
+            parts.append("weather: " + self.context["weather"]["today"])
+        return "[" + ", ".join(p for p in parts if p) + "] "
+
+    def _words(self, text):
+        """The answer in pieces, from the rules or from the model."""
+        known = quick.understand(text, self.context, self.german)
+        if known:
+            actions, words = known
+            for action, args in actions:
+                done = self.act(action, args=args)
+                if done != "ok":
+                    words = done
+            yield words
+            return
+        yield from self.think().answer(self._facts() + text)
+
+    def answer(self, text, aloud):
+        """Answers in writing, and aloud if that is wanted."""
+        self.stop.clear()
+        self.tell("question", text=text)
+        self.tell("phase", name="thinking")
+        whole = []
+        sentences = queue.Queue()
+
+        def spoken():
+            while (sentence := sentences.get()) is not None:
+                yield sentence
+
+        speaker = None
+        if aloud:
+            mouth = self._voice()
+            speaker = threading.Thread(target=mouth.speak, args=(spoken(), self.stop.is_set), daemon=True)
+            speaker.start()
+        rest = ""
+        try:
+            for piece in self._words(text):
+                if self.stop.is_set():
+                    break
+                whole.append(piece)
+                self.tell("piece", text=piece)
+                rest += piece
+                # A sentence is over when the next one has begun. «2.4 GHz» and
+                # «z. B.» are none.
+                while speaker and (end := re.search(r"(?<=[^\d.][.!?…:])\s+(?=[A-ZÄÖÜ0-9„\"])", rest)):
+                    sentences.put(rest[:end.start()])
+                    rest = rest[end.end():]
+            if rest.strip():
+                sentences.put(rest)
+        finally:
+            sentences.put(None)
+            self.tell("answered", text="".join(whole).strip(), stopped=self.stop.is_set())
+            if speaker:
+                speaker.join()
+            self.used = time.monotonic()
+            self.tell("phase", name="idle")
+
+    # ---------------------------------------------------------------- voice
+    def _voice(self):
+        if self.voice is None:
+            if not self.simulated and not store.has_voice(self.language):
+                raise store.Trouble("no-voice")
+            make = voice.PretendedVoice if self.simulated else voice.Voice
+            self.voice = make(self.language, self.tell)
+        return self.voice
+
+    def _microphone(self):
+        if self.simulated:
+            return voice.PretendedMicrophone()
+        return voice.Microphone(self._voice().numpy)
+
+    def listen(self, aloud):
+        """One order, after a touch."""
+        self.stop.clear()
+        ears = self._voice()
+        ear = self._microphone()
+        self.tell("phase", name="listening")
+        try:
+            ear.open()
+            text = ears.one_order(ear, self.stop.is_set)
+        finally:
+            ear.close()
+        self.tell("heard", text=text)
+        if text and not self.stop.is_set():
+            self.answer(text, aloud)
+        else:
+            self.tell("phase", name="idle")
+
+    def wait_for_calls(self, name, over):
+        """Runs in a thread of its own until `over` is set."""
+        ears = self._voice()
+        while not over.is_set():
+            ear = self._microphone()
+            try:
+                ear.open()
+                before = ears.wait_for_name(ear, name, lambda: over.is_set() or self.busy())
+                if before is None:
+                    ear.close()
+                    while self.busy() and not over.is_set():
+                        time.sleep(0.1)
+                    continue
+                self.stop.clear()
+                self.tell("phase", name="listening")
+                ears.chime()
+                text = ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())
+                ear.close()
+                while text and not over.is_set():
+                    self.tell("heard", text=text)
+                    self.answer(text, True)
+                    if self.stop.is_set() or over.is_set():
+                        break
+                    # The conversation may go on.
+                    ear = self._microphone()
+                    ear.open()
+                    self.tell("phase", name="listening")
+                    began = time.monotonic()
+                    text = ears.one_order(ear, lambda began=began: over.is_set() or self.stop.is_set())
+                    ear.close()
+                self.tell("phase", name="idle")
+            except Exception as error:  # pylint: disable=broad-exception-caught
+                ear.close()
+                self.trouble(error)
+                self.tell("phase", name="idle")
+                self.name = ""
+                self.tell_state()
+                return
+
+    def busy(self):
+        return not self.jobs.empty() or self.working
+
+    working = False
+
+    def call_me(self, name):
+        """Listens for its name from now on, or not any more."""
+        if self.calls:
+            thread, over = self.calls
+            over.set()
+            self.stop.set()
+            thread.join(timeout=5)
+            self.calls = None
+            self.stop.clear()
+        self.name = name if name in voice.NAMES else ""
+        if self.name:
+            self._voice()
+            over = threading.Event()
+            thread = threading.Thread(target=self.wait_for_calls, args=(self.name, over), daemon=True)
+            self.calls = (thread, over)
+            thread.start()
+        self.tell_state()
+
+    # ------------------------------------------------------------- download
+    def fetch(self, what, model):
+        if self.fetching.is_set():
+            return
+        self.fetching.set()
+        self.unwanted.clear()
+
+        def work():
+            last = [0.0]
+
+            def progress(done, total):
+                if time.monotonic() - last[0] > 0.3 or done == total:
+                    last[0] = time.monotonic()
+                    self.tell("progress", what=what, model=model, done=done, total=total)
+
+            try:
+                if self.simulated:
+                    for part in range(0, 21):
+                        if self.unwanted.is_set():
+                            raise store.Stopped
+                        progress(part * 5, 100)
+                        time.sleep(0.35 if part % 7 == 0 else 0.05)
+                    self.context.setdefault("pretend", []).append(model)
+                else:
+                    loader = store.Loader(progress, self.unwanted.is_set)
+                    if what == "voice":
+                        loader.voice(self.language)
+                    else:
+                        loader.model(model)
+                self.tell("fetched", what=what, model=model)
+            except store.Stopped:
+                self.tell("fetched", what="", model="")
+            except Exception as error:  # pylint: disable=broad-exception-caught
+                self.trouble(error)
+            finally:
+                self.fetching.clear()
+                self.tell_state()
+
+        threading.Thread(target=work, daemon=True).start()
+
+    # ---------------------------------------------------------------- orders
+    def obey(self, order):
+        """At once, whatever else is going on. The rest waits its turn."""
+        kind = order.get("do")
+        if kind == "stop":
+            self.stop.set()
+            with self.answered:
+                self.answered.notify_all()
+            if self.brain:
+                self.brain.stop()
+            if self.voice:
+                self.voice.hush()
+        elif kind == "context":
+            self.context.update(order.get("facts", {}))
+        elif kind == "did":
+            with self.answered:
+                self.answers[order.get("id")] = order.get("text", "ok")
+                self.answered.notify_all()
+        elif kind == "unfetch":
+            self.unwanted.set()
+        elif kind == "fetch":
+            self.fetch(order.get("what", "model"), order.get("model", ""))
+        elif kind == "state":
+            self.tell_state()
+        else:
+            self.jobs.put(order)
+
+    def work(self, order):
+        kind = order.get("do")
+        if kind == "model":
+            self.model = order.get("id", "")
+            if self.brain and self.brain.model != self.model:
+                self.forget()
+        elif kind == "ask":
+            self.answer(order.get("text", ""), order.get("aloud", False))
+        elif kind == "listen":
+            self.listen(order.get("aloud", True))
+        elif kind == "speak":
+            self._voice().speak([order.get("text", "")], self.stop.is_set)
+            self.tell("phase", name="idle")
+        elif kind == "name":
+            self.call_me(order.get("name", ""))
+        elif kind == "clear":
+            if self.brain:
+                self.brain.clear()
+        elif kind == "forget":
+            self.forget()
+        elif kind == "remove":
+            if order.get("what") == "voice":
+                self.call_me("")
+                self.voice = None
+                store.remove_voice()
+            elif order.get("model") in store.MODELS:
+                if self.brain and self.brain.model == order["model"]:
+                    self.forget()
+                store.remove_model(order["model"])
+            self.tell_state()
+
+    def run(self):
+        def hear():
+            for line in sys.stdin:
+                try:
+                    self.obey(json.loads(line))
+                except ValueError:
+                    print("an order was not understood", file=sys.stderr)
+            self.quit.set()
+            self.stop.set()
+            self.jobs.put({})
+
+        threading.Thread(target=hear, daemon=True).start()
+        self.tell_state()
+        while not self.quit.is_set():
+            try:
+                order = self.jobs.get(timeout=30)
+            except queue.Empty:
+                if self.brain and time.monotonic() - self.used > FORGET:
+                    self.forget()
+                continue
+            self.working = True
+            try:
+                self.work(order)
+            except Exception as error:  # pylint: disable=broad-exception-caught
+                self.trouble(error)
+                self.tell("phase", name="idle")
+            finally:
+                self.working = False
+        if self.calls:
+            self.calls[1].set()
+        if self.voice:
+            self.voice.hush()
+        if self.deck:
+            self.deck.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--simulate", action="store_true")
+    parser.add_argument("--simulate-deck", action="store_true", help="a real model on a deck that does not exist")
+    parser.add_argument("--language", choices=["de", "en"], default="de")
+    mind = Mind(parser.parse_args())
+    # The interface ends it by closing the line.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    # Games come first.
+    os.nice(5)
+    mind.run()
+
+
+if __name__ == "__main__":
+    main()
