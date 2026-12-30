@@ -3868,6 +3868,122 @@
         <source>The device with the MAC %2 has used the address %1 as well. Switch the Wi-Fi off and on again, Pi-Deck then keeps the address.</source>
         <translation>Das Gerät mit der MAC %2 hat ebenfalls die Adresse %1 benutzt. Schalte das WLAN aus und wieder ein, danach hält Pi-Deck die Adresse fest.</translation>
     </message>
+    <message>
+        <source>Clock under full load</source>
+        <translation>Takt unter Volllast</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <source>Assistant on the deck</source>
+        <translation>Assistent auf dem Deck</translation>
+    </message>
+    <message>
+        <source>Microphone</source>
+        <translation>Mikrofon</translation>
+    </message>
+    <message>
+        <source>It does not reach the clock that is set, see Tuning, Performance.</source>
+        <translation>Erreicht den eingestellten Takt nicht, siehe Tuning, Leistung.</translation>
+    </message>
+    <message>
+        <source>The processor makes mistakes at this clock!</source>
+        <translation>Der Prozessor verrechnet sich bei diesem Takt!</translation>
+    </message>
+    <message>
+        <source>The measurement did not work.</source>
+        <translation>Die Messung hat nicht geklappt.</translation>
+    </message>
+    <message>
+        <source>None connected.</source>
+        <translation>Keiner verbunden.</translation>
+    </message>
+    <message>
+        <source>No language model yet.</source>
+        <translation>Noch kein Sprachmodell geladen.</translation>
+    </message>
+    <message>
+        <source>Not possible on this system.</source>
+        <translation>Auf diesem System nicht möglich.</translation>
+    </message>
+    <message>
+        <source>Very quiet.</source>
+        <translation>Sehr leise.</translation>
+    </message>
+    <message>
+        <source>Nothing arrives, not even noise.</source>
+        <translation>Es kommt nichts an, nicht einmal Rauschen.</translation>
+    </message>
+    <message>
+        <source>The system cannot save anything any more</source>
+        <translation>Das System kann nichts mehr speichern</translation>
+    </message>
+    <message>
+        <source>Usually the drive has errors. Back up your data first, then start again.</source>
+        <translation>Meist hat das Laufwerk Fehler. Sichere zuerst deine Daten, dann starte neu.</translation>
+    </message>
+    <message>
+        <source>The deck went off %1 times without shutting down</source>
+        <translation>Das Deck ging %1-mal ohne Herunterfahren aus</translation>
+    </message>
+    <message>
+        <source>In the last seven days. If nobody pulled the cable, the clock may be too high: try a lower level.</source>
+        <translation>In den letzten sieben Tagen. Hat niemand das Kabel gezogen, ist vielleicht der Takt zu hoch: Probier eine niedrigere Stufe.</translation>
+    </message>
+    <message>
+        <source>In the last seven days. That can damage files. Switch it off in the menu, or check cable and power bank.</source>
+        <translation>In den letzten sieben Tagen. Das kann Dateien beschädigen. Schalte es über das Menü aus oder prüf Kabel und Powerbank.</translation>
+    </message>
+    <message>
+        <source>A restart is due</source>
+        <translation>Ein Neustart ist fällig</translation>
+    </message>
+    <message>
+        <source>The new kernel is waiting for it: %1</source>
+        <translation>Der neue Kernel wartet darauf: %1</translation>
+    </message>
+    <message>
+        <source>No updates for %1 days</source>
+        <translation>Seit %1 Tagen keine Updates</translation>
+    </message>
+    <message>
+        <source>They close security holes of the system.</source>
+        <translation>Sie schließen Sicherheitslücken im System.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi is weak here</source>
+        <translation>Das WLAN ist hier schwach</translation>
+    </message>
+    <message>
+        <source>%1 dBm, from about -70 on it gets better. Closer to the access point or an antenna outside of the case helps.</source>
+        <translation>%1 dBm, ab etwa -70 wird es besser. Näher am Access Point oder eine Antenne außerhalb des Gehäuses hilft.</translation>
+    </message>
+    <message>
+        <source>The bootloader is old</source>
+        <translation>Der Bootloader ist alt</translation>
+    </message>
+    <message>
+        <source>A newer one makes the memory faster: &quot;sudo rpi-eeprom-update -a&quot; in the terminal, then a restart.</source>
+        <translation>Ein neuerer macht den Speicher schneller: „sudo rpi-eeprom-update -a“ im Terminal, dann neu starten.</translation>
+    </message>
+    <message>
+        <source>The SSD is connected more slowly than it could be</source>
+        <translation>Die SSD ist langsamer angebunden als möglich</translation>
+    </message>
+    <message>
+        <source>PCIe Gen %1 instead of Gen %2. Usually the flat cable does not sit right.</source>
+        <translation>PCIe Gen %1 statt Gen %2. Meist sitzt das Flachbandkabel nicht richtig.</translation>
+    </message>
+    <message>
+        <source>The SSD is never tidied up</source>
+        <translation>Die SSD wird nie aufgeräumt</translation>
+    </message>
+    <message>
+        <source>Once a week the system should tell it what is not needed any more. It stays fast that way.</source>
+        <translation>Einmal pro Woche sollte das System ihr sagen, was nicht mehr gebraucht wird. So bleibt sie schnell.</translation>
+    </message>
 </context>
 <context>
     <name>FooterBar</name>
@@ -7989,10 +8105,6 @@
         <translation>Alles funktioniert</translation>
     </message>
     <message>
-        <source>Takes about two minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound and camera. Nothing is changed for good.</source>
-        <translation>Dauert etwa zwei Minuten. Das meiste prüft das Deck allein, am Ende fragt es dich nach Bildschirm, Tasten, Ton und Kamera. Dauerhaft ändert sich nichts.</translation>
-    </message>
-    <message>
         <source>%1 fine, %2 unclear, %3 failed, %4 left out</source>
         <translation>%1 gut, %2 unklar, %3 Fehler, %4 ausgelassen</translation>
     </message>
@@ -8027,6 +8139,26 @@
     <message>
         <source>%1 things do not work</source>
         <translation>%1 Punkte klappen nicht</translation>
+    </message>
+    <message>
+        <source>with voice</source>
+        <translation>mit Stimme</translation>
+    </message>
+    <message>
+        <source>Ready to say something?</source>
+        <translation>Bereit, etwas zu sagen?</translation>
+    </message>
+    <message>
+        <source>After &quot;Yes&quot; the deck listens for five seconds, then you hear yourself.</source>
+        <translation>Nach „Ja“ hört das Deck fünf Sekunden zu, dann hörst du dich selbst.</translation>
+    </message>
+    <message>
+        <source>set %1, counted %2</source>
+        <translation>eingestellt %1, gezählt %2</translation>
+    </message>
+    <message>
+        <source>Takes about three minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound, microphone and camera. Nothing is changed for good.</source>
+        <translation>Dauert etwa drei Minuten. Das meiste prüft das Deck allein, am Ende fragt es dich nach Bildschirm, Tasten, Ton, Mikrofon und Kamera. Es wird nichts dauerhaft geändert.</translation>
     </message>
 </context>
 <context>

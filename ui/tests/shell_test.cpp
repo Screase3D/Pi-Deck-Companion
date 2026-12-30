@@ -607,7 +607,7 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(kind(), u"question"_s, 30000);
         answer("yes");
         QTRY_COMPARE(outcome(u"fan"_s), u"passed"_s);
-        QTRY_COMPARE_WITH_TIMEOUT(kind(), u"edges"_s, 40000);
+        QTRY_COMPARE_WITH_TIMEOUT(kind(), u"edges"_s, 60000);
         QCOMPARE(outcome(u"undo"_s), u"passed"_s);
         QCOMPARE(outcome(u"gamepad"_s), u"passed"_s);
         answer("no");
@@ -633,6 +633,12 @@ private Q_SLOTS:
         QTRY_COMPARE(kind(), u"question"_s);
         answer("skip");
         QTRY_COMPARE(outcome(u"sound"_s), u"skipped"_s);
+        QTRY_COMPARE(kind(), u"question"_s);
+        answer("yes");
+        // Five seconds of listening and as many of playing.
+        QTRY_COMPARE_WITH_TIMEOUT(outcome(u"microphone"_s), u"passed"_s, 20000);
+        QCOMPARE(outcome(u"speed"_s), u"passed"_s);
+        QCOMPARE(outcome(u"mind"_s), u"passed"_s);
         QTRY_COMPARE(kind(), u"question"_s);
         answer("yes");
         QTRY_VERIFY(page()->property("finished").toBool());

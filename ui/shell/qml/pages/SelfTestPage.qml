@@ -22,8 +22,8 @@ Item {
     readonly property Item entry: start
 
     readonly property var remote: ["software", "parts", "sensors", "power", "fan", "undo", "trial", "watchdog", "ssd", "disk", "switches", "secrets", "services", "packages", "time", "online", "shares", "health"]
-    readonly property var local: ["session", "graphics", "load", "wifi", "bluetooth", "exchange", "gamepad", "picture", "backup", "emulators", "claude"]
-    readonly property var asked: ["edges", "touch", "keys", "sound", "camera"]
+    readonly property var local: ["session", "graphics", "load", "speed", "wifi", "bluetooth", "controller", "exchange", "gamepad", "picture", "backup", "emulators", "claude", "mind"]
+    readonly property var asked: ["edges", "touch", "keys", "sound", "microphone", "camera"]
     readonly property var all: remote.concat(local, asked)
 
     // Answers by their id.
@@ -40,6 +40,7 @@ Item {
             Backup.refresh();
             Daemon.loadTweaks();
             Chat.refresh();
+            Mind.refresh();
         } else {
             stop();
         }
@@ -56,6 +57,10 @@ Item {
         waiting = [];
         if (current === "gamepad")
             padRequested(false);
+        else if (current === "speed")
+            Speed.stop();
+        else if (current === "microphone")
+            Microphone.stop();
         current = "";
     }
     function next(): void {
@@ -129,6 +134,28 @@ Item {
             settle(id, found.length > 0 ? "passed" : "skipped", found.length > 0 ? "" : "none", found.join(", "));
             break;
         }
+        case "speed":
+            Speed.measure();
+            break;
+        case "controller": {
+            const found = Controllers.names;
+            settle(id, found.length > 0 ? "passed" : "skipped", found.length > 0 ? "" : "none", found.join(", ") + (found.length > 0 && Controllers.charge >= 0 ? ", " + Fmt.percent(Controllers.charge) : ""));
+            break;
+        }
+        case "mind": {
+            const chosen = Mind.models.find(m => m.id === Mind.model);
+            settle(id, Mind.state === "ready" ? "passed" : "skipped", Mind.state === "ready" ? "" : Mind.state === "missing" ? "impossible" : "missing",
+                Mind.state === "ready" ? (chosen?.name ?? "") + (Mind.voice.installed ? ", " + qsTr("with voice") : "") : "");
+            break;
+        }
+        case "microphone":
+            examRequested("question", { title: qsTr("Ready to say something?"), text: qsTr("After \"Yes\" the deck listens for five seconds, then you hear yourself.") }, found => {
+                if (found === "yes")
+                    Microphone.test(Mixer.inputs.some(i => i.chosen && i.wireless));
+                else
+                    page.answered(id, "skip");
+            });
+            break;
         case "claude":
             settle(id, Chat.state === "ready" ? "passed" : Chat.state === "signed-out" ? "doubt" : "skipped", Chat.state === "ready" ? "" : Chat.state === "signed-out" ? "signed-out" : "missing", "");
             break;
@@ -192,6 +219,25 @@ Item {
             examRequested("question", { title: qsTr("Is the photo right?"), text: qsTr("Sharp, the right way up and with natural colours."), picture: answer.picture, again: true }, found => page.answered(id, found));
         else
             settle(id, answer.outcome, answer.reason, answer.facts);
+    }
+    Connections {
+        target: Speed
+        function onFinished(result: var): void {
+            const held = result.held_mhz ?? result.clock_mhz ?? 0;
+            const low = result.arm_mhz > 0 && held < result.arm_mhz * 0.96;
+            page.settle("speed", result.errors > 0 ? "failed" : low ? "doubt" : "passed", result.errors > 0 ? "wrong" : low ? "lower" : "",
+                qsTr("set %1, counted %2").arg(Fmt.clock(result.arm_mhz)).arg(Fmt.clock(held)));
+        }
+        function onFailed(reason: string): void { page.settle("speed", "failed", "seen", reason); }
+    }
+    Connections {
+        target: Microphone
+        function onChanged(): void {
+            if (page.current !== "microphone" || Microphone.state !== "idle" || Microphone.verdict === "")
+                return;
+            const verdict = Microphone.verdict;
+            page.settle("microphone", verdict === "good" ? "passed" : verdict === "quiet" ? "doubt" : verdict === "missing" ? "skipped" : "failed", verdict === "good" ? "" : verdict, Mixer.inputs.find(i => i.chosen)?.name ?? "");
+        }
     }
     Connections {
         target: Daemon
@@ -377,7 +423,7 @@ Item {
                     lineHeight: 1.2
                     color: Theme.quiet
                     font.pixelSize: 15
-                    text: !page.working && !page.finished ? qsTr("Takes about two minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound and camera. Nothing is changed for good.")
+                    text: !page.working && !page.finished ? qsTr("Takes about three minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound, microphone and camera. Nothing is changed for good.")
                         : qsTr("%1 fine, %2 unclear, %3 failed, %4 left out").arg(page.count("passed")).arg(page.count("doubt")).arg(page.count("failed")).arg(page.count("skipped"))
                 }
                 DeckButton {

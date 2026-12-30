@@ -5,6 +5,7 @@ use std::process::{Command, Stdio};
 
 use serde::{Deserialize, Serialize};
 
+use crate::upkeep::{self, Upkeep};
 use crate::{Error, Result};
 
 /// Units every deck can do without. The assistant may switch these on its own
@@ -137,6 +138,9 @@ pub struct SystemFacts {
     pub disorder: Vec<String>,
     /// Addresses of the deck that somebody else in the network has as well.
     pub conflicts: Vec<Conflict>,
+    pub upkeep: Upkeep,
+    /// Whether the SSD hears regularly what is not needed any more.
+    pub trims: Option<bool>,
 }
 
 /// NetworkManager notices it when the other one says something. After that it
@@ -380,6 +384,8 @@ impl Services for Systemd {
                 .into_iter()
                 .filter(|c| is_own(&c.address) && !has_direct_way(&c.address, &routes))
                 .collect(),
+            upkeep: upkeep::look(std::path::Path::new("/"), std::time::SystemTime::now()),
+            trims: self.enabled("fstrim.timer"),
         }
     }
 

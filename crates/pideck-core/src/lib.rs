@@ -29,6 +29,7 @@ pub mod trial;
 pub mod tuner;
 pub mod tweak;
 pub mod update;
+pub mod upkeep;
 
 mod error;
 
