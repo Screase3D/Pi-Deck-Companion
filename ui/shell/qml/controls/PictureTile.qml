@@ -15,7 +15,7 @@ Item {
     activeFocusOnTab: true
     readonly property Item focusTarget: frame
     scale: tap.down ? 0.97 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
     Accessible.role: Accessible.RadioButton
     Accessible.name: label
     Accessible.checked: selected

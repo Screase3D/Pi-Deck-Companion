@@ -10,10 +10,17 @@ Item {
     signal closed
     signal overdue(string name)
 
-    function show(program: var): void {
+    // It opens from here.
+    property point spot: Qt.point(width / 2, height / 2)
+
+    function show(program: var, from: var): void {
         cover.program = program;
+        if (from)
+            spot = from;
         shown = true;
         opacity = 1;
+        if (Theme.lively && !opening.running)
+            opening.restart();
         patience.restart();
         forceActiveFocus();
     }
@@ -28,7 +35,19 @@ Item {
 
     visible: shown || opacity > 0
     opacity: 0
-    Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+    // The circle is quicker than any fading.
+    Behavior on opacity { enabled: !(Theme.lively && cover.shown); NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+    property real reach: 1
+    property real arrival: 1
+    ParallelAnimation {
+        id: opening
+        NumberAnimation { target: cover; property: "reach"; from: 0; to: 1; duration: 1.3 * Theme.slow; easing.type: Easing.InOutCubic }
+        SequentialAnimation {
+            PropertyAction { target: cover; property: "arrival"; value: 0 }
+            PauseAnimation { duration: 0.45 * Theme.slow }
+            NumberAnimation { target: cover; property: "arrival"; to: 1; duration: 1.3 * Theme.slow; easing.type: Easing.OutBack }
+        }
+    }
     Accessible.role: Accessible.AlertMessage
     Accessible.name: qsTr("%1 is starting …").arg(program.name ?? "")
 
@@ -42,16 +61,21 @@ Item {
         }
     }
     MouseArea { anchors.fill: parent; enabled: cover.shown; onClicked: cover.close() }
-    Rectangle { anchors.fill: parent; color: Theme.night.ground }
     Rectangle {
-        anchors.fill: parent
-        color: Theme.tone(cover.program.name ?? "")
-        opacity: 0.55
+        readonly property color tone: Theme.tone(cover.program.name ?? "")
+        readonly property real far: Math.hypot(Math.max(cover.spot.x, cover.width - cover.spot.x), Math.max(cover.spot.y, cover.height - cover.spot.y))
+        width: 2 * far * cover.reach
+        height: width
+        radius: cover.reach < 1 ? width / 2 : 0
+        x: cover.spot.x - width / 2
+        y: cover.spot.y - height / 2
+        color: Qt.tint(Theme.night.ground, Qt.rgba(tone.r, tone.g, tone.b, 0.55))
     }
     Column {
         anchors.centerIn: parent
         spacing: 26
-        scale: 0.92 + 0.08 * cover.opacity
+        scale: Theme.lively ? 0.4 + 0.6 * cover.arrival : 0.92 + 0.08 * cover.opacity
+        opacity: Math.min(1, 1.6 * cover.arrival)
         ProgramIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 128; height: 128

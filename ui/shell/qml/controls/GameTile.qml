@@ -41,7 +41,7 @@ Item {
         readonly property var tones: ["#35505f", "#5e3b43", "#3b4563", "#4d5532", "#5e4a32", "#4f3b5e", "#2f5750"]
         color: tones[[...String(tile.game.console ?? "")].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tones.length]
         scale: tap.down ? 0.97 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
         clip: true
         Image {
             id: cover

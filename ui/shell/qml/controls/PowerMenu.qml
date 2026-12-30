@@ -48,7 +48,7 @@ Item {
     Column {
         anchors.centerIn: parent
         spacing: 28
-        scale: 0.94 + 0.06 * menu.opacity
+        scale: 0.94 + 0.06 * Theme.pop(menu.opacity)
         DeckText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("What shall the deck do?")
@@ -75,7 +75,7 @@ Item {
                     border.color: Theme.line
                     border.width: index === 0 ? 0 : 1
                     scale: tap.down ? 0.95 : 1
-                    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
                     activeFocusOnTab: true
                     readonly property int focusMargin: 6
                     Accessible.role: Accessible.Button

@@ -4,6 +4,7 @@
 #include <QKeyEvent>
 #include <QPropertyAnimation>
 #include <QQmlEngine>
+#include <QQmlListReference>
 #include <QQuickWindow>
 #include <algorithm>
 #include <iterator>
@@ -126,6 +127,16 @@ QQuickItem *Navigator::scrollArea(const QQuickItem *item) const
 bool Navigator::contains(const QQuickItem *scope, const QQuickItem *item) const
 {
     return scope && item && scope->isAncestorOf(item);
+}
+
+void Navigator::dress(QQuickItem *item, QObject *transform) const
+{
+    QQmlListReference all(item, "transform");
+    if (transform) {
+        all.append(transform);
+    } else {
+        all.clear();
+    }
 }
 
 bool Navigator::reaches(const QQuickItem *item) const

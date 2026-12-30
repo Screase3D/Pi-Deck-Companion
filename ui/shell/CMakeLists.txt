@@ -64,6 +64,7 @@ set(qml_files
     qml/controls/LevelCard.qml
     qml/controls/SpeedRow.qml
     qml/controls/MindHands.qml
+    qml/controls/Curtain.qml
     qml/controls/ModelCard.qml
     qml/controls/VoiceOrb.qml
     qml/controls/VoiceSheet.qml

@@ -35,7 +35,7 @@ Rectangle {
     border.width: current ? 2 : 1
     activeFocusOnTab: true
     scale: tap.down ? 0.98 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
 
     Accessible.role: Accessible.Button
     Accessible.name: name

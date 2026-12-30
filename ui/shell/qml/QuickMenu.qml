@@ -454,7 +454,13 @@ Item {
                 Repeater {
                     model: kinds.chosen.filter(id => kinds.there(id))
                     QuickTile {
+                        id: tile
+                        required property int index
                         required property string modelData
+                        // They come in one after the other, also under a finger
+                        // that pulls slowly.
+                        readonly property real wave: Theme.lively ? Math.max(0, Math.min(1, 2 * menu.progress - 0.11 * index)) : 1
+                        transform: Scale { origin.x: tile.width / 2; origin.y: tile.height / 2; xScale: 0.6 + 0.4 * Theme.pop(tile.wave); yScale: xScale }
                         width: tiles.third
                         icon: kinds.icon(modelData)
                         label: kinds.names[modelData].label

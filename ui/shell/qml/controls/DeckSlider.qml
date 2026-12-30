@@ -45,7 +45,7 @@ Item {
             width: 20; height: 20; radius: 10
             color: Theme.accent
             scale: area.pressed ? 1.3 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
         }
     }
     MouseArea {

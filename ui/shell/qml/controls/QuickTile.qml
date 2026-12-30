@@ -23,7 +23,7 @@ Rectangle {
     activeFocusOnTab: true
 
     Behavior on color { ColorAnimation { duration: Theme.normal } }
-    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: label + (stateText ? ", " + stateText : "")

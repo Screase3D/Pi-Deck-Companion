@@ -52,7 +52,7 @@ Item {
 
     Panel {
         anchors.centerIn: parent
-        scale: 0.96 + 0.04 * box.opacity
+        scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: Math.min(960, box.width - 32)
         height: 548
         MouseArea { anchors.fill: parent }

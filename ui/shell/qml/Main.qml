@@ -176,6 +176,12 @@ Window {
         games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", selftest: "pages/SelfTestPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
         monitor: "pages/MonitorPage.qml", processes: "pages/ProcessPage.qml", network: "pages/NetworkPage.qml", tunnel: "pages/TunnelPage.qml", settings: "pages/SettingsPage.qml", storage: "pages/StoragePage.qml", history: "pages/HistoryPage.qml", colours: "pages/ColoursPage.qml", updates: "pages/UpdatePage.qml"
     })
+    // Where something was chosen, by finger or by key.
+    function spot(): point {
+        const item = Navigator.keyboard ? activeFocusItem : null;
+        return item && item !== stage ? item.mapToItem(stage, item.width / 2, item.height / 2)
+            : Theme.touched.x > 0 ? stage.mapFromItem(null, Theme.touched.x, Theme.touched.y) : Qt.point(stage.width / 2, stage.height / 2);
+    }
     // Windows of other programs are only known without a desktop.
     function openWindow(program: string): var {
         return Desk.windows.find(w => w.program === program);
@@ -737,10 +743,23 @@ Window {
         property: "accentName"
         value: Prefs.accent
     }
-    Binding {
-        target: Theme
-        property: "bright"
-        value: Prefs.look === "bright" || Prefs.look === "day" && window.byDay
+    readonly property bool wantsBright: Prefs.look === "bright" || Prefs.look === "day" && window.byDay
+    Component.onCompleted: {
+        Theme.bright = wantsBright;
+        if (Prefs.motion && Prefs.lively && !Session.simulated)
+            curtain.open();
+    }
+    // Day does not break all at once: the old picture fades over the new one.
+    onWantsBrightChanged: {
+        const turn = () => Theme.bright = window.wantsBright;
+        const possible = Theme.lively && window.visible && Theme.bright !== wantsBright && stage.grabToImage(result => {
+            before.source = result.url;
+            before.opacity = 1;
+            turn();
+            melting.restart();
+        });
+        if (!possible)
+            turn();
     }
     // Looked at once a minute is often enough.
     property bool byDay: true
@@ -758,6 +777,11 @@ Window {
         target: Theme
         property: "motion"
         value: Prefs.motion
+    }
+    Binding {
+        target: Theme
+        property: "lively"
+        value: Prefs.motion && Prefs.lively
     }
     Binding {
         target: Navigator
@@ -871,6 +895,7 @@ Window {
 
         PageHost {
             id: host
+            still: curtain.drawn
             objectName: "host"
             // Notices at the bottom make the page shorter, nothing hides below.
             readonly property real covered: footer.y - Math.min(trial.wanted ? trial.y : footer.y, proposal.wanted ? proposal.y : footer.y, lost.visible ? lost.y : footer.y)
@@ -1229,6 +1254,22 @@ Window {
             anchors.fill: parent
             onClosed: window.refocus()
         }
+        Image {
+            id: before
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: 0
+            NumberAnimation {
+                id: melting
+                target: before
+                property: "opacity"
+                from: 1
+                to: 0
+                duration: 1.5 * Theme.slow
+                easing.type: Easing.InOutQuad
+                onStopped: before.source = ""
+            }
+        }
         LaunchCover {
             id: cover
             objectName: "cover"
@@ -1324,6 +1365,11 @@ Window {
         Toast {
             id: toast
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
+        }
+        Curtain {
+            id: curtain
+            anchors.fill: parent
+            z: 90
         }
         // Monitors that cannot be dimmed get at least a dark picture.
         Rectangle {
@@ -1585,7 +1631,7 @@ Window {
                 return;
             if (Desk.alone) {
                 Desk.expect(id);
-                cover.show(Programs.of(id, ""));
+                cover.show(Programs.of(id, ""), window.spot());
             } else {
                 toast.show(qsTr("%1 is starting …").arg(name), false);
             }
@@ -1736,7 +1782,7 @@ Window {
             }
             if (Desk.alone) {
                 Desk.expect(entry);
-                cover.show({ id: entry, name: game.title, icon: game.cover });
+                cover.show({ id: entry, name: game.title, icon: game.cover }, window.spot());
             } else {
                 toast.show(qsTr("%1 is starting …").arg(game.title), false);
             }

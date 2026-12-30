@@ -11,6 +11,11 @@ TapHandler {
     signal hit
 
     // Asked at the beginning, because the dialog may be gone at the end.
-    onPressedChanged: if (pressed) reached = Navigator.reaches(tap.parent)
+    onPressedChanged: {
+        if (!pressed)
+            return;
+        reached = Navigator.reaches(tap.parent);
+        Theme.touched = tap.point.scenePosition;
+    }
     onTapped: if (reached) hit()
 }

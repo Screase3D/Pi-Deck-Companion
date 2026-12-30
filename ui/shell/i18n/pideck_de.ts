@@ -8322,10 +8322,6 @@
         <translation>Lüfter</translation>
     </message>
     <message>
-        <source>Switched off, everything happens at once</source>
-        <translation>Ausgeschaltet passiert alles sofort</translation>
-    </message>
-    <message>
         <source>In the corner, to see how smooth it really is</source>
         <translation>In der Ecke, zum Nachmessen</translation>
     </message>
@@ -9076,6 +9072,26 @@
     <message>
         <source>Show</source>
         <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Everything happens at once</source>
+        <translation>Alles passiert sofort</translation>
+    </message>
+    <message>
+        <source>With momentum, cards arrive one after the other</source>
+        <translation>Mit Schwung, Karten kommen nacheinander herein</translation>
+    </message>
+    <message>
+        <source>Short and calm</source>
+        <translation>Kurz und ruhig</translation>
+    </message>
+    <message>
+        <source>Calm</source>
+        <translation>Ruhig</translation>
+    </message>
+    <message>
+        <source>Lively</source>
+        <translation>Lebendig</translation>
     </message>
 </context>
 <context>

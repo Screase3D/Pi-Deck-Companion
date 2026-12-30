@@ -116,6 +116,18 @@ QtObject {
     readonly property int quick: motion ? 110 : 0
     readonly property int normal: motion ? 200 : 0
     readonly property int slow: motion ? 340 : 0
+    // Things go a little too far and come back, cards arrive one after the
+    // other.
+    property bool lively: false
+    readonly property int spring: lively ? Easing.OutBack : Easing.OutCubic
+    readonly property int press: lively ? normal : quick
+    // The same for what is bound to a value between 0 and 1.
+    function pop(share: real): real {
+        const rest = share - 1;
+        return lively ? 1 + 2.4 * rest * rest * rest + 1.4 * rest * rest : share;
+    }
+    // Where the finger was last, in the coordinates of the window.
+    property point touched: Qt.point(0, 0)
 
     // Set by the window. Painted items need the scale to stay sharp when they
     // are enlarged.

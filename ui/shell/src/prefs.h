@@ -21,6 +21,8 @@ class Prefs : public QObject
     Q_PROPERTY(QString language MEMBER m_language NOTIFY changed)
     /// Animations in the interface.
     Q_PROPERTY(bool motion MEMBER m_motion NOTIFY changed)
+    /// With a bit more of it than needed.
+    Q_PROPERTY(bool lively MEMBER m_lively NOTIFY changed)
     /// Frame rate in the corner.
     Q_PROPERTY(bool frameRate MEMBER m_frameRate NOTIFY changed)
     /// Reading next to the clock: `temperature`, `power`, `clock` or `fan`.
@@ -257,6 +259,7 @@ private:
     QString m_accent = QStringLiteral("orange");
     QString m_language = QStringLiteral("system");
     bool m_motion = true;
+    bool m_lively = true;
     bool m_frameRate = false;
     QString m_headline = QStringLiteral("temperature");
     QString m_startPage = QStringLiteral("start");

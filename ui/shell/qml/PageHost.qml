@@ -13,6 +13,8 @@ Item {
     property string route
     // Space above every page but the start page, which reaches behind the header.
     property real headerHeight: 0
+    // Something else needs every frame right now.
+    property bool still: false
 
     property Item front: null
     readonly property Item page: front?.item ?? null
@@ -44,6 +46,8 @@ Item {
             // Only visible items can take the focus.
             next.opacity = 0.01;
             change.start();
+            if (Theme.lively)
+                raise(next.item);
         } else {
             if (last)
                 last.opacity = 0;
@@ -51,6 +55,51 @@ Item {
             next.opacity = 1;
         }
         arrived();
+    }
+
+    // The cards of a page come up one after the other, in the order somebody
+    // reads them.
+    Component {
+        id: lift
+        Translate {
+            id: rise
+            property int delay: 0
+            property Item card
+            y: 34
+            readonly property var way: SequentialAnimation {
+                running: true
+                PauseAnimation { duration: rise.delay }
+                NumberAnimation { target: rise; property: "y"; to: 0; duration: 1.4 * Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
+                ScriptAction {
+                    script: {
+                        if (rise.card)
+                            Navigator.dress(rise.card, null);
+                        rise.destroy();
+                    }
+                }
+            }
+        }
+    }
+    function raise(page: Item): void {
+        const cards = [];
+        // Two levels are enough: columns and rows are not cards.
+        const look = (item, x, y, depth) => {
+            for (let i = 0; i < item.children.length; ++i) {
+                const child = item.children[i];
+                if (!child.visible || child.opacity === 0 || child.width < 40 || child.height < 24 || child.transform.length > 0)
+                    continue;
+                if (depth > 0 && (child instanceof Row || child instanceof Column || child instanceof Grid || child instanceof Flow))
+                    look(child, x + child.x, y + child.y, depth - 1);
+                else if (child.height < page.height * 0.95 || child.width < page.width * 0.95)
+                    cards.push({ item: child, x: x + child.x, y: y + child.y });
+            }
+        };
+        look(page, 0, 0, 2);
+        cards.sort((a, b) => Math.round((a.y - b.y) / 40) || a.x - b.x);
+        cards.slice(0, 16).forEach((card, i) => {
+            const rise = lift.createObject(host, { delay: 28 * i, card: card.item });
+            Navigator.dress(card.item, rise);
+        });
     }
 
     onRouteChanged: show(route)
@@ -90,8 +139,10 @@ Item {
 
     // Builds the other pages while nothing else happens, a bit per frame.
     Timer {
+        id: builder
+        property bool done: false
         interval: 700
-        running: true
+        running: !done && !host.still
         repeat: true
         onTriggered: {
             for (let i = 0; i < loaders.count; ++i) {
@@ -102,7 +153,7 @@ Item {
                     return;
                 }
             }
-            running = false;
+            builder.done = true;
         }
     }
 }
