@@ -391,7 +391,8 @@ class Mind:
             if self.model and (self.simulated or store.has_model(self.model)):
                 self.think()
                 self.used = time.monotonic()
-                self.tell("phase", name="idle")
+                if self.jobs.empty():
+                    self.tell("phase", name="idle")
         elif kind == "forget":
             self.forget()
         elif kind == "remove":
@@ -439,6 +440,8 @@ class Mind:
             self.calls[1].set()
         if self.voice:
             self.voice.hush()
+        if self.brain:
+            self.brain.close()
         if self.deck:
             self.deck.close()
 

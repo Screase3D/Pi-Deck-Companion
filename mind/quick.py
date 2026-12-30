@@ -143,7 +143,7 @@ def understand(text, context, german=True):
         minutes = max(1, round(length / 60))
         return [("power-later", {"minutes": minutes})], say(f"Das Deck geht in {minutes} Minuten aus." if minutes > 1 else "Das Deck geht in einer Minute aus.",
                                                             f"The deck switches off in {minutes} minutes." if minutes > 1 else "The deck switches off in a minute.")
-    if re.search(r"\b(?:timer|wecker|erinner|remind|stell.*uhr)", t) and re.search(r"minute|stunde|sekunde|hour|second|\bmin\b", t):
+    if re.search(r"\b(?:timer|wecker|erinner|remind|stell.*uhr|weck mich|wake me|melde? dich)|bescheid|let me know|tell me when", t) and re.search(r"minute|stunde|sekunde|hour|second|\bmin\b", t):
         length = _length(t)
         if length and not re.search(r"\b(?:lösch|stopp|abbrech|cancel|delete)", t):
             spoken = f"{length // 60}" if length % 60 == 0 else None
@@ -189,6 +189,10 @@ def understand(text, context, german=True):
     # ----------------------------------------------------------- opening
     if re.fullmatch(r"(?:schließe?|beende|close|quit)(?: das| the)? (?:programm|fenster|app|program|window|spiel|game)", t):
         return [("close", {})], say("Geschlossen.", "Closed.")
+    # «mir den Browser aufmachen», after «kannst du».
+    turned = re.fullmatch(r"(?:mir )?(.+?) (?:aufmachen|öffnen|starten|anmachen|zeigen)", t)
+    if turned:
+        t = "öffne " + turned.group(1)
     found = re.fullmatch(r"(?:öffne?|starte?|zeig(?:e)?(?: mir)?|geh(?:e)? (?:zu|zur|auf)|mach|open|start|launch|show(?: me)?|go to)\s+(?:die |den |das |the |my |meine |mein )?(.+?)(?: auf| an| öffnen)?", t)
     if found:
         name = found.group(1)

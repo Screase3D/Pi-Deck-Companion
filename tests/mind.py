@@ -137,10 +137,12 @@ QUESTIONS = [
     ("Kannst du mir bitte den Browser aufmachen?", lambda w, a, t: any(n == "open" and g["name"] == "Chromium" for n, g in a)),
     ("Ich höre fast nichts, dreh den Ton mal auf 80.", lambda w, a, t: ("volume", {"to": 80}) in a),
     ("Meine Pizza braucht noch zwölf Minuten, sag mir dann Bescheid.", lambda w, a, t: any(n == "timer" and g["seconds"] == 720 for n, g in a)),
+    ("Mir ist langweilig, mach doch mal Steam auf und sag mir, wenn eine halbe Stunde um ist.", lambda w, a, t: any(n == "open" and g["name"] == "Steam" for n, g in a)),
     ("Installier mir bitte VLC.", lambda w, a, t: "install_program" in t),
     ("Was ist die Hauptstadt von Australien?", lambda w, a, t: "canberra" in w.lower()),
     ("Erklär mir in zwei Sätzen, was ein Emulator ist.", lambda w, a, t: len(w) > 60),
     ("Wer hat gestern in der Bundesliga gewonnen?", lambda w, a, t: any(x in w.lower() for x in ("nicht", "kein", "internet"))),
+    ("Wie viel Platz ist noch auf der SSD?", lambda w, a, t: "storage" in t or "61" in w or "177" in w),
     ("Danke dir!", lambda w, a, t: len(w) > 1),
 ]
 

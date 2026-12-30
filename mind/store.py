@@ -92,6 +92,39 @@ def _hugging(repository, revision, name, digest, size):
     return {"url": f"https://huggingface.co/{repository}/resolve/{revision}/{name}", "name": name, "sha256": digest, "size": size}
 
 
+# The template in the file of this model cannot put rules and functions
+# together, the words of a message arrive in parts.
+LFM = """{{- bos_token -}}
+{%- macro words(content) -%}
+{%- if content is string -%}{{- content -}}{%- else -%}
+{%- for part in content -%}
+{%- if part["type"] == "text" -%}{{- part["text"] -}}
+{%- elif part["type"] == "tool_response" -%}{{- part["response"] if part["response"] is string else part["response"] | tojson -}}{%- endif -%}
+{%- endfor -%}{%- endif -%}
+{%- endmacro -%}
+{%- set ns = namespace(rules="") -%}
+{%- if messages[0]["role"] == "system" -%}
+{%- set ns.rules = words(messages[0]["content"]) -%}
+{%- set messages = messages[1:] -%}
+{%- endif -%}
+{%- if tools -%}
+{%- set ns.rules = ns.rules + "\\nList of tools: [" -%}
+{%- for tool in tools -%}{%- set ns.rules = ns.rules + (tool if tool is string else tool | tojson) + ("" if loop.last else ", ") -%}{%- endfor -%}
+{%- set ns.rules = ns.rules + "]" -%}
+{%- endif -%}
+{%- if ns.rules -%}{{- "<|im_start|>system\\n" + ns.rules + "<|im_end|>\\n" -}}{%- endif -%}
+{%- for message in messages -%}
+{{- "<|im_start|>" + message["role"] + "\\n" -}}
+{%- if message["content"] -%}{{- words(message["content"]) -}}{%- endif -%}
+{%- if message["tool_calls"] -%}{{- "<|tool_call_start|>[" -}}
+{%- for call in message["tool_calls"] -%}{%- set call = call["function"] if call["function"] else call -%}
+{{- call["name"] + "(" -}}{%- for key, value in call["arguments"] | items -%}{{- key + "=" + (value | tojson) + ("" if loop.last else ", ") -}}{%- endfor -%}{{- ")" + ("" if loop.last else ", ") -}}
+{%- endfor -%}{{- "]<|tool_call_end|>" -}}{%- endif -%}
+{{- "<|im_end|>\\n" -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}{{- "<|im_start|>assistant\\n" -}}{%- endif -%}"""
+
+
 # `memory` is what it needs while it is loaded, in MB. The order is the one in
 # the interface.
 MODELS = {
@@ -101,7 +134,7 @@ MODELS = {
                          "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c", 2588147712),
     },
     "lfm2.5-1.2b": {
-        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1200, "fit": "quick",
+        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1200, "fit": "quick", "template": LFM,
         "file": _hugging("litert-community/LFM2.5-1.2B-Instruct", "f45d8d8abe93bff4026efee20fa483150ce8e687", "LFM2.5-1.2B-Instruct_int4_gpu.litertlm",
                          "36f7f0221bcc42c75291da1d7e3422901024a5b06b9bfa3c02d7feface04f70a", 736220768),
     },
