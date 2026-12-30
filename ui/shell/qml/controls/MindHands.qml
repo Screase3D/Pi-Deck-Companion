@@ -167,7 +167,7 @@ Item {
             deck.take("power", args.do);
             return "ok";
         case "fan": {
-            const curve = (Daemon.settings.presets ?? {})[args.to];
+            const curve = args.to === "normal" ? null : (Daemon.settings.presets ?? {})[args.to];
             Daemon.change("fan", curve ? { mode: "custom", curve: curve } : { mode: "follow-profile" });
             return "ok";
         }
