@@ -1,6 +1,7 @@
 //! Command line for everything the Pi-Deck daemon can do.
 
 mod assistant;
+mod bench;
 mod client;
 mod doctor;
 mod mcp;
@@ -138,6 +139,12 @@ enum Command {
     },
     /// Collect facts about this machine, only reads
     Doctor,
+    /// Measure how fast the deck is, takes about 20 seconds
+    Bench {
+        /// One line of JSON for every step
+        #[arg(long)]
+        json: bool,
+    },
     /// Find out what really works on this deck, takes about a minute
     Selftest {
         /// Only this one, such as fan
@@ -476,6 +483,19 @@ fn run(args: Args) -> Result<()> {
             undo => println!("{} {undo}", say("Zurückgenommen, Eintrag", "Undone, entry")),
         },
         Command::Update { action } => updates(&client, action)?,
+        Command::Bench { json } => {
+            // Only these numbers need the daemon, it may as well be gone.
+            let config = client.boot().ok().map(|b| b.running);
+            bench::run(
+                &bench::Setting {
+                    simulated: args.simulate,
+                    json,
+                    arm_mhz: client.snapshot().ok().and_then(|s| s.cpu.max_mhz),
+                    gpu_mhz: Some(config.and_then(|c| c.gpu_mhz).map_or(960, u32::from)),
+                },
+                || client.snapshot().ok().and_then(|s| s.temp_c),
+            )?;
+        }
         Command::Selftest { name } => selftest::run(&client, name.as_deref())?,
         Command::Doctor => unreachable!("handled above"),
     }

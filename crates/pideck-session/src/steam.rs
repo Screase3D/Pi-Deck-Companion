@@ -664,6 +664,7 @@ impl Unit {
                 Ok(size) => size,
                 Err(e) if e.kind() == ErrorKind::WouldBlock => return Ok(()),
                 Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) if unplugged(&e) => anyhow::bail!("gone"),
                 Err(e) => return Err(e.into()),
             };
             match read(&data[..size]) {
@@ -703,6 +704,7 @@ impl Unit {
                 Ok(_) => {}
                 Err(e) if e.kind() == ErrorKind::WouldBlock => return Ok(()),
                 Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) if unplugged(&e) => anyhow::bail!("gone"),
                 Err(e) => return Err(e.into()),
             }
         }
@@ -730,6 +732,12 @@ impl Unit {
             let _ = self.file.write(&rumble(motion.strong, motion.weak));
         }
     }
+}
+
+fn unplugged(error: &std::io::Error) -> bool {
+    use rustix::io::Errno;
+    let codes = [Errno::IO, Errno::NODEV].map(|c| Some(c.raw_os_error()));
+    codes.contains(&error.raw_os_error())
 }
 
 /// The product, if it is one of these controllers and only a mouse to the

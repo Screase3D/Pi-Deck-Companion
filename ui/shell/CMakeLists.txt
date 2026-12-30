@@ -61,6 +61,8 @@ set(qml_files
     qml/controls/PowerMenu.qml
     qml/controls/ProfilePicker.qml
     qml/controls/ProgramIcon.qml
+    qml/controls/LevelCard.qml
+    qml/controls/SpeedRow.qml
     qml/controls/ProposalBanner.qml
     qml/controls/QuickTile.qml
     qml/controls/SearchBox.qml
@@ -194,6 +196,7 @@ qt_add_qml_module(deckshell
         src/layouts.cpp src/layouts.h
         src/microphone.cpp src/microphone.h
         src/mixer.cpp src/mixer.h
+        src/speed.cpp src/speed.h
         src/network.cpp src/network.h
         src/pictures.cpp src/pictures.h
         src/places.cpp src/places.h

@@ -8,6 +8,7 @@
 #include "prefs.h"
 #include "remote.h"
 #include "session.h"
+#include "speed.h"
 #include "shell.h"
 #include "store.h"
 #include "timers.h"
@@ -368,10 +369,43 @@ private Q_SLOTS:
         QTRY_VERIFY(focusOnPage());
     }
 
+    void levelsOfTheClock()
+    {
+        open("clock");
+        QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
+        QCOMPARE(page()->property("runs").toString(), u"usual"_s);
+        auto *change = below(page(), "change");
+        QVERIFY(!change->isVisible());
+        QMetaObject::invokeMethod(below(page(), "level-faster"), "picked");
+        QTRY_VERIFY(change->isVisible());
+        // Only the clock changes, and it asks first.
+        QVariant config;
+        QMetaObject::invokeMethod(page(), "configOf", Q_RETURN_ARG(QVariant, config), Q_ARG(QVariant, page()->property("target")));
+        QCOMPARE(config.toMap().value(u"arm-mhz"_s).toInt(), 2800);
+        QMetaObject::invokeMethod(change, "clicked");
+        auto *box = item("confirm");
+        QTRY_VERIFY(box->property("shown").toBool());
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!box->property("shown").toBool());
+
+        QSignalSpy finished(Speed::create(nullptr, nullptr), &Speed::finished);
+        QMetaObject::invokeMethod(below(page(), "measure"), "clicked");
+        QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 10000);
+        QCOMPARE(finished.first().first().toMap().value(u"arm_mhz"_s).toInt(), 2400);
+        // The way back from one's own values leads to the levels first.
+        QMetaObject::invokeMethod(below(page(), "level-own"), "picked");
+        QTRY_VERIFY(page()->property("own").toBool());
+        key(Qt::Key_Escape);
+        QVERIFY(!page()->property("own").toBool());
+        QCOMPARE(route(), u"clock"_s);
+    }
+
     void everyQuickTapCounts()
     {
         open("clock");
         QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
+        page()->setProperty("own", true);
+        QTest::qWait(400);
         const int before = page()->property("arm").toInt();
         // The plus of the first row.
         const QPoint plus{958, 164};
@@ -717,6 +751,8 @@ private Q_SLOTS:
     void whatIsCoveredCannotBeTouched()
     {
         open("clock");
+        page()->setProperty("own", true);
+        QTest::qWait(400);
         const auto arm = [this] { return page()->property("arm").toInt(); };
         const int before = arm();
         const QPoint plus{958, 164};

@@ -8,6 +8,7 @@ Item {
     property string value
     property bool canLess: true
     property bool canMore: true
+    readonly property Item focusTarget: canMore ? moreButton : lessButton
     signal less
     signal more
 
@@ -30,6 +31,7 @@ Item {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         spacing: Theme.buttonGap
         DeckButton {
+            id: lessButton
             width: 52; height: 52
             text: "−"
             fontSize: 24
@@ -38,6 +40,7 @@ Item {
             onClicked: stepper.less()
         }
         DeckButton {
+            id: moreButton
             width: 52; height: 52
             text: "+"
             fontSize: 24

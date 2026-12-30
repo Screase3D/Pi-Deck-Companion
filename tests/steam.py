@@ -62,7 +62,7 @@ class Fake:
         self.say(INPUT, struct.pack("<H", len(data)) + data)
 
     def state(self, buttons=0, pull=(0, 0), left=(0, 0), right=(0, 0), left_pad=(0, 0), right_pad=(0, 0)):
-        self.message(struct.pack("<BBI8h2hH2hH", 0x42, 1, buttons, *pull, *left, *right, *left_pad, 0, *right_pad, 0).ljust(46, b"\0"))
+        self.message(struct.pack("<BBI6h2hH2hH", 0x42, 1, buttons, *pull, *left, *right, *left_pad, 0, *right_pad, 0).ljust(46, b"\0"))
 
 
 def find(name, there=True, seconds=8):
