@@ -69,6 +69,9 @@ class Mind:
         self.keep = FORGET
         # May ask the Wikipedia.
         self.looks_up = False
+        # One of `store.SINGERS`, or nothing for the voice that is always there.
+        self.singer = ""
+        self.strength = "normal"
         self.fetching = threading.Event()
         self.unwanted = threading.Event()
 
@@ -84,6 +87,10 @@ class Mind:
             for model in facts["models"]:
                 model["installed"] = model["id"] == "gemma-4-e2b" or model["id"] in self.context.get("pretend", [])
             facts["voice"].update(installed=True, possible=True, parts=True)
+            choir = "choir" in self.context.get("pretend", [])
+            facts["voice"]["choir"]["installed"] = choir
+            for singer in facts["voice"]["singers"]:
+                singer["installed"] = choir or not singer["id"]
             facts["possible"] = True
         else:
             facts = store.state(self.language)
@@ -254,8 +261,8 @@ class Mind:
             return
         if aloud and not self.simulated and not store.has_model(self.model):
             # Whoever speaks may not be looking at the screen.
-            yield ("Dafür brauche ich ein Sprachmodell. Du kannst es beim Assistenten laden." if self.german
-                   else "I need a language model for that. You find one on the page of the assistant.")
+            yield ("Dafür brauche ich ein Sprachmodell. Du kannst es auf der Seite der lokalen KI laden." if self.german
+                   else "I need a language model for that. You find one on the page of the local AI.")
             return
         model = self.think()
         if model.full():
@@ -313,9 +320,26 @@ class Mind:
             if not self.simulated and not shutil.which("espeak-ng"):
                 raise store.Trouble("parts")
             make = voice.PretendedVoice if self.simulated else voice.Voice
-            self.voice = make(self.language, self.hears, self.tell)
+            self.voice = make(self.language, self.hears, self.tell, self._who(self.singer), self.strength)
         self.voice.names = self.context.get("programs", [])[:60]
         return self.voice
+
+    def _who(self, singer):
+        """This one, or the first one as long as the others are not there."""
+        return singer if singer in store.SINGERS and (self.simulated or store.has_choir()) else ""
+
+    def try_out(self, singer):
+        """Somebody wants to know how it sounds."""
+        self.stop.clear()
+        mouth = self._voice()
+        name = store.SINGERS[singer][0] if singer in store.SINGERS else store.FIRST[self.language][0]
+        mouth.sing_like(self._who(singer), self.strength)
+        try:
+            mouth.speak([f"Hallo, ich bin {name}. So klinge ich auf deinem Deck." if self.german else f"Hello, I am {name}. This is how I sound on your deck."],
+                        self.stop.is_set)
+        finally:
+            mouth.sing_like(self._who(self.singer), self.strength)
+            self.tell("phase", name="idle")
 
     def _microphone(self):
         if self.simulated:
@@ -447,11 +471,13 @@ class Mind:
                             raise store.Stopped
                         progress(part * 5, 100)
                         time.sleep(0.35 if part % 7 == 0 else 0.05)
-                    self.context.setdefault("pretend", []).append(model)
+                    self.context.setdefault("pretend", []).append(model or what)
                 else:
                     loader = store.Loader(progress, self.unwanted.is_set)
                     if what == "voice":
                         loader.voice(self.language)
+                    elif what == "choir":
+                        loader.choir()
                     else:
                         loader.model(model)
                 self.tell("fetched", what=what, model=model)
@@ -508,6 +534,13 @@ class Mind:
         elif kind == "speak":
             self._voice().speak([order.get("text", "")], self.stop.is_set)
             self.tell("phase", name="idle")
+        elif kind == "try":
+            self.try_out(order.get("id", ""))
+        elif kind == "singer":
+            self.singer = order.get("id", "")
+            self.strength = order.get("strength") if order.get("strength") in voice.STRENGTHS else "normal"
+            if self.voice:
+                self.voice.sing_like(self._who(self.singer), self.strength)
         elif kind == "name":
             self.call_me(order.get("name", ""))
         elif kind == "clear":

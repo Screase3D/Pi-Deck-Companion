@@ -8,8 +8,11 @@ Row {
     property string current
     signal opened(string id)
 
+    // So many names only fit in a row when they are smaller.
+    readonly property bool tight: pages.length > 8
+
     height: Theme.touch
-    spacing: 22
+    spacing: tight ? 19 : 22
 
     Repeater {
         model: pivot.pages
@@ -34,8 +37,9 @@ Row {
                 text: entry.modelData.label
                 color: entry.active ? Theme.text : Theme.quiet
                 Behavior on color { ColorAnimation { duration: Theme.normal } }
-                font.pixelSize: 22
+                font.pixelSize: pivot.tight ? 18 : 22
             }
+            Rectangle { anchors { left: label.right; leftMargin: 3; top: label.top; topMargin: 2 } width: 7; height: 7; radius: 3.5; color: Theme.accent; visible: entry.modelData.mark ?? false }
             Tap { margin: 10; onHit: pivot.opened(entry.modelData.id) }
         }
     }

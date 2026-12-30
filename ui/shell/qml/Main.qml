@@ -31,8 +31,8 @@ Window {
         { id: "files", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
         { id: "code", label: qsTr("Code"), pages: [{ id: "projects", label: qsTr("Projects") }] },
         { id: "tuning", label: qsTr("Tuning"), pages: [{ id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }] },
-        { id: "system", label: qsTr("System"), pages: [{ id: "monitor", label: qsTr("Monitor") }, { id: "processes", label: qsTr("Processes") }, { id: "network", label: qsTr("Network") }, { id: "tunnel", label: "VPN" }, { id: "remote", label: qsTr("Remote") }, { id: "storage", label: qsTr("Storage") }, { id: "history", label: qsTr("History") }, { id: "updates", label: qsTr("Updates") }] },
-        { id: "assistant", icon: "assistant", mark: Daemon.findings.length > 0, label: qsTr("Assistant"), pages: [{ id: "check", label: qsTr("Findings") }, { id: "selftest", label: qsTr("Self test") }, { id: "chat", label: "Claude" }, { id: "mind", label: qsTr("On the deck") }] },
+        { id: "system", label: qsTr("System"), mark: Daemon.findings.length > 0, pages: [{ id: "monitor", label: qsTr("Monitor") }, { id: "check", mark: Daemon.findings.length > 0, label: qsTr("Diagnostics") }, { id: "processes", label: qsTr("Processes") }, { id: "network", label: qsTr("Network") }, { id: "tunnel", label: "VPN" }, { id: "remote", label: qsTr("Remote") }, { id: "storage", label: qsTr("Storage") }, { id: "history", label: qsTr("History") }, { id: "updates", label: qsTr("Updates") }] },
+        { id: "assistant", icon: "assistant", label: qsTr("AI"), pages: [{ id: "mind", label: qsTr("Local AI") }, { id: "chat", label: "Claude" }] },
         { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours of the screen") }] : []) }
     ]
     // Installing goes on while the user is on other pages.
@@ -184,7 +184,7 @@ Window {
     }
     readonly property var pages: ({
         start: "pages/StartPage.qml", clock: "pages/ClockPage.qml", fan: "pages/FanPage.qml", power: "pages/PowerPage.qml", tweaks: "pages/TweaksPage.qml", apps: "pages/AppsPage.qml", catalog: "pages/CatalogPage.qml", tidy: "pages/TidyPage.qml", windows: "pages/WindowsPage.qml", services: "pages/ServicesPage.qml",
-        games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", selftest: "pages/SelfTestPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
+        games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
         monitor: "pages/MonitorPage.qml", processes: "pages/ProcessPage.qml", network: "pages/NetworkPage.qml", tunnel: "pages/TunnelPage.qml", settings: "pages/SettingsPage.qml", storage: "pages/StoragePage.qml", history: "pages/HistoryPage.qml", colours: "pages/ColoursPage.qml", updates: "pages/UpdatePage.qml"
     })
     // Where something was chosen, by finger or by key.
@@ -430,7 +430,7 @@ Window {
     // Listens to one order, wherever the user is.
     function talk(): void {
         if (Daemon.assistant.level === "off") {
-            tell(qsTr("The assistant is switched off"), false);
+            tell(qsTr("The AI is switched off"), false);
             return;
         }
         if (quickMenu.shown)
@@ -442,9 +442,15 @@ Window {
     readonly property var area: areas.find(a => a.pages.some(p => p.id === route))
 
     function open(id: string): void {
-        const target = areas.find(a => a.id === id)?.pages[0].id ?? id;
+        const target = id === "selftest" ? "check" : areas.find(a => a.id === id)?.pages[0].id ?? id;
         if (target !== route)
             route = target;
+        // Both live on one page.
+        const part = id === "selftest" ? id : "findings";
+        if (target === "check" && host.page.part !== part) {
+            host.page.part = part;
+            refocus();
+        }
     }
     // An area opens where the user has left it, a second touch leads to its
     // first page.
@@ -600,7 +606,7 @@ Window {
         }
     }
 
-    /// Models, voice, memory or commands of the assistant on the deck.
+    /// Models, voice, memory, commands or rights of the local AI.
     function arrangeMind(part: string): void {
         open("mind");
         host.page.part = part;
@@ -648,6 +654,8 @@ Window {
         "box-mind-voice": () => arrangeMind("voice"),
         "box-mind-memory": () => arrangeMind("memory"),
         "box-mind-commands": () => arrangeMind("commands"),
+        "box-mind-rights": () => arrangeMind("rights"),
+        "box-selftest": () => open("selftest"),
         "box-mind-talk": () => {
             open("mind");
             host.page.arranging = false;
@@ -1123,6 +1131,9 @@ Window {
         // Two devices with one address notice each other a moment after the
         // connection, and then nobody finds the deck any more.
         Timer { id: addressCheck; interval: 60000; onTriggered: Daemon.checkHealth() }
+        // So that the mark in the header does not wait for a visit.
+        Timer { interval: 1800000; repeat: true; running: Daemon.connected && !Session.simulated; onTriggered: Daemon.checkHealth() }
+        Timer { id: alertCheck; interval: 5000; onTriggered: Daemon.checkHealth() }
         Connections {
             target: Network
             property string last
@@ -1467,6 +1478,7 @@ Window {
         function onAlerted(kind: string, temperature: var): void {
             const text = Fmt.alert(kind, temperature);
             window.missedAlert = !window.active;
+            alertCheck.restart();
             if (window.active || Session.simulated)
                 toast.show(text, true);
             else if (Prefs.warnOutside)
@@ -1474,7 +1486,7 @@ Window {
         }
         function onProposed(proposal: var): void {
             if (!window.active && !Session.simulated)
-                Session.notify(qsTr("The assistant has a suggestion"), Fmt.request(proposal.request));
+                Session.notify(qsTr("The AI has a suggestion"), Fmt.request(proposal.request));
         }
         function onCleaned(fault: string): void { if (!window.repairable(fault)) toast.show(fault || qsTr("There is more room now"), fault !== ""); }
         function onUpgradeFinished(fault: string): void {

@@ -11,7 +11,7 @@ Turns a Raspberry Pi 5 with a small touch screen into a handheld with an interfa
 | ![Open programs](docs/bilder/fenster.jpg) | ![Day](docs/bilder/tag.jpg) |
 | **Games** | **Streaming** |
 | ![Library](docs/bilder/spiele.jpg) | ![Streaming](docs/bilder/streaming.jpg) |
-| **Performance** | **Assistant** |
+| **Performance** | **Diagnostics** |
 | ![Performance](docs/bilder/takt.jpg) | ![Findings](docs/bilder/befunde.jpg) |
 | **Language model on the deck** | **Talk to it** |
 | ![Models](docs/bilder/modelle.jpg) | ![Talking](docs/bilder/sprechen.jpg) |
@@ -58,7 +58,7 @@ The script looks which desktop and login screen are there and only adds what is 
 | Raspberry Pi OS **Lite** | Pi-Deck becomes the interface, with a login screen, sound, Bluetooth, camera, network folders and programs for every day |
 | With a desktop | Pi-Deck is added, the desktop stays. *Settings, Device* makes it the interface |
 
-Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 2.2.0`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
+Options go after `bash -s --`: `--check` only shows the plan, `--minimal` leaves out the extra programs, `--version 2.3.0`, `--uninstall`, `--yes`. Pi-Deck then finds updates itself.
 
 ## Keys
 
@@ -109,7 +109,7 @@ Pi-Deck Companion is under the [MIT licence](LICENSE). What it brings along keep
 | Names of the emojis from [emojibase](https://github.com/milesj/emojibase) | [MIT](ui/shell/signs/LICENSE) |
 | [Rust libraries](third-party/licences/rust.txt) | mostly MIT or Apache 2.0 |
 
-The assistant on the deck downloads its parts only if you want it: [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (both Apache 2.0), the models Gemma 4 by Google (Apache 2.0) and LFM2.5 by Liquid AI ([LFM Open License](https://www.liquid.ai/lfm-license)), [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC BY 4.0), [Silero VAD](https://github.com/snakers4/silero-vad) (MIT), the voice of [Thorsten Müller](https://www.thorsten-voice.de) (CC0) and one from [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (public domain).
+The local AI downloads its parts only if you want it: [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (both Apache 2.0), the models Gemma 4 by Google (Apache 2.0) and LFM2.5 by Liquid AI ([LFM Open License](https://www.liquid.ai/lfm-license)), [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC BY 4.0), [Silero VAD](https://github.com/snakers4/silero-vad) (MIT), the voice of [Thorsten Müller](https://www.thorsten-voice.de) (CC0), one from [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (public domain) and ten of [Supertonic 3](https://github.com/supertone-inc/supertonic) by Supertone (OpenRAIL-M).
 
 It stands on programs that come from Debian and are not part of this repository, above all [Qt](https://www.qt.io), [labwc](https://labwc.github.io) and [wayvnc](https://github.com/any1/wayvnc).
 

@@ -18,6 +18,7 @@
 #include "store.h"
 #include "timers.h"
 
+#include <QAccessible>
 #include <QImage>
 #include <QJSValue>
 #include <QPainter>
@@ -138,7 +139,7 @@ class ShellTest : public QObject
     void open(const char *name)
     {
         QMetaObject::invokeMethod(m_window, "open", Q_ARG(QString, QString::fromLatin1(name)));
-        QTRY_COMPARE(route(), QString::fromLatin1(name));
+        QTRY_COMPARE(route(), QString::fromLatin1(qstrcmp(name, "selftest") == 0 ? "check" : name));
         QTest::qWait(400);
     }
     static QVariantMap config() { return Daemon::instance()->settings().value(u"config"_s).toMap(); }
@@ -1461,6 +1462,75 @@ private Q_SLOTS:
         daemon->hideFinding(first, false);
         QTRY_COMPARE(daemon->findings().size(), count);
         QTRY_VERIFY(!page()->property("hiddenOnes").toBool());
+
+        // Deleted, it only comes back if it happens again.
+        auto *clear = below(page(), "clear");
+        QVERIFY(clear && clear->isVisible());
+        QMetaObject::invokeMethod(clear, "clicked");
+        QTRY_COMPARE(daemon->findings().size(), count - 1);
+        QVERIFY(daemon->hiddenFindings().isEmpty());
+        QTRY_VERIFY(!daemon->checking());
+        daemon->checkHealth();
+        QTRY_VERIFY(!daemon->checking());
+        QCOMPARE(daemon->findings().size(), count - 1);
+        // The journal brings it back with the next look.
+        QMetaObject::invokeMethod(below(page(), "clearAll"), "clicked");
+        QTRY_VERIFY(daemon->findings().isEmpty());
+    }
+
+    void findingsAndSelfTestShareAPage()
+    {
+        open("selftest");
+        QCOMPARE(route(), u"check"_s);
+        QCOMPARE(page()->property("part").toString(), u"selftest"_s);
+        QTRY_VERIFY(focusOnPage());
+        open("start");
+        open("check");
+        QCOMPARE(page()->property("part").toString(), u"findings"_s);
+    }
+
+    void theAiSaysWhatItDoes()
+    {
+        open("mind");
+        auto *mind = Mind::create(nullptr, nullptr);
+        QTRY_COMPARE_WITH_TIMEOUT(mind->state(), u"ready"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        auto *status = below(page(), "status");
+        QVERIFY(status && status->isVisible());
+        const auto name = [status] { return QAccessible::queryAccessibleInterface(status)->text(QAccessible::Name); };
+        QStringList seen;
+        for (const auto *phase : {"idle", "loading", "opening", "listening", "understanding", "thinking", "speaking"}) {
+            status->setProperty("phase", QString::fromLatin1(phase));
+            QVERIFY2(!name().startsWith(u','), phase);
+            QVERIFY2(!seen.contains(name()), phase);
+            seen << name();
+        }
+
+        // Another voice, and louder.
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        const auto installed = [mind] {
+            const auto all = mind->voice().value(u"singers"_s).toList();
+            return std::ranges::count_if(all, [](const QVariant &one) { return one.toMap().value(u"installed"_s).toBool(); });
+        };
+        QCOMPARE(installed(), 1);
+        QMetaObject::invokeMethod(m_window, "arrangeMind", Q_ARG(QString, u"voice"_s));
+        QMetaObject::invokeMethod(below(page(), "fetchChoir"), "clicked");
+        QTRY_COMPARE_WITH_TIMEOUT(installed(), 11, 15000);
+        QTRY_VERIFY(below(page(), "singer-ben"));
+        QMetaObject::invokeMethod(below(page(), "singer-ben"), "clicked");
+        QCOMPARE(prefs->property("mindSinger").toString(), u"ben"_s);
+        QCOMPARE(mind->singer(), u"ben"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(mind->phase(), u"speaking"_s, 5000);
+        QTRY_VERIFY(!mind->busy());
+
+        // What it may do is said here, and not next to the diagnosis.
+        QMetaObject::invokeMethod(m_window, "arrangeMind", Q_ARG(QString, u"rights"_s));
+        auto *daemon = Daemon::create(nullptr, nullptr);
+        QMetaObject::invokeMethod(below(page(), "right-read"), "choose");
+        QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"read"_s);
+        QMetaObject::invokeMethod(below(page(), "right-ask"), "choose");
+        QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"ask"_s);
+        page()->setProperty("arranging", false);
     }
 
     void theLookChanges()
@@ -1736,7 +1806,7 @@ private Q_SLOTS:
                 faults << where + u' ' + two;
             }
             // What names and findings need is not up to us.
-            if (!QStringList{u"files"_s, u"processes"_s, u"selftest"_s, u"catalog"_s}.contains(route())) {
+            if (!QStringList{u"files"_s, u"processes"_s, u"check"_s, u"catalog"_s}.contains(route())) {
                 QStringList cut;
                 truncated(page(), cut);
                 for (const auto &text : std::as_const(cut)) {

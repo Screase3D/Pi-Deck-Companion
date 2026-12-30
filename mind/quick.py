@@ -117,7 +117,7 @@ def program(name, programs):
 PAGES = {
     "settings": r"einstellungen|settings", "files": r"dateien|dateimanager|files?|file manager", "games": r"spiele|games?|spielebibliothek",
     "apps": r"programme|apps?|programs", "clock": r"leistung|tuning|performance", "fan": r"lüfter(?:kurve)?|fan(?: curve)?",
-    "network": r"netzwerk|network", "updates": r"updates?|aktualisierungen", "check": r"befunde|findings", "monitor": r"monitor|messwerte|readings",
+    "network": r"netzwerk|network", "updates": r"updates?|aktualisierungen", "check": r"befunde|findings|diagnose|diagnostics", "monitor": r"monitor|messwerte|readings",
     "bluetooth": r"bluetooth", "sound": r"ton(?:einstellungen)?|sound", "display": r"anzeige|bildschirmeinstellungen|display",
     "catalog": r"app-?zentrale|store|katalog", "start": r"startseite|home|start ?page", "tidy": r"aufräumen|clean ?up", "selftest": r"selbsttest|self ?test",
     "power": r"strom(?:verbrauch)?|power", "storage": r"speicher(?:platz)?|laufwerke|storage|drives", "processes": r"prozesse|task ?manager|processes",

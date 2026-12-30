@@ -186,10 +186,11 @@ QtObject {
         case "programs": return qsTr("Programs");
         case "update-check": return qsTr("Daily look for updates");
         case "warn-temp": return qsTr("Heat warning");
-        case "assistant": return qsTr("Assistant");
+        case "assistant": return qsTr("Rights of the AI");
         case "service": return qsTr("Service");
         case "tweak": return qsTr("Optimisation");
-        case "hide": return qsTr("Finding");
+        case "hide":
+        case "dismiss": return qsTr("Finding");
         case "version": return qsTr("Pi-Deck");
         case "hostname": return qsTr("Name of the deck");
         case "timezone": return qsTr("Time zone");
@@ -223,7 +224,15 @@ QtObject {
         case "assistant": return level(value);
         case "service": return (value.enabled ? qsTr("%1 starts by itself") : qsTr("%1 no longer starts by itself")).arg(unitName(value.unit));
         case "tweak": return tweak(value.id).label + ", " + (value.on ? qsTr("On") : qsTr("Off"));
-        case "hide": return finding({ kind: value.id.split(":")[0], args: { unit: value.id.split(":")[1] ?? "", name: value.id.split(":")[1] ?? "", temp: 0 }, text: value.id }).title + ", " + (value.from ? qsTr("hidden") : qsTr("shown"));
+        case "hide":
+        case "dismiss": {
+            // One side of the change has the name, for both there is no room.
+            if (setting.key === "hide" ? !value.from : !value.gone)
+                return qsTr("shown");
+            const [kind, about] = value.id.split(":");
+            const title = finding({ kind: kind, args: { unit: about ?? "", name: about ?? "", temp: 0 }, text: value.id }).title;
+            return title + ", " + (setting.key === "hide" ? qsTr("hidden") : qsTr("deleted"));
+        }
         case "version":
         case "hostname": return value;
         case "timezone": return zone(value);
@@ -335,7 +344,7 @@ QtObject {
         switch (name) {
         case "ui": return qsTr("by you");
         case "cli": return qsTr("command line");
-        case "ai": return qsTr("assistant");
+        case "ai": return qsTr("by the AI");
         }
         return qsTr("system");
     }
@@ -420,7 +429,7 @@ QtObject {
         case "load": return qsTr("Own consumption");
         case "speed": return qsTr("Clock under full load");
         case "controller": return qsTr("Controller");
-        case "mind": return qsTr("Assistant on the deck");
+        case "mind": return qsTr("Local AI");
         case "microphone": return qsTr("Microphone");
         case "wifi": return qsTr("Wi-Fi");
         case "bluetooth": return qsTr("Bluetooth");
@@ -487,7 +496,7 @@ QtObject {
         case "online/update": return qsTr("There is a newer version:");
         case "shares/none": return qsTr("None set up.");
         case "shares/away": return qsTr("Not all of them answer.");
-        case "health/findings": return qsTr("See the page next to this one:");
+        case "health/findings": return qsTr("See Findings:");
         case "health/damaged": return qsTr("The check did not work.");
         case "session/no-helper": return qsTr("The helper of the session does not answer.");
         case "graphics/software": return qsTr("The processor draws, not the GPU.");
@@ -541,8 +550,9 @@ QtObject {
         case "under-voltage": return { title: a.now ? qsTr("The voltage is too low") : qsTr("The voltage was too low"),
             detail: qsTr("Try a shorter cable or a stronger supply for the PD module.") };
         case "usb-current": return { title: qsTr("A USB device draws too much current"), detail: qsTr("Unplug one after the other to find it.") };
-        case "heat": return { title: a.slowed ? qsTr("Too hot, the Pi slowed down") : qsTr("The deck gets hot"),
-            detail: qsTr("%1 in the last day.").arg(temperature(a.temp)) + " " + (a.cool ? qsTr("The fan already does what it can.") : qsTr("A cooler fan curve helps.")) };
+        case "heat": return { title: a.over ? a.slowed ? qsTr("It was too hot, the Pi slowed down") : qsTr("The deck was hot") : a.slowed ? qsTr("Too hot, the Pi slowed down") : qsTr("The deck gets hot"),
+            detail: a.over ? qsTr("%1 in the last day, now %2 again.").arg(temperature(a.temp)).arg(temperature(a.now)) + " " + (a.cool ? "" : qsTr("If that happens often, a cooler fan curve helps."))
+                : qsTr("%1 in the last day.").arg(temperature(a.temp)) + " " + (a.cool ? qsTr("The fan already does what it can.") : qsTr("A cooler fan curve helps.")) };
         case "no-fan": return { title: qsTr("No fan found"), detail: qsTr("Is it plugged into the fan connector of the Pi?") };
         case "fan-stuck": return { title: qsTr("The fan does not turn"), detail: qsTr("It should run at %1.").arg(percent(a.percent)) };
         case "disk-full": return { title: qsTr("The storage is nearly full"), detail: qsTr("%1 left.").arg(unit(a.free, 0, "GB")) };
@@ -570,6 +580,27 @@ QtObject {
         case "time-unsynced": return { title: qsTr("The time is not set"), detail: a.asks === false ? qsTr("Nothing here asks the internet for it.") : qsTr("It comes from the internet. Is the deck online?") };
         }
         return { title: finding.text, detail: "" };
+    }
+
+    // What the local AI does, see Mind.phase. `answering` is when the first
+    // words are there, `step` is the shortest name.
+    function mindPhase(phase: string, tool: string): var {
+        switch (phase) {
+        case "loading": return { title: qsTr("Loading the model"), detail: qsTr("It is being put into memory"), step: qsTr("Wake up") };
+        case "opening": return { title: qsTr("Opening the microphone"), detail: qsTr("Please wait a moment before you speak"), step: "" };
+        case "listening": return { title: qsTr("Listening"), detail: qsTr("Speak now"), step: qsTr("Listen") };
+        case "understanding": return { title: qsTr("Understanding"), detail: qsTr("Your words become text"), step: qsTr("Understand") };
+        case "answering": return { title: qsTr("Answering"), detail: "", step: qsTr("Answer") };
+        case "speaking": return { title: qsTr("Speaking"), detail: "", step: qsTr("Speak") };
+        case "thinking": {
+            const doing = {
+                check_health: qsTr("checks the deck"), top_processes: qsTr("looks at the processes"), storage: qsTr("looks at the drives"), network: qsTr("looks at the network"),
+                look_up: qsTr("looks it up in the Wikipedia"), remember: qsTr("remembers it"), read_errors: qsTr("reads the logs"), list_updates: qsTr("looks for updates")
+            };
+            return { title: qsTr("Thinking"), detail: tool ? doing[tool] ?? qsTr("looks at the deck") : "", step: qsTr("Think") };
+        }
+        }
+        return { title: "", detail: "", step: "" };
     }
 
     function level(name: var): string {

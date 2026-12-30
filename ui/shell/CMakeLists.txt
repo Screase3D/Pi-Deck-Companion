@@ -29,6 +29,10 @@ set(qml_files
     qml/controls/ExamBox.qml
     qml/controls/FanIcon.qml
     qml/controls/FilePane.qml
+    qml/controls/Findings.qml
+    qml/controls/MindStatus.qml
+    qml/controls/SelfTest.qml
+    qml/controls/VoicePicker.qml
     qml/controls/FooterBar.qml
     qml/controls/FormBox.qml
     qml/controls/GameTile.qml
@@ -121,7 +125,6 @@ set(qml_files
     qml/pages/ProjectsPage.qml
     qml/pages/ProcessPage.qml
     qml/pages/RemotePage.qml
-    qml/pages/SelfTestPage.qml
     qml/pages/ServicesPage.qml
     qml/pages/SettingsPage.qml
     qml/pages/StartPage.qml

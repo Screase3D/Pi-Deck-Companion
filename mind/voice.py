@@ -9,6 +9,7 @@ import threading
 import time
 import wave
 
+import spell
 import store
 
 RATE = 16000
@@ -100,6 +101,72 @@ class Loudness:
         return samples * min(MOST, VOICE / peak) if peak > 0 else samples
 
 
+# How loud the voice is on average, in dB below the loudest there is. What the
+# models say is at about -22, and next to music that is a whisper.
+STRENGTHS = {"soft": -21, "normal": -15, "loud": -11}
+
+
+def louder(numpy, samples, rate, wanted):
+    """As loud as `wanted`, without distortion. Quiet syllables come closer to
+    the loud ones, what small speakers cannot play is left out, and the peaks
+    are bent before they would be cut off."""
+    if len(samples) < rate // 20 or not samples.any():
+        return samples
+    size, cut = 511, 110 / rate
+    at = numpy.arange(size) - size // 2
+    low = 2 * cut * numpy.sinc(2 * cut * at) * numpy.hamming(size)
+    high = -low / low.sum()
+    high[size // 2] += 1
+    length = 1 << int(numpy.ceil(numpy.log2(len(samples) + size)))
+    samples = numpy.fft.irfft(numpy.fft.rfft(samples, length) * numpy.fft.rfft(high, length), length)[size // 2:size // 2 + len(samples)]
+    hop = rate // 100
+    blocks = len(samples) // hop + 1
+    middle, every = (numpy.arange(blocks) + 0.5) * hop, numpy.arange(len(samples))
+
+    def cut_up():
+        padded = numpy.zeros(blocks * hop)
+        padded[:len(samples)] = samples
+        return padded.reshape(blocks, hop)
+
+    level = numpy.sqrt(numpy.mean(cut_up() ** 2, axis=1))
+    window = numpy.hanning(9)[1:-1]
+    smooth = numpy.convolve(level, window / window.sum(), "same")
+    speaks = level > 0.05 * level.max()
+    mean = numpy.sqrt(numpy.mean(level[speaks] ** 2))
+    samples = samples * numpy.interp(every, middle, (numpy.maximum(smooth, 0.18 * mean) / mean) ** -0.45)
+    spoken = numpy.interp(every, middle, speaks.astype(float)) > 0.5
+    # Bending the peaks takes some of it away again.
+    for _ in range(3):
+        samples = samples * 10 ** (wanted / 20) / numpy.sqrt(numpy.mean(samples[spoken] ** 2))
+        room = numpy.minimum(1, 0.94 / numpy.maximum(numpy.abs(cut_up()).max(axis=1), 1e-6))
+        room = numpy.min(numpy.lib.stride_tricks.sliding_window_view(numpy.pad(room, 2, mode="edge"), 5), axis=1)
+        room = numpy.convolve(numpy.pad(room, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+        samples = samples * numpy.interp(every, middle, room)
+    return numpy.clip(samples, -0.98, 0.98).astype(numpy.float32)
+
+
+SINK = "@DEFAULT_AUDIO_SINK@"
+
+
+def _volume():
+    """Of the speaker in use, or nothing."""
+    try:
+        done = subprocess.run(["wpctl", "get-volume", SINK], capture_output=True, text=True, timeout=3, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    found = re.search(r"Volume: ([\d.]+)", done.stdout)
+    return float(found.group(1)) if found else None
+
+
+def keep_volume(before):
+    """A Bluetooth speaker with an open microphone sounds like a telephone, and
+    that has a volume of its own. Nobody has ever chosen it, so it becomes the
+    one from before."""
+    now = _volume()
+    if before is not None and now is not None and now < before - 0.02:
+        subprocess.run(["wpctl", "set-volume", SINK, f"{before:.2f}"], capture_output=True, timeout=3, check=False)
+
+
 def _record():
     base = ["pw-record", "--rate", str(RATE), "--channels", "1", "--format", "s16", "-"]
     return base[:1] + ["--raw"] + base[1:], base
@@ -117,6 +184,8 @@ class Microphone:
         self.numpy = numpy
         self.process = None
         self.rest = None
+        self.volume = None
+        self.heard = 0
 
     def hold(self):
         """Goes on recording, but nobody listens. A Bluetooth speaker changes
@@ -140,6 +209,7 @@ class Microphone:
             self.rest = None
 
     def open(self):
+        self.volume, self.heard = _volume(), 0
         for command in _record():
             try:
                 process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -155,6 +225,11 @@ class Microphone:
         data = self.process.stdout.read(BLOCK * 2) if self.process else b""
         if len(data) < BLOCK * 2:
             return None
+        # Now the speaker has changed how it is connected. Before the user has
+        # said anything, or this would take back «quieter».
+        self.heard += any(data)
+        if self.heard == 12 and self.volume is not None:
+            threading.Thread(target=keep_volume, args=(self.volume,), daemon=True).start()
         return self.numpy.frombuffer(data, dtype=self.numpy.int16).astype(self.numpy.float32) / 32768.0
 
     def close(self):
@@ -200,7 +275,7 @@ def phones(text, language):
 class Voice:
     """`tell(kind, **facts)` hears about everything."""
 
-    def __init__(self, language, hears, tell):
+    def __init__(self, language, hears, tell, singer="", strength="normal"):
         """It speaks `language`. If it knows what language it `hears`, it
         understands more, but it works without."""
         store.use("voice")
@@ -221,6 +296,13 @@ class Voice:
         self.letters = None
         self.voice_dir = store.part_dir(store.VOICES["de" if self.german else "en"])
         self.lock = threading.Lock()
+        self.singer, self.strength = singer, strength
+
+    def sing_like(self, singer, strength):
+        """Another voice, or another volume."""
+        if singer != self.singer:
+            self.speech = None
+        self.singer, self.strength = singer, strength
 
     # ------------------------------------------------------------ hearing
     def _lead(self, language):
@@ -343,22 +425,41 @@ class Voice:
     # ----------------------------------------------------------- speaking
     def _speaking(self):
         if self.speech is None:
-            folder = self.voice_dir
-            name = next(f for f in os.listdir(folder) if f.endswith(".onnx"))
-            vits = self.sherpa.OfflineTtsVitsModelConfig(model=f"{folder}/{name}", tokens=f"{folder}/tokens.txt")
-            self.speech = self.sherpa.OfflineTts(self.sherpa.OfflineTtsConfig(model=self.sherpa.OfflineTtsModelConfig(vits=vits, num_threads=4)))
+            if self.singer:
+                folder = store.part_dir(store.CHOIR)
+                part = self.sherpa.OfflineTtsSupertonicModelConfig(
+                    duration_predictor=f"{folder}/duration_predictor.int8.onnx", text_encoder=f"{folder}/text_encoder.int8.onnx",
+                    vector_estimator=f"{folder}/vector_estimator.int8.onnx", vocoder=f"{folder}/vocoder.int8.onnx", tts_json=f"{folder}/tts.json",
+                    unicode_indexer=f"{folder}/unicode_indexer.bin", voice_style=f"{folder}/voice.bin")
+                model = self.sherpa.OfflineTtsModelConfig(supertonic=part, num_threads=4)
+            else:
+                folder = self.voice_dir
+                name = next(f for f in os.listdir(folder) if f.endswith(".onnx"))
+                part = self.sherpa.OfflineTtsVitsModelConfig(model=f"{folder}/{name}", tokens=f"{folder}/tokens.txt")
+                model = self.sherpa.OfflineTtsModelConfig(vits=part, num_threads=4)
+            self.speech = self.sherpa.OfflineTts(self.sherpa.OfflineTtsConfig(model=model))
         return self.speech
 
     def sound(self, text):
         """Samples and their rate."""
         config = self.sherpa.GenerationConfig()
-        config.speed = 1.0
-        config.sid = 0
-        config.phoneme_codepoints = [[ord(c) for c in phones(text, self.language)]]
-        if not config.phoneme_codepoints[0]:
-            return b"", 22050
+        if self.singer:
+            text = spell.spell(text, self.german)
+            if not re.search(r"\w", text):
+                return b"", 22050
+            config.sid = list(store.SINGERS).index(self.singer)
+            config.speed = 1.05
+            # More of them take longer and make no difference anybody could hear.
+            config.num_steps = 5
+            config.extra["lang"] = "de" if self.german else "en"
+        else:
+            config.sid = 0
+            config.speed = 1.0
+            config.phoneme_codepoints = [[ord(c) for c in phones(text, self.language)]]
+            if not config.phoneme_codepoints[0]:
+                return b"", 22050
         audio = self._speaking().generate(text, config)
-        samples = self.numpy.array(audio.samples, dtype=self.numpy.float32)
+        samples = louder(self.numpy, self.numpy.array(audio.samples, dtype=self.numpy.float32), audio.sample_rate, STRENGTHS[self.strength])
         return (self.numpy.clip(samples, -1, 1) * 32767).astype(self.numpy.int16).tobytes(), audio.sample_rate
 
     def _open_player(self, rate):
@@ -431,7 +532,7 @@ class Voice:
         pieces = []
         for tone in tones:
             t = self.numpy.arange(int(rate * 0.09)) / rate
-            pieces.append(self.numpy.sin(2 * self.numpy.pi * tone * t) * self.numpy.minimum(1, self.numpy.minimum(t, t[::-1]) / 0.015) * 0.2)
+            pieces.append(self.numpy.sin(2 * self.numpy.pi * tone * t) * self.numpy.minimum(1, self.numpy.minimum(t, t[::-1]) / 0.015) * 0.2 * 10 ** ((STRENGTHS[self.strength] + 15) / 20))
         samples = (self.numpy.concatenate(pieces) * 32767).astype(self.numpy.int16).tobytes()
         player = self._open_player(rate)
         if player:
@@ -445,10 +546,14 @@ class Voice:
 class PretendedVoice:
     """For the simulation."""
 
-    def __init__(self, language, hears, tell):
+    def __init__(self, language, hears, tell, singer="", strength="normal"):
+        self.singer, self.strength = singer, strength
         self.tell = tell
         self.german = (hears or language) == "de"
         self.names = []
+
+    def sing_like(self, singer, strength):
+        self.singer, self.strength = singer, strength
 
     def one_order(self, _microphone, stopped, before=()):
         self.tell("phase", name="listening")

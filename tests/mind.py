@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "mind"))
 import lookup  # noqa: E402
 import memory  # noqa: E402
 import quick  # noqa: E402
+import spell  # noqa: E402
 import voice  # noqa: E402
 import words  # noqa: E402
 
@@ -145,6 +146,12 @@ def rules():
     check("has its own words for the weather and the day", words.weather(FACTS["weather"]["tomorrow"], True, True) == "Morgen gibt es Regen, 2 bis 4 Grad, Regenwahrscheinlichkeit 80 Prozent."
           and words.weather(FACTS["weather"]["today"], False, True).startswith("Heute ist es bedeckt, 1 bis 6 Grad") and words.weather(FACTS["weather"]["today"], False, False).startswith("Today: overcast")
           and words.date("2026-12-30", True) == "Mittwoch, 30. Dezember 2026" and words.date("2026-12-30", False) == "Wednesday, December 30, 2026")
+    said = {"Es ist 19:05 Uhr.": "Es ist neunzehn Uhr fünf.", "Heute ist Mittwoch, der 30. Dezember 2026.": "Heute ist Mittwoch, der dreißigste Dezember zweitausendsechsundzwanzig.",
+            "Es sind 2,4 Gigahertz und 71 Prozent.": "Es sind zwei Komma vier Gigahertz und einundsiebzig Prozent.", "1 Minute": "eine Minute", "1.500 Dateien": "eintausendfünfhundert Dateien",
+            "Am 3. März 1984": "Am dritten März neunzehnhundertvierundachtzig", "auf der USB-Platte": "auf der Uh-Es-Be-Platte"}
+    check("spells numbers out", all(spell.spell(t, True) == right for t, right in said.items()), [spell.spell(t, True) for t in said])
+    check("in English as well", spell.spell("It is 7:05 on the 30th, 1,500 files.", False) == "It is seven oh five on the thirtieth, one thousand five hundred files.",
+          spell.spell("It is 7:05 on the 30th, 1,500 files.", False))
     check("reads no signs aloud", voice.words_for("**48 °C** bei 2.4 GHz, `30 %`", True) == "48 Grad bei 2.4 Gigahertz, 30 Prozent")
 
 
@@ -178,6 +185,15 @@ def simulated(binaries):
     del mind.acts[:]
     mind.ask("Starte Storm Fisher")
     check("starts a game", mind.acts == [("open", {"name": "Storm Fisher"})], mind.acts)
+    mind.send("fetch", what="choir")
+    mind.until("fetched", what="choir")
+    voices = mind.until("state")[-1]["voice"]["singers"]
+    check("has more voices", len(voices) == 11 and all(v["installed"] for v in voices), voices)
+    mind.send("singer", id="clara", strength="loud")
+    mind.send("try", id="clara")
+    mind.until("phase", name="speaking")
+    mind.until("phase", name="idle")
+    check("lets a voice speak", True)
     words_, _ = mind.ask("Wie wird das Wetter morgen?")
     check("tells the weather", words_.startswith("Morgen gibt es Regen"), words_)
     words_, seen = mind.ask("Merk dir, dass ich gern Tee trinke")
@@ -346,6 +362,35 @@ def spoken():
     if good < len(sentences) - 1:
         sys.exit(1)
     check("expects the names it can write", voice.expected(one.names, one.letters) == "PPSSPP/Visual Studio Code/Storm Fisher/7-Zip")
+    store.Loader(lambda done, total: None, lambda: False).choir()
+    good = 0
+    told = ["Es sind gerade 52 Grad, der Lüfter läuft mit 40 Prozent.", "Der Wecker klingelt um 7:30 Uhr.", "Morgen gibt es Regen bei höchstens 5 Grad."]
+    for singer in store.SINGERS:
+        one.sing_like(singer, "normal")
+        length = took = right = 0
+        for sentence in told:
+            begin = time.time()
+            samples, rate = one.sound(sentence)
+            took += time.time() - begin
+            sound = one.numpy.frombuffer(samples, dtype=one.numpy.int16).astype(one.numpy.float32) / 32768
+            length += len(sound) / rate
+            sound = one.numpy.interp(one.numpy.arange(0, len(sound) / rate, 1 / voice.RATE), one.numpy.arange(len(sound)) / rate, sound).astype(one.numpy.float32)
+            text = one.understand(sound)
+            words = [set(quick.re.findall(r"\w+", t.lower().replace(".30", ":30").replace("%", " prozent"))) for t in (sentence, text)]
+            right += len(words[0] & words[1]) >= 0.7 * len(words[0])
+        good += right >= 2
+        print(f"   {store.SINGERS[singer][0]}: understood {right} of {len(told)}, {took / length:.2f} s for a second of sound", flush=True)
+    check("the other voices can be understood", good >= 9, good)
+    levels = {}
+    for singer in ("", "ben"):
+        for strength in voice.STRENGTHS:
+            one.sing_like(singer, strength)
+            sound = one.numpy.frombuffer(one.sound(told[0])[0], dtype=one.numpy.int16) / 32768
+            loud = sound[one.numpy.abs(sound) > 0.02]
+            levels[singer, strength] = round(20 * float(one.numpy.log10(one.numpy.sqrt(one.numpy.mean(loud ** 2)))), 1)
+    check("speaks as loud as it should", all(levels[s, "soft"] + 3 < levels[s, "normal"] < levels[s, "loud"] - 2 for s in ("", "ben")) and levels["", "loud"] > -13, levels)
+    print("  ", levels)
+    one.sing_like("", "normal")
     quiet(one)
 
 
@@ -430,6 +475,29 @@ def through_the_air(binaries):
 
     def say(text):
         subprocess.run(["pw-play", "--target", "mouth", sounds[text]], check=True)
+
+    # A speaker that turns into a telephone when its microphone opens, and is
+    # quieter then.
+    def volume(wanted=None):
+        if wanted is not None:
+            subprocess.run(["wpctl", "set-volume", voice.SINK, str(wanted)], check=True)
+        return float(subprocess.run(["wpctl", "get-volume", voice.SINK], capture_output=True, text=True, check=True).stdout.split()[1])
+
+    volume(0.9)
+    ear = voice.Microphone(one.numpy)
+    ear.open()
+    volume(0.4)
+    with subprocess.Popen(["pw-play", "--target", "mouth", sounds["Heute ist das Wetter schön, und morgen gehen wir ins Kino."]]) as player:
+        for _ in range(60):
+            ear.read()
+        kept = volume()
+        volume(0.5)
+        for _ in range(30):
+            ear.read()
+        player.wait()
+    check("keeps the volume when the speaker listens", kept == 0.9, kept)
+    check("but lets the user change it", volume() == 0.5, volume())
+    ear.close()
 
     mind = Mind(binaries)
     mind.until("state")

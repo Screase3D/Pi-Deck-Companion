@@ -60,7 +60,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 24
-                text: page.off ? qsTr("The assistant is switched off") : Chat.state === "missing" ? qsTr("Claude can help on this deck")
+                text: page.off ? qsTr("The AI is switched off") : Chat.state === "missing" ? qsTr("Claude can help on this deck")
                     : Chat.state === "signed-out" ? qsTr("Nearly there: sign in") : qsTr("Looking …")
             }
             DeckText {
@@ -70,7 +70,7 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.25
                 color: Theme.quiet
-                text: page.off ? qsTr("Under \"Findings\" you choose what it may do.")
+                text: page.off ? qsTr("It may not even look. Switched on, it asks before every change.")
                     : Chat.state === "missing" ? qsTr("Claude Code comes from Anthropic and needs an account with Claude. It gets no shell here, only the tools of the deck, and asks before every change.")
                     : Chat.state === "signed-out" ? qsTr("Claude Code opens in a terminal and shows how to sign in with your account. Pi-Deck never sees your password.") : ""
             }
@@ -82,8 +82,9 @@ Item {
                     visible: page.off
                     height: 52
                     primary: true
-                    text: qsTr("Show")
-                    onClicked: page.openRequested("check")
+                    text: qsTr("Switch on")
+                    enabled: Daemon.connected
+                    onClicked: Daemon.change("assistant", "ask")
                 }
                 DeckButton {
                     visible: !page.off && Chat.state === "missing"

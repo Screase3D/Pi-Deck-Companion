@@ -85,6 +85,8 @@ public:
     QVariantList hiddenFindings() const { return m_hidden; }
     /// Hides a finding until it gets worse, or shows it again.
     Q_INVOKABLE void hideFinding(const QVariantMap &finding, bool hide);
+    /// Deletes a finding until it happens again.
+    Q_INVOKABLE void dismissFinding(const QVariantMap &finding);
     bool checking() const { return m_checking; }
     QVariantList alerts() const { return m_alerts; }
     QVariantList apps() const { return m_apps; }

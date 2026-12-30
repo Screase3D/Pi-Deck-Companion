@@ -47,7 +47,7 @@ Item {
         { id: "programs", icon: "grid", label: qsTr("Programs"), content: programs },
         { id: "messages", icon: "bell", label: qsTr("Messages"), content: messages },
         { id: "warnings", icon: "warning", label: qsTr("Warnings"), content: warnings },
-        { id: "assistant", icon: "assistant", label: qsTr("Assistant"), content: assistant },
+        { id: "assistant", icon: "assistant", label: qsTr("AI"), content: assistant },
         { id: "backup", icon: "archive", label: qsTr("Backup"), content: backup },
         { id: "deck", icon: "deck", label: qsTr("Deck"), content: deck },
         { id: "system", icon: "refresh", label: "Pi-Deck", content: system },
@@ -781,7 +781,7 @@ Item {
                 Column {
                     anchors { left: parent.left; leftMargin: 14; right: own.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    DeckText { width: parent.width; text: qsTr("Assistant on the deck"); font.pixelSize: 15; font.weight: Font.Medium }
+                    DeckText { width: parent.width; text: qsTr("Local AI"); font.pixelSize: 15; font.weight: Font.Medium }
                     DeckText { width: parent.width; text: qsTr("Its own language model and voice, without the internet"); color: Theme.quiet; font.pixelSize: 13 }
                 }
                 DeckButton {

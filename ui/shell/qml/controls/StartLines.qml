@@ -12,7 +12,7 @@ QtObject {
     readonly property var chosen: Prefs.startLines.length > 0 ? Prefs.startLines.filter(id => names[id]) : standard
     readonly property var shown: chosen.filter(id => there(id)).slice(0, most)
     readonly property var names: ({
-        assistant: { icon: "assistant", label: qsTr("AI on the deck") },
+        assistant: { icon: "assistant", label: qsTr("Local AI") },
         media: { icon: "music", label: qsTr("What is playing") },
         timers: { icon: "timer", label: qsTr("Timer and alarm") },
         controller: { icon: "joystick", label: qsTr("Controller") },
@@ -52,7 +52,7 @@ QtObject {
     }
     function text(id: string): string {
         switch (id) {
-        case "assistant": return model?.name ?? qsTr("AI on the deck");
+        case "assistant": return model?.name ?? qsTr("Local AI");
         case "media": return Player.title;
         case "timers": return Timers.list.length > 0 ? Timers.list[0].label || qsTr("Timer") : qsTr("Alarm");
         case "controller": return Controllers.names[0] ?? "";
@@ -70,7 +70,7 @@ QtObject {
         switch (id) {
         case "assistant":
             if (Mind.busy)
-                return Mind.phase === "listening" ? qsTr("listens") : Mind.phase === "speaking" ? qsTr("speaks") : qsTr("thinks");
+                return Fmt.mindPhase(Mind.phase, "").title;
             // How much of the memory it takes right now.
             return Mind.loaded !== "" ? qsTr("awake · %1").arg(Fmt.gigabytes(model?.memory ?? 0)) : Mind.name !== "" ? qsTr("hears its name") : qsTr("asleep");
         case "media": return Player.artist;
@@ -78,7 +78,7 @@ QtObject {
         case "controller": return Controllers.charge >= 0 ? Fmt.percent(Controllers.charge) : "";
         case "network": return Network.address;
         case "memory": return Fmt.gigabytes(now.memory?.used_mb) + " / " + Fmt.gigabytes(now.memory?.total_mb);
-        case "storage": return now.disk ? qsTr("%1 free").arg(Fmt.gigabytes(now.disk.total_mb - now.disk.used_mb)) : "";
+        case "storage": return now.disk ? qsTr("%1 free").arg(Fmt.unit(now.disk.free_gb, 0, "GB")) : "";
         case "power": return Fmt.unit(now.power?.total_w, 1, "W");
         case "speaker": return (device?.battery ?? -1) >= 0 ? Fmt.percent(device.battery) : "";
         }
@@ -88,7 +88,7 @@ QtObject {
     function share(id: string): real {
         switch (id) {
         case "memory": return now.memory ? now.memory.used_mb / now.memory.total_mb : -1;
-        case "storage": return now.disk ? now.disk.used_mb / now.disk.total_mb : -1;
+        case "storage": return now.disk ? 1 - now.disk.free_gb / now.disk.total_gb : -1;
         }
         return -1;
     }

@@ -486,12 +486,21 @@ void Daemon::sortFindings()
 {
     // See `Severity` in health.rs, the worst first.
     static const QStringList ranks{u"problem"_s, u"warning"_s, u"hint"_s};
-    const auto hidden = m_settings.value(u"config"_s).toMap().value(u"hidden"_s).toMap();
-    const auto all = m_assistant.value(u"report"_s).toMap().value(u"findings"_s).toList();
+    const auto config = m_settings.value(u"config"_s).toMap();
+    const auto hidden = config.value(u"hidden"_s).toMap();
+    const auto dismissed = config.value(u"dismissed"_s).toMap();
+    const auto report = m_assistant.value(u"report"_s).toMap();
+    const auto time = report.value(u"time"_s).toDouble();
+    const auto all = report.value(u"findings"_s).toList();
     QVariantList shown;
     QVariantList rest;
     for (const auto &one : all) {
         const auto finding = one.toMap();
+        // Deleted since that check. Before the next one, the daemon forgets it.
+        const auto gone = dismissed.value(finding.value(u"id"_s).toString()).toMap();
+        if (!gone.isEmpty() && gone.value(u"time"_s).toDouble() >= time) {
+            continue;
+        }
         const auto from = hidden.value(finding.value(u"id"_s).toString()).toString();
         const bool hides = !from.isEmpty() && ranks.indexOf(finding.value(u"severity"_s).toString()) >= ranks.indexOf(from);
         (hides ? rest : shown) << one;
@@ -506,6 +515,13 @@ void Daemon::sortFindings()
 void Daemon::hideFinding(const QVariantMap &finding, bool hide)
 {
     change(u"hide"_s, QVariantMap{{u"id"_s, finding.value(u"id"_s)}, {u"from"_s, hide ? finding.value(u"severity"_s) : QVariant()}});
+}
+
+void Daemon::dismissFinding(const QVariantMap &finding)
+{
+    // What happens after the check that has found it is news.
+    const QVariantMap gone{{u"time"_s, m_assistant.value(u"report"_s).toMap().value(u"time"_s)}, {u"severity"_s, finding.value(u"severity"_s)}};
+    change(u"dismiss"_s, QVariantMap{{u"id"_s, finding.value(u"id"_s)}, {u"gone"_s, gone}});
 }
 
 void Daemon::loadJournal()

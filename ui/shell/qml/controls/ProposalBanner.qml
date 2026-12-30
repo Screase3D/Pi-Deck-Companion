@@ -33,7 +33,7 @@ Rectangle {
         }
         DeckText {
             width: parent.width
-            text: banner.current?.reason ? qsTr("Assistant: %1").arg("„" + banner.current.reason + "“") : qsTr("Suggested by the assistant")
+            text: banner.current?.reason ? qsTr("AI: %1").arg("„" + banner.current.reason + "“") : qsTr("Suggested by the AI")
             color: Theme.quiet
             font.pixelSize: 14
             wrapMode: Text.Wrap

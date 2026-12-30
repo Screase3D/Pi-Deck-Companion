@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::assistant::Level;
-use crate::health::Severity;
+use crate::health::{Gone, Severity};
 use crate::share::Share;
 use crate::update::Channel;
 use crate::{Error, FanSetting, Profile, Result};
@@ -29,6 +29,8 @@ pub struct Config {
     pub warn_temp: u8,
     /// Findings the user does not want to see, up to this severity.
     pub hidden: BTreeMap<String, Severity>,
+    /// Findings the user has deleted, until they happen again.
+    pub dismissed: BTreeMap<String, Gone>,
     /// Shared folders of other computers.
     pub shares: Vec<Share>,
 }
@@ -46,6 +48,7 @@ impl Default for Config {
             assistant_user: None,
             warn_temp: 80,
             hidden: BTreeMap::new(),
+            dismissed: BTreeMap::new(),
             shares: Vec::new(),
         }
     }

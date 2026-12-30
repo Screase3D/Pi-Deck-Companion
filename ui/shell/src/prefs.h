@@ -232,6 +232,12 @@ class Prefs : public QObject
     Q_PROPERTY(bool mindLooksUp MEMBER m_mindLooksUp NOTIFY changed)
     /// It also reads the answers to written questions.
     Q_PROPERTY(bool mindAloud MEMBER m_mindAloud NOTIFY changed)
+    /// Who reads aloud, one of `Mind.voice.singers`, and how loud: `soft`,
+    /// `normal` or `loud`.
+    Q_PROPERTY(QString mindSinger MEMBER m_mindSinger NOTIFY changed)
+    Q_PROPERTY(QString mindStrength MEMBER m_mindStrength NOTIFY changed)
+    /// Seconds it took to load the model the last time.
+    Q_PROPERTY(int mindWakes MEMBER m_mindWakes NOTIFY changed)
     /// Warnings also show up over other programs.
     Q_PROPERTY(bool warnOutside MEMBER m_warnOutside NOTIFY changed)
     /// Open Pi-Deck after logging in.
@@ -390,6 +396,9 @@ private:
     int m_mindKeep = 10;
     bool m_mindLooksUp = false;
     bool m_mindAloud = false;
+    QString m_mindSinger;
+    QString m_mindStrength = QStringLiteral("normal");
+    int m_mindWakes = 0;
     bool m_autostart = false;
     bool m_setupDone = false;
     QString m_seenVersion;

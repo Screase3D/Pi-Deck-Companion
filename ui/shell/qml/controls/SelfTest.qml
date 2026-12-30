@@ -6,7 +6,7 @@ import PiDeck
 Item {
     id: page
 
-    // Set by the host while this page is the open one.
+    // Somebody is looking at it.
     property bool shown: false
     signal openRequested(string id)
     signal toldRequested(string text)
@@ -301,8 +301,8 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; right: side.left; rightMargin: Theme.gap; top: parent.top }
+        height: 374
         ListView {
             id: list
             anchors { fill: parent; margins: 1 }
@@ -389,7 +389,7 @@ Item {
 
     Column {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
+        anchors { right: parent.right; top: main.top }
         width: 300
         spacing: Theme.gap
         Panel {
@@ -458,24 +458,30 @@ Item {
                     font.pixelSize: 14
                     text: qsTr("Results and hardware, without names, addresses or passwords. Touch a line to repeat it.")
                 }
-                DeckButton {
-                    objectName: "phone"
+                Row {
                     width: parent.width
-                    height: 44
-                    primary: true
-                    icon: "phone"
-                    enabled: !page.writing
-                    text: qsTr("To the phone")
-                    onClicked: page.report("phone")
-                }
-                DeckButton {
-                    objectName: "copy"
-                    width: parent.width
-                    height: 44
-                    icon: "copy"
-                    enabled: !page.writing
-                    text: qsTr("Copy")
-                    onClicked: page.report("copy")
+                    spacing: 8
+                    DeckButton {
+                        objectName: "phone"
+                        width: (parent.width - 8) / 2
+                        height: 44
+                        padding: 8
+                        primary: true
+                        icon: "phone"
+                        enabled: !page.writing
+                        text: qsTr("Phone")
+                        onClicked: page.report("phone")
+                    }
+                    DeckButton {
+                        objectName: "copy"
+                        width: (parent.width - 8) / 2
+                        height: 44
+                        padding: 8
+                        icon: "copy"
+                        enabled: !page.writing
+                        text: qsTr("Copy")
+                        onClicked: page.report("copy")
+                    }
                 }
             }
         }
