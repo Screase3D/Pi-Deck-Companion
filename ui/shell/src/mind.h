@@ -35,7 +35,7 @@ class Mind : public QObject
     /// is being fetched, otherwise empty.
     Q_PROPERTY(QVariantMap progress READ progress NOTIFY progressChanged)
 
-    /// `idle`, `loading`, `listening`, `understanding`, `thinking` or
+    /// `idle`, `loading`, `opening` until the microphone is there, `listening`, `understanding`, `thinking` or
     /// `speaking`.
     Q_PROPERTY(QString phase READ phase NOTIFY phaseChanged)
     /// Occupied with a question.
@@ -55,6 +55,10 @@ class Mind : public QObject
     Q_PROPERTY(QString model READ model WRITE setModel NOTIFY modelChanged)
     /// Its name while it listens for it: `deck`, `computer` or empty.
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY modelChanged)
+    /// What it answers in, `de` or `en`. Empty for the language of the interface.
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY modelChanged)
+    /// What is spoken to it, `de` or `en`. Empty if it should find out itself.
+    Q_PROPERTY(QString hears READ hears WRITE setHears NOTIFY modelChanged)
     /// Reads every answer aloud, not only those to spoken questions.
     Q_PROPERTY(bool aloud MEMBER m_aloud NOTIFY modelChanged)
     /// What it should know, see `quick.py` and `main.py`.
@@ -81,6 +85,10 @@ public:
     void setModel(const QString &model);
     QString name() const { return m_name; }
     void setName(const QString &name);
+    QString language() const { return m_language; }
+    void setLanguage(const QString &language);
+    QString hears() const { return m_hears; }
+    void setHears(const QString &hears);
     QVariantMap facts() const { return m_facts; }
     void setFacts(const QVariantMap &facts);
 
@@ -122,6 +130,9 @@ Q_SIGNALS:
 private:
     explicit Mind(QObject *parent);
     bool start();
+    /// The one it answers in, whatever has been chosen.
+    QString spokenLanguage() const;
+    void tellLanguage();
     void order(const QString &what, const QJsonObject &facts = {});
     void read();
     void take(const QJsonObject &news);
@@ -151,6 +162,8 @@ private:
     QString m_question;
     QString m_model;
     QString m_name;
+    QString m_language;
+    QString m_hears;
     bool m_aloud = false;
     QVariantMap m_facts;
 };

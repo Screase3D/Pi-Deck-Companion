@@ -108,7 +108,7 @@ Item {
                 spacing: 10
                 anchors.right: parent.right
                 DeckButton { height: 52; text: qsTr("Cancel"); onClicked: box.close() }
-                DeckButton { height: 52; text: box.action; primary: true; enabled: field.text !== ""; onClicked: box.send() }
+                DeckButton { objectName: "inputSend"; height: 52; text: box.action; primary: true; enabled: field.text !== ""; onClicked: box.send() }
             }
         }
     }

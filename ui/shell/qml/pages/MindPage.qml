@@ -14,6 +14,8 @@ Item {
     readonly property bool off: Daemon.assistant.level === "off"
     readonly property bool ready: Mind.state === "ready" && !off
     property bool arranging: false
+    /// What is shown while arranging: `models` or `voice`.
+    property string part: "models"
     readonly property bool talking: ready && !arranging
     readonly property bool complete: Mind.voice.parts ?? true
     readonly property bool hears: (Mind.voice.installed ?? false) && complete
@@ -42,6 +44,7 @@ Item {
     readonly property string activity: {
         switch (Mind.phase) {
         case "loading": return qsTr("waking up, that takes a few seconds …");
+        case "opening": return qsTr("opens the microphone …");
         case "listening": return qsTr("listening …");
         case "understanding": return qsTr("understanding …");
         }
@@ -97,16 +100,26 @@ Item {
         anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 66; bottomMargin: 12 }
         visible: !page.off && (Mind.state === "empty" || Mind.state === "ready" && page.arranging)
 
+        Segmented {
+            id: parts
+            objectName: "parts"
+            height: 44
+            buttonHeight: 44
+            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }]
+            current: page.part
+            onPicked: value => page.part = value
+        }
         DeckText {
             id: lead
-            width: parent.width - (done.visible ? done.width + 12 : 0)
+            anchors { left: parts.right; leftMargin: 16; right: done.visible ? done.left : parent.right; rightMargin: 12; top: parent.top }
             height: 44
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.Wrap
             maximumLineCount: 2
             color: Theme.quiet
-            font.pixelSize: 15
-            text: qsTr("A language model that runs on the deck itself: without an account, without the internet and without anybody listening. It knows its readings and can operate it.")
+            font.pixelSize: 14
+            text: page.part === "models" ? qsTr("Runs on the deck itself: without an account, without the internet and without anybody listening.")
+                : qsTr("Hears and speaks without the internet as well.")
         }
         DeckButton {
             id: done
@@ -120,7 +133,8 @@ Item {
         Row {
             id: cards
             objectName: "models"
-            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 8 }
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12 }
+            visible: page.part === "models"
             height: 256
             spacing: 10
             Repeater {
@@ -137,73 +151,100 @@ Item {
                 }
             }
         }
-        Panel {
+        Flickable {
             id: voice
             readonly property bool loading: Mind.progress.what === "voice"
-            readonly property bool wireless: Mixer.inputs.some(i => i.chosen && i.wireless)
-            anchors { left: parent.left; right: parent.right; top: cards.bottom; topMargin: 10; bottom: parent.bottom }
-            Glyph { id: ear; x: 18; anchors.verticalCenter: parent.verticalCenter; name: "microphone"; size: 28; tone: page.hears ? Theme.accent : Theme.quiet }
+            readonly property var source: Mixer.inputs.find(i => i.chosen) ?? null
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            visible: page.part === "voice"
+            contentHeight: rows.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
             Column {
-                anchors { left: ear.right; leftMargin: 16; right: page.hears ? choices.left : fetch.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                spacing: 3
-                Heading { width: parent.width; font.pixelSize: 18; text: qsTr("Talk to it") }
-                DeckText {
+                id: rows
+                width: parent.width
+                spacing: 8
+                Panel {
                     width: parent.width
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 3
-                    lineHeight: 1.15
-                    color: Theme.quiet
-                    font.pixelSize: 14
-                    text: voice.loading ? qsTr("%1 of %2").arg(Fmt.bytes(Mind.progress.done)).arg(Fmt.bytes(Mind.progress.total))
-                        : !page.complete ? qsTr("One package of Debian is still missing, espeak-ng. It knows how words are pronounced.")
-                        : !page.hears ? qsTr("Hears and speaks without the internet as well. Needs a microphone and %1 on the SSD.").arg(Fmt.bytes(Mind.voice.size ?? 0))
-                        : Prefs.mindName && voice.wireless ? qsTr("The microphone is in the Bluetooth speaker: as long as the deck listens, it sounds like a telephone. A USB microphone does not have this problem.")
-                        : Prefs.mindName ? qsTr("Say \"%1\" and then what you want. What is said before never leaves the memory.").arg(Prefs.mindName === "deck" ? "Hey Deck" : "Computer")
-                        : qsTr("With the microphone button, Super and S or the tile in the quick menu.")
+                    height: 84
+                    visible: !page.hears
+                    Glyph { id: ear; x: 18; anchors.verticalCenter: parent.verticalCenter; name: "microphone"; size: 28; tone: Theme.quiet }
+                    Column {
+                        anchors { left: ear.right; leftMargin: 16; right: fetch.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        spacing: 3
+                        Heading { width: parent.width; font.pixelSize: 18; text: qsTr("Talk to it") }
+                        DeckText {
+                            width: parent.width
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            color: Theme.quiet
+                            font.pixelSize: 14
+                            text: voice.loading ? qsTr("%1 of %2").arg(Fmt.bytes(Mind.progress.done)).arg(Fmt.bytes(Mind.progress.total))
+                                : !page.complete ? qsTr("One package of Debian is still missing, espeak-ng. It knows how words are pronounced.")
+                                : qsTr("Needs a microphone and %1 on the SSD.").arg(Fmt.bytes(Mind.voice.size ?? 0))
+                        }
+                    }
+                    DeckButton {
+                        id: fetch
+                        objectName: "fetchVoice"
+                        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        height: 48
+                        primary: !voice.loading
+                        enabled: voice.loading || (page.complete ? Mind.progress.what === undefined && (Mind.voice.possible ?? true) : Daemon.connected && (Daemon.appStatus.phase ?? "idle") === "idle")
+                        text: voice.loading ? qsTr("Stop") : page.complete ? qsTr("Download") : qsTr("Install")
+                        onClicked: voice.loading ? Mind.stopFetching() : page.complete ? Mind.fetchVoice() : Daemon.carryOut({ do: "add-parts" })
+                    }
                 }
-            }
-            DeckButton {
-                id: fetch
-                objectName: "fetchVoice"
-                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                visible: !page.hears
-                height: 48
-                primary: !voice.loading
-                enabled: voice.loading || (page.complete ? Mind.progress.what === undefined && (Mind.voice.possible ?? true) : Daemon.connected && (Daemon.appStatus.phase ?? "idle") === "idle")
-                text: voice.loading ? qsTr("Stop") : page.complete ? qsTr("Download") : qsTr("Install")
-                onClicked: voice.loading ? Mind.stopFetching() : page.complete ? Mind.fetchVoice() : Daemon.carryOut({ do: "add-parts" })
-            }
-            Column {
-                id: choices
-                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                visible: page.hears
-                spacing: 6
-                Segmented {
+                ChoiceRow {
+                    objectName: "hears"
+                    width: parent.width
+                    label: qsTr("You speak")
+                    detail: Prefs.mindHears ? qsTr("It expects this language and understands more") : qsTr("If you choose a language, it understands more")
+                    options: [{ value: "", label: qsTr("Finds out itself") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
+                    current: Prefs.mindHears
+                    onPicked: value => Prefs.mindHears = value
+                }
+                ChoiceRow {
+                    objectName: "answers"
+                    width: parent.width
+                    label: qsTr("It answers in")
+                    detail: qsTr("Written and spoken")
+                    options: [{ value: "", label: qsTr("Like Pi-Deck") }, { value: "de", label: "Deutsch" }, { value: "en", label: "English" }]
+                    current: Prefs.mindLanguage
+                    onPicked: value => Prefs.mindLanguage = value
+                }
+                ChoiceRow {
                     objectName: "names"
-                    anchors.right: parent.right
-                    buttonHeight: 40
-                    padding: 14
+                    width: parent.width
+                    enabled: page.hears
+                    label: qsTr("It listens")
+                    detail: Prefs.mindName && voice.source?.wireless ? qsTr("Meanwhile the Bluetooth speaker sounds like a telephone")
+                        : Prefs.mindName ? qsTr("What is said before never leaves the memory")
+                        : qsTr("Microphone button, Super and S or the tile")
                     options: [{ value: "", label: qsTr("On request") }, { value: "deck", label: "„Hey Deck“" }, { value: "computer", label: "„Computer“" }]
                     current: Prefs.mindName
                     onPicked: value => Prefs.mindName = value
                 }
-                Row {
-                    anchors.right: parent.right
-                    spacing: 8
-                    Segmented {
-                        buttonHeight: 40
-                        padding: 14
-                        options: [{ value: false, label: qsTr("Read spoken ones") }, { value: true, label: qsTr("Read every answer") }]
-                        current: Prefs.mindAloud
-                        onPicked: value => Prefs.mindAloud = value
-                    }
-                    DeckButton {
-                        width: 40; height: 40
-                        padding: 0
-                        icon: "trash"
-                        Accessible.name: qsTr("Remove the voice")
-                        onClicked: page.confirmRequested(qsTr("Remove hearing and speaking?"), qsTr("They can be downloaded again at any time."), qsTr("Remove"), () => { Prefs.mindName = ""; Mind.removeVoice(); })
-                    }
+                ChoiceRow {
+                    width: parent.width
+                    enabled: page.hears
+                    label: qsTr("Reads aloud")
+                    options: [{ value: false, label: qsTr("Answers to spoken questions") }, { value: true, label: qsTr("Every answer") }]
+                    current: Prefs.mindAloud
+                    onPicked: value => Prefs.mindAloud = value
+                }
+                MicrophoneTest {
+                    width: parent.width
+                    visible: voice.source !== null
+                    source: voice.source
+                }
+                ActionRow {
+                    width: parent.width
+                    visible: page.hears
+                    label: qsTr("Hearing and speaking")
+                    detail: qsTr("Takes about 800 MB on the SSD")
+                    action: qsTr("Remove")
+                    onRequested: page.confirmRequested(qsTr("Remove hearing and speaking?"), qsTr("They can be downloaded again at any time."), qsTr("Remove"), () => { Prefs.mindName = ""; Mind.removeVoice(); })
                 }
             }
         }
@@ -214,6 +255,9 @@ Item {
         function onAppStatusChanged(): void { if (page.shown && !page.complete && (Daemon.appStatus.phase ?? "idle") === "idle") Mind.refresh(); }
     }
     Binding { target: Mixer; property: "watching"; value: true; when: page.shown && workshop.visible }
+    // A test that nobody watches any more is over.
+    onPartChanged: Microphone.stop()
+    onTalkingChanged: Microphone.stop()
 
     // -------------------------------------------------------- conversation
     ListView {
@@ -237,7 +281,7 @@ Item {
         footer: Item {
             // A spoken answer stays in Mind.answer while it is being read.
             readonly property bool written: Mind.messages[Mind.messages.length - 1]?.who === "assistant"
-            readonly property bool open: Mind.busy && !written && Mind.phase !== "listening"
+            readonly property bool open: Mind.busy && !written && !["opening", "listening"].includes(Mind.phase)
             width: list.width
             height: open ? answer.height + 10 : 0
             visible: open
@@ -265,7 +309,7 @@ Item {
         Heading {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 24
-            text: Mind.phase === "listening" ? qsTr("I am listening …") : Mind.phase === "loading" ? qsTr("Just waking up …") : qsTr("What shall I do?")
+            text: Mind.phase === "listening" ? qsTr("I am listening …") : Mind.phase === "opening" ? qsTr("One moment …") : Mind.phase === "loading" ? qsTr("Just waking up …") : qsTr("What shall I do?")
         }
         Grid {
             columns: 2
@@ -358,10 +402,17 @@ Item {
             width: 52; height: 52
             padding: 0
             selected: Mind.phase === "listening"
-            enabled: !Mind.busy || Mind.phase === "listening"
+            enabled: !Mind.busy || ["opening", "listening"].includes(Mind.phase)
             icon: "microphone"
             Accessible.name: qsTr("Talk")
-            onClicked: page.hears ? Mind.listen() : page.arranging = true
+            onClicked: {
+                if (page.hears) {
+                    Mind.listen();
+                    return;
+                }
+                page.part = "voice";
+                page.arranging = true;
+            }
         }
         DeckButton {
             id: go

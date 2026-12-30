@@ -20,6 +20,7 @@ Column {
         property string title
         property var entries: []
         property bool choosable: true
+        property real limit: 1
         width: sound.width
         spacing: 8
         visible: entries.length > 0
@@ -35,7 +36,8 @@ Column {
                 choosable: group.choosable
                 chosen: entry.chosen ?? false
                 muted: entry.muted ?? false
-                volume: Math.min(1, entry.volume ?? 0)
+                limit: group.limit
+                volume: Math.min(group.limit, entry.volume ?? 0)
                 onPicked: Mixer.choose(entry.id)
                 onMuteToggled: Mixer.setMuted(entry.id, !muted)
                 onVolumeMoved: value => Mixer.setVolume(entry.id, value)
@@ -44,7 +46,7 @@ Column {
     }
 
     Devices { title: qsTr("Sound goes to"); entries: Mixer.outputs }
-    Devices { title: qsTr("Sound comes from"); entries: Mixer.inputs }
+    Devices { title: qsTr("Sound comes from"); entries: Mixer.inputs; limit: Mixer.loudestInput }
     MicrophoneTest {
         width: parent.width
         visible: Mixer.inputs.length > 0

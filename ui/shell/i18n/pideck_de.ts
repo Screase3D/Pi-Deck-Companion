@@ -5703,14 +5703,6 @@
         <translation>So klingst du</translation>
     </message>
     <message>
-        <source>The microphone works</source>
-        <translation>Das Mikrofon funktioniert</translation>
-    </message>
-    <message>
-        <source>Something arrives, but it is very quiet. Turn it up above or go closer.</source>
-        <translation>Es kommt etwas an, aber sehr leise. Stell es oben lauter oder geh näher heran.</translation>
-    </message>
-    <message>
         <source>Nothing arrives, not even noise. Choose another one above or connect it again.</source>
         <translation>Es kommt nichts an, nicht einmal Rauschen. Wähl oben ein anderes oder verbinde es neu.</translation>
     </message>
@@ -5738,6 +5730,22 @@
         <source>Record</source>
         <translation>Aufnehmen</translation>
     </message>
+    <message>
+        <source>The microphone works, you are loud enough</source>
+        <translation>Das Mikrofon funktioniert, du bist laut genug</translation>
+    </message>
+    <message>
+        <source>It works, but it is very quiet: %1 dB. Turn it up, then say something again.</source>
+        <translation>Es funktioniert, ist aber sehr leise: %1 dB. Stell es lauter, dann sag noch einmal etwas.</translation>
+    </message>
+    <message>
+        <source>Very quiet, %1 dB, although it is turned up all the way. Go closer. The assistant evens out the rest.</source>
+        <translation>Sehr leise, %1 dB, obwohl es am Anschlag ist. Geh näher heran, den Rest gleicht der Assistent aus.</translation>
+    </message>
+    <message>
+        <source>Turn up</source>
+        <translation>Lauter stellen</translation>
+    </message>
 </context>
 <context>
     <name>Mind</name>
@@ -5748,18 +5756,6 @@
 </context>
 <context>
     <name>MindHands</name>
-    <message>
-        <source>%1 %2, between %3 and %4 degrees, %5 percent chance of rain.</source>
-        <translation>%1 %2, zwischen %3 und %4 Grad, Regenwahrscheinlichkeit %5 Prozent.</translation>
-    </message>
-    <message>
-        <source>Today it is</source>
-        <translation>Heute ist es</translation>
-    </message>
-    <message>
-        <source>Tomorrow it will be</source>
-        <translation>Morgen wird es</translation>
-    </message>
     <message>
         <source>%1 is there. You can talk to it now.</source>
         <translation>%1 ist da. Du kannst jetzt damit sprechen.</translation>
@@ -5803,30 +5799,6 @@
     <message>
         <source>Listening</source>
         <translation>Ich höre</translation>
-    </message>
-    <message>
-        <source>There is no sound device.</source>
-        <translation>Es gibt kein Tongerät.</translation>
-    </message>
-    <message>
-        <source>The brightness of this screen cannot be changed.</source>
-        <translation>Die Helligkeit dieses Bildschirms lässt sich nicht ändern.</translation>
-    </message>
-    <message>
-        <source>Nothing is playing.</source>
-        <translation>Es läuft gerade nichts.</translation>
-    </message>
-    <message>
-        <source>The deck cannot be locked.</source>
-        <translation>Das Deck lässt sich nicht sperren.</translation>
-    </message>
-    <message>
-        <source>Lock once from the power menu first</source>
-        <translation>Sperre zuerst einmal über das Ein/Aus-Menü</translation>
-    </message>
-    <message>
-        <source>No program is open.</source>
-        <translation>Es ist kein Programm offen.</translation>
     </message>
     <message>
         <source>The package espeak-ng is missing for speaking</source>
@@ -5924,10 +5896,6 @@
         <translation>Anzeigen</translation>
     </message>
     <message>
-        <source>A language model that runs on the deck itself: without an account, without the internet and without anybody listening. It knows its readings and can operate it.</source>
-        <translation>Ein Sprachmodell, das auf dem Deck selbst läuft: ohne Konto, ohne Internet und ohne dass jemand mithört. Es kennt die Messwerte und kann das Deck bedienen.</translation>
-    </message>
-    <message>
         <source>Conversation</source>
         <translation>Gespräch</translation>
     </message>
@@ -5952,22 +5920,6 @@
         <translation>%1 von %2</translation>
     </message>
     <message>
-        <source>Hears and speaks without the internet as well. Needs a microphone and %1 on the SSD.</source>
-        <translation>Hört und spricht ebenfalls ohne Internet. Braucht ein Mikrofon und %1 auf der SSD.</translation>
-    </message>
-    <message>
-        <source>The microphone is in the Bluetooth speaker: as long as the deck listens, it sounds like a telephone. A USB microphone does not have this problem.</source>
-        <translation>Das Mikrofon steckt im Bluetooth-Lautsprecher: Solange das Deck zuhört, klingt er wie ein Telefon. Mit einem USB-Mikrofon passiert das nicht.</translation>
-    </message>
-    <message>
-        <source>Say &quot;%1&quot; and then what you want. What is said before never leaves the memory.</source>
-        <translation>Sag „%1“ und dann, was du möchtest. Was vorher gesprochen wird, landet nirgends.</translation>
-    </message>
-    <message>
-        <source>With the microphone button, Super and S or the tile in the quick menu.</source>
-        <translation>Über den Mikrofon-Knopf, mit Super und S oder über die Kachel im Schnellmenü.</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
@@ -5978,18 +5930,6 @@
     <message>
         <source>On request</source>
         <translation>Auf Knopfdruck</translation>
-    </message>
-    <message>
-        <source>Read spoken ones</source>
-        <translation>Gesprochenes vorlesen</translation>
-    </message>
-    <message>
-        <source>Read every answer</source>
-        <translation>Alles vorlesen</translation>
-    </message>
-    <message>
-        <source>Remove the voice</source>
-        <translation>Stimme entfernen</translation>
     </message>
     <message>
         <source>Remove hearing and speaking?</source>
@@ -6054,6 +5994,94 @@
     <message>
         <source>Install</source>
         <translation>Installieren</translation>
+    </message>
+    <message>
+        <source>opens the microphone …</source>
+        <translation>öffnet das Mikrofon …</translation>
+    </message>
+    <message>
+        <source>Models</source>
+        <translation>Modelle</translation>
+    </message>
+    <message>
+        <source>Runs on the deck itself: without an account, without the internet and without anybody listening.</source>
+        <translation>Läuft auf dem Deck selbst: ohne Konto, ohne Internet und ohne dass jemand mithört.</translation>
+    </message>
+    <message>
+        <source>Hears and speaks without the internet as well.</source>
+        <translation>Hört und spricht ebenfalls ohne Internet.</translation>
+    </message>
+    <message>
+        <source>Needs a microphone and %1 on the SSD.</source>
+        <translation>Braucht ein Mikrofon und %1 auf der SSD.</translation>
+    </message>
+    <message>
+        <source>You speak</source>
+        <translation>Du sprichst</translation>
+    </message>
+    <message>
+        <source>It expects this language and understands more</source>
+        <translation>Es erwartet diese Sprache und versteht mehr</translation>
+    </message>
+    <message>
+        <source>If you choose a language, it understands more</source>
+        <translation>Mit fester Sprache versteht es mehr</translation>
+    </message>
+    <message>
+        <source>Finds out itself</source>
+        <translation>Erkennt es selbst</translation>
+    </message>
+    <message>
+        <source>It answers in</source>
+        <translation>Es antwortet auf</translation>
+    </message>
+    <message>
+        <source>Written and spoken</source>
+        <translation>Geschrieben und gesprochen</translation>
+    </message>
+    <message>
+        <source>Like Pi-Deck</source>
+        <translation>Wie Pi-Deck</translation>
+    </message>
+    <message>
+        <source>It listens</source>
+        <translation>Es hört zu</translation>
+    </message>
+    <message>
+        <source>Meanwhile the Bluetooth speaker sounds like a telephone</source>
+        <translation>Der Bluetooth-Lautsprecher klingt dabei wie ein Telefon</translation>
+    </message>
+    <message>
+        <source>What is said before never leaves the memory</source>
+        <translation>Was vorher gesprochen wird, landet nirgends</translation>
+    </message>
+    <message>
+        <source>Microphone button, Super and S or the tile</source>
+        <translation>Mikrofon-Knopf, Super und S oder die Kachel</translation>
+    </message>
+    <message>
+        <source>Reads aloud</source>
+        <translation>Es liest vor</translation>
+    </message>
+    <message>
+        <source>Answers to spoken questions</source>
+        <translation>Antworten auf Gesprochenes</translation>
+    </message>
+    <message>
+        <source>Every answer</source>
+        <translation>Jede Antwort</translation>
+    </message>
+    <message>
+        <source>Hearing and speaking</source>
+        <translation>Hören und Sprechen</translation>
+    </message>
+    <message>
+        <source>Takes about 800 MB on the SSD</source>
+        <translation>Belegt etwa 800 MB auf der SSD</translation>
+    </message>
+    <message>
+        <source>One moment …</source>
+        <translation>Einen Moment …</translation>
     </message>
 </context>
 <context>

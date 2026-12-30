@@ -22,10 +22,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "mind"))
 import quick  # noqa: E402
 import voice  # noqa: E402
+import words  # noqa: E402
 
 PROGRAMS = ["PPSSPP", "Chromium", "Steam", "Thunar", "Visual Studio Code"]
 FACTS = {"now": {"temp": 48, "fan": 30, "load": 12, "mhz": 1500, "memory": "2.1 of 7.9 GB", "disk": "61 of 238 GB", "profile": "balanced", "time": "08:30",
-                 "date": "Mittwoch, 30. Dezember 2026", "network": "Wi-Fi, 71 %"}, "programs": PROGRAMS, "owner": "Dennis", "weather": {"today": "3 Grad, bewölkt"}}
+                 "date": "2026-12-30", "network": "Wi-Fi, 71 %"}, "programs": PROGRAMS, "owner": "Dennis",
+         "weather": {"today": {"code": 3, "low": 1.4, "high": 5.6, "rain": 20}, "tomorrow": {"code": 61, "low": 2, "high": 4, "rain": 80}}}
 
 
 class Mind:
@@ -88,6 +90,11 @@ def rules():
     check("switches off only after a question", ask("Schalte das Deck aus")[0] == [("power", {"do": "off"})])
     check("leaves real questions to the model", all(ask(t) is None for t in ("Warum ist es so laut?", "Was kannst du?", "Ist die Temperatur zu heiß?", "Erzähl mir einen Witz")))
     check("puts right what was misheard", quick.heard("Wie warn ist es? Warum ist mein Wählerin so langsam?") == "Wie warm ist es? Warum ist mein WLAN so langsam?")
+    check("knows what a German order sounds like", [quick.heard(t) for t in ("Halte das Deck in 10 Minuten aus.", "Merkt ihr, dass ihr Tee mag", "Warum ist mein Velan weg?")]
+          == ["Schalte das Deck in 10 Minuten aus.", "Merk dir, dass ich Tee mag", "Warum ist mein WLAN weg?"])
+    check("has its own words for the weather and the day", words.weather(FACTS["weather"]["tomorrow"], True, True) == "Morgen gibt es Regen, 2 bis 4 Grad, Regenwahrscheinlichkeit 80 Prozent."
+          and words.weather(FACTS["weather"]["today"], False, True).startswith("Heute ist es bedeckt, 1 bis 6 Grad") and words.weather(FACTS["weather"]["today"], False, False).startswith("Today: overcast")
+          and words.date("2026-12-30", True) == "Mittwoch, 30. Dezember 2026" and words.date("2026-12-30", False) == "Wednesday, December 30, 2026")
     check("reads no signs aloud", voice.words_for("**48 °C** bei 2.4 GHz, `30 %`", True) == "48 Grad bei 2.4 Gigahertz, 30 Prozent")
 
 
@@ -117,6 +124,14 @@ def simulated(binaries):
     seen = mind.until("answered")
     check("hears and answers", any(n.get("text") == "Wie warm ist es?" for n in seen) and "48 Grad" in seen[-1]["text"], seen)
     mind.until("phase", name="idle")
+    words_, _ = mind.ask("Wie wird das Wetter morgen?")
+    check("tells the weather", words_.startswith("Morgen gibt es Regen"), words_)
+    mind.send("language", answers="en", hears="de")
+    words_, _ = mind.ask("Wie warm ist es?")
+    check("answers in the language it was told to", words_.startswith("The processor is at 48 degrees"), words_)
+    words_, _ = mind.ask("Wie wird das Wetter morgen?")
+    check("also with the words of the interface", words_.startswith("Tomorrow: rain"), words_)
+    mind.send("language", answers="de", hears="de")
     mind.send("fetch", what="model", model="gemma-4-e4b")
     mind.until("progress")
     mind.until("fetched", what="model")
@@ -187,7 +202,7 @@ def spoken():
     import store  # pylint: disable=import-outside-toplevel
     store.Loader(lambda done, total: None, lambda: False).voice("de")
     begin = time.time()
-    one = voice.Voice("de", lambda kind, **facts: None)
+    one = voice.Voice("de", "de", lambda kind, **facts: None)
     good = 0
     sentences = ["Wie warm ist es gerade im Gehäuse?", "Starte bitte den Browser.", "Mach einen Timer für zwölf Minuten.", "Warum ist mein WLAN so langsam?",
                  "Öffne die Einstellungen für Bluetooth.", "Schalte das Deck in zehn Minuten aus."]
@@ -209,6 +224,55 @@ def spoken():
         print(f"{'ok' if fine else 'NO'}  {length:.1f} s of sound, spoken in {said:.2f} s, understood in {time.time() - begin:.2f} s\n        {sentence}\n        {text}")
     if good < len(sentences) - 1:
         sys.exit(1)
+    quiet(one)
+
+
+class Tape:
+    """A microphone that has recorded this before."""
+
+    def __init__(self, sound):
+        self.sound, self.at = sound, 0
+
+    def read(self):
+        block = self.sound[self.at:self.at + voice.BLOCK]
+        self.at += voice.BLOCK
+        return block if len(block) == voice.BLOCK else None
+
+
+def quiet(one):
+    """The microphone of a speaker often brings a hundredth of what it should."""
+    import store  # pylint: disable=import-outside-toplevel
+    numpy = one.numpy
+    chance = numpy.random.default_rng(1)
+
+    def plain(text):
+        samples, rate = one.sound(text)
+        sound = numpy.frombuffer(samples, dtype=numpy.int16).astype(numpy.float32) / 32768
+        sound = numpy.interp(numpy.arange(0, len(sound) / rate, 1 / voice.RATE), numpy.arange(len(sound)) / rate, sound)
+        return sound / numpy.abs(sound).max()
+
+    def scene(sound, loudest):
+        sound = numpy.concatenate([numpy.zeros(12000), sound * 10 ** (loudest / 20), numpy.zeros(30000)])
+        # A room, 40 dB below the voice, and the hum of a power supply.
+        sound = sound + chance.normal(size=len(sound)) * 10 ** ((loudest - 40) / 20) + 0.002 * numpy.sin(numpy.arange(len(sound)) * 2 * numpy.pi * 50 / voice.RATE)
+        return Tape((numpy.round(sound * 32768) / 32768).astype(numpy.float32))
+
+    for loudest in (-10, -30, -42):
+        good = calls = 0
+        for text in ("Wie warm ist es gerade im Gehäuse?", "Mach einen Timer für zwölf Minuten.", "Öffne die Einstellungen für Bluetooth.", "Schalte das Deck in zehn Minuten aus."):
+            try:
+                heard = quick.heard(one.one_order(scene(plain(text), loudest), lambda: False))
+            except store.Trouble:
+                heard = ""
+            words_ = [set(quick.re.findall(r"\w+", t.lower().replace("12", "zwölf").replace("10", "zehn"))) for t in (text, heard)]
+            good += len(words_[0] & words_[1]) >= 0.7 * len(words_[0])
+        for _ in range(8):
+            try:
+                calls += one.wait_for_name(scene(plain("Hey Deck!"), loudest), "deck", lambda: False) is not None
+            except store.Trouble:
+                pass
+        print(f"   {loudest} dB: understood {good} of 4 orders, heard its name {calls} of 8 times", flush=True)
+        check("hears a quiet microphone" if loudest < -20 else "hears a good microphone", good >= 3 and calls >= 4)
 
 
 def through_the_air(binaries):
@@ -216,7 +280,7 @@ def through_the_air(binaries):
     import wave  # pylint: disable=import-outside-toplevel
     import store  # pylint: disable=import-outside-toplevel
     store.Loader(lambda done, total: None, lambda: False).voice("de")
-    one = voice.Voice("de", lambda kind, **facts: None)
+    one = voice.Voice("de", "de", lambda kind, **facts: None)
     folder = tempfile.mkdtemp()
 
     def plain(samples, rate):
@@ -260,6 +324,18 @@ def through_the_air(binaries):
             break
     check("hears a question and says the answer", any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen) and any(n.get("name") == "speaking" for n in seen), seen[-5:])
     check("shows how loud it is", max(n["value"] for n in seen if n["say"] == "level") > 0.2)
+
+    # The same with a microphone that brings a fiftieth of it.
+    for _ in range(3):
+        mind.send("listen", aloud=True)
+        mind.until("phase", name="listening")
+        time.sleep(0.5)
+        subprocess.run(["pw-play", "--target", "mouth", "--volume", "0.02", sounds["Welche Temperatur hat der Prozessor?"]], check=True)
+        seen = mind.until("phase", 40, name="idle")
+        print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+        if any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen):
+            break
+    check("hears it through a very quiet microphone", any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen), seen[-5:])
 
     mind.send("name", name="deck")
     while not mind.until("state", 40)[-1]["listening"]:

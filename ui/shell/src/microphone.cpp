@@ -10,6 +10,9 @@
 #include <QtEndian>
 #include <QtMath>
 #include <algorithm>
+#include <cmath>
+#include <functional>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -86,8 +89,10 @@ Microphone::Microphone(QObject *parent)
             return;
         }
         m_pretend.stop();
-        m_samples = QByteArray(4, 1);
-        m_verdict = u"good"_s;
+        // The first one is too quiet, the next ones are fine.
+        const bool quiet = qEnvironmentVariableIsSet("PIDECK_QUIET_MICROPHONE") && !m_wireless && !std::exchange(m_told, true);
+        m_samples = QByteArray(whole, quiet ? 1 : 0x33);
+        m_verdict = judge(m_samples);
         setState(u"idle"_s);
     });
 }
@@ -194,7 +199,7 @@ void Microphone::play()
         return;
     }
     QFile file(recording());
-    if (!file.open(QIODevice::WriteOnly) || file.write(wav(m_samples, rate, 1)) < 0) {
+    if (!file.open(QIODevice::WriteOnly) || file.write(wav(raised(m_samples), rate, 1)) < 0) {
         setState(u"idle"_s);
         return;
     }
@@ -235,14 +240,51 @@ qreal Microphone::bar(qreal peak)
     return peak <= 0 ? 0 : qBound(0.0, 1 + 20 * std::log10(peak) / 60, 1.0);
 }
 
+qreal Microphone::loudness(const QByteArray &samples)
+{
+    QList<qreal> all;
+    for (qsizetype at = 0; at < samples.size(); at += slice) {
+        all << peak(samples.mid(at, slice));
+    }
+    std::ranges::sort(all, std::greater());
+    return all.isEmpty() ? 0 : all.at(qMin(all.size() - 1, 4));
+}
+
+QByteArray Microphone::raised(QByteArray samples)
+{
+    const auto now = loudness(samples);
+    if (now <= 0 || now >= wanted) {
+        return samples;
+    }
+    // Beyond that it is only noise.
+    const auto factor = qMin(wanted / now, 100.0);
+    for (qsizetype at = 0; at + 1 < samples.size(); at += 2) {
+        const auto value = qFromLittleEndian<qint16>(samples.constData() + at) * factor;
+        qToLittleEndian(qint16(qBound(-32768.0, value, 32767.0)), samples.data() + at);
+    }
+    return samples;
+}
+
+int Microphone::decibels() const
+{
+    const auto now = loudness(m_samples);
+    return now <= 0 ? -96 : qRound(20 * std::log10(now));
+}
+
+qreal Microphone::missing() const
+{
+    const auto now = loudness(m_samples);
+    // What a volume says is the cube root of what arrives.
+    return now <= 0 ? 1 : std::cbrt(wanted / now);
+}
+
 QString Microphone::judge(const QByteArray &samples)
 {
-    const auto loudest = peak(samples);
-    if (loudest == 0) {
+    if (peak(samples) == 0) {
         return u"nothing"_s;
     }
-    // A voice in front of it gets far above -34 dB.
-    return loudest < 0.02 ? u"quiet"_s : u"good"_s;
+    // A voice in front of a good microphone gets far above -20 dB.
+    return loudness(samples) < 0.1 ? u"quiet"_s : u"good"_s;
 }
 
 QByteArray Microphone::wav(const QByteArray &samples, int rate, int channels)

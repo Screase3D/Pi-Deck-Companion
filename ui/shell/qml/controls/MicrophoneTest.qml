@@ -8,9 +8,14 @@ Panel {
     /// The microphone in use, as in Mixer.inputs.
     property var source
     readonly property bool wireless: source?.wireless ?? false
+    /// One touch makes it as loud as it should be, or as loud as it gets.
+    readonly property bool raisable: Microphone.verdict === "quiet" && !busy && source !== null && (source?.volume ?? 0) < Mixer.loudestInput - 0.02
     readonly property bool busy: Microphone.state !== "idle"
 
     height: 128
+
+    // The sound server needs a moment for the new volume.
+    Timer { id: settle; interval: 600; onTriggered: Microphone.test(test.wireless) }
 
     DeckText {
         id: title
@@ -35,8 +40,9 @@ Panel {
             case "playing": return qsTr("This is how you sound");
             }
             switch (Microphone.verdict) {
-            case "good": return qsTr("The microphone works");
-            case "quiet": return qsTr("Something arrives, but it is very quiet. Turn it up above or go closer.");
+            case "good": return qsTr("The microphone works, you are loud enough");
+            case "quiet": return test.raisable ? qsTr("It works, but it is very quiet: %1 dB. Turn it up, then say something again.").arg(Microphone.decibels)
+                                               : qsTr("Very quiet, %1 dB, although it is turned up all the way. Go closer. The assistant evens out the rest.").arg(Microphone.decibels);
             case "nothing": return qsTr("Nothing arrives, not even noise. Choose another one above or connect it again.");
             case "missing": return qsTr("No microphone could be opened");
             }
@@ -55,6 +61,18 @@ Panel {
             icon: "play"
             Accessible.name: qsTr("Listen again")
             onClicked: Microphone.replay()
+        }
+        DeckButton {
+            objectName: "raise"
+            visible: test.raisable
+            height: 44
+            primary: true
+            icon: "sound"
+            text: qsTr("Turn up")
+            onClicked: {
+                Mixer.setVolume(test.source.id, Math.max(test.source.volume, 0.3) * Microphone.missing);
+                settle.start();
+            }
         }
         DeckButton {
             objectName: "record"
