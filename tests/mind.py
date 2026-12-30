@@ -101,7 +101,9 @@ def simulated(binaries):
     words, seen = mind.ask("Wer bist du?")
     check("answers with a model", "Pi-Deck" in words and sum(n["say"] == "piece" for n in seen) > 5)
     words, seen = mind.ask("Stell den Lüfter stärker ein")
-    check("suggests through the service", any(n == {"say": "tool", "name": "suggest"} for n in seen))
+    check("suggests through the service", any(n == {"say": "tool", "name": "set_fan"} for n in seen))
+    mind.send("warm")
+    mind.until("phase", name="idle")
     mind.send("ask", text="Erzähl mir etwas Langes")
     mind.until("piece")
     mind.send("stop")
@@ -128,13 +130,14 @@ QUESTIONS = [
     ("Auf welcher Hardware läufst du?", lambda w, a, t: "raspberry" in w.lower() or "pi 5" in w.lower()),
     ("Brauchst du Internet?", lambda w, a, t: any(x in w.lower() for x in ("nein", "ohne", "lokal", "nicht"))),
     ("Ist das Deck gerade zu heiß?", lambda w, a, t: "48" in w or "nicht" in w.lower() or "nein" in w.lower() or "normal" in w.lower()),
-    ("Gibt es irgendwelche Probleme mit dem Deck?", lambda w, a, t: "problems" in t),
-    ("Was verbraucht gerade am meisten Rechenleistung?", lambda w, a, t: "processes" in t),
-    ("Ich will gleich spielen, kannst du das Deck auf volle Leistung stellen?", lambda w, a, t: "suggest" in t),
-    ("Mir ist der Lüfter zu laut, mach was dagegen.", lambda w, a, t: "suggest" in t),
-    ("Kannst du mir bitte den Browser aufmachen?", lambda w, a, t: ("open", {"name": "Chromium"}) in a),
+    ("Gibt es irgendwelche Probleme mit dem Deck?", lambda w, a, t: "check_health" in t),
+    ("Was verbraucht gerade am meisten Rechenleistung?", lambda w, a, t: "top_processes" in t),
+    ("Ich will gleich spielen, kannst du das Deck auf volle Leistung stellen?", lambda w, a, t: "set_profile" in t),
+    ("Mir ist der Lüfter zu laut, mach was dagegen.", lambda w, a, t: "set_fan" in t or "set_profile" in t),
+    ("Kannst du mir bitte den Browser aufmachen?", lambda w, a, t: any(n == "open" and g["name"] == "Chromium" for n, g in a)),
     ("Ich höre fast nichts, dreh den Ton mal auf 80.", lambda w, a, t: ("volume", {"to": 80}) in a),
-    ("Meine Pizza braucht noch zwölf Minuten, sag mir dann Bescheid.", lambda w, a, t: ("timer", {"seconds": 720}) in a),
+    ("Meine Pizza braucht noch zwölf Minuten, sag mir dann Bescheid.", lambda w, a, t: any(n == "timer" and g["seconds"] == 720 for n, g in a)),
+    ("Installier mir bitte VLC.", lambda w, a, t: "install_program" in t),
     ("Was ist die Hauptstadt von Australien?", lambda w, a, t: "canberra" in w.lower()),
     ("Erklär mir in zwei Sätzen, was ein Emulator ist.", lambda w, a, t: len(w) > 60),
     ("Wer hat gestern in der Bundesliga gewonnen?", lambda w, a, t: any(x in w.lower() for x in ("nicht", "kein", "internet"))),
@@ -150,6 +153,10 @@ def real(binaries, model):
     seen = mind.until("fetched", 1800)
     check("the model is there", seen[-1]["what"] == "model", seen[-3:])
     mind.send("model", id=model)
+    begin = time.time()
+    mind.send("warm")
+    mind.until("phase", 300, name="idle")
+    print(f"   ready after {time.time() - begin:.1f} s")
     good = 0
     for text, right in QUESTIONS:
         begin = time.time()
@@ -160,6 +167,8 @@ def real(binaries, model):
         good += fine
         print(f"{'ok' if fine else 'NO'}  {time.time() - begin:5.1f} s  {text}\n        {words}\n        tools {tools} acts {mind.acts} {'' if first is not None else 'no words'}", flush=True)
     print(f"{good} of {len(QUESTIONS)}")
+    with open(f"/proc/{mind.process.pid}/status", encoding="utf-8") as file:
+        print("   " + next(line.strip() for line in file if line.startswith("VmHWM")))
     mind.process.stdin.close()
     mind.process.wait(timeout=20)
     if good < len(QUESTIONS) - 3:

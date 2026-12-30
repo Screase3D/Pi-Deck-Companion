@@ -23,6 +23,10 @@ import voice
 FORGET = 600
 # After an answer somebody may go on without calling the name again.
 FOLLOW = 5.0
+# Questions that have to do with the readings, or with time and weather.
+FACTS = (r"warm|heiß|heiss|kalt|kühl|temperatur|lüfter|\blast\b|takt|[gm]hz|speicher|\bram\b|ssd|platz|watt|strom|profil|netz|wlan|grad|langsam|schnell|leistung"
+         r"|geht es dir|geht’s|geht's|läuft|\bdeck\b|hot|cool|cold|temperature|fan\b|load|clock|memory|space|power|profile|network|wi-?fi|slow|fast|how are you|deck doing")
+TIMES = r"uhr\b|spät|zeit|datum|heute|morgen|gestern|\btag\b|jahr|monat|woche|wetter|regn?en?|schnee|sonne|draußen|time|date|today|tomorrow|yesterday|day|year|month|week|weather|rain|snow|sun|outside"
 
 
 class Mind:
@@ -90,24 +94,24 @@ class Mind:
             return self.answers.pop(number, "No answer from the interface.")
 
     def _arguments(self, action, value):
-        """From the few words of a model to an order of the interface."""
-        count = quick.number(re.sub(r"[^\w-]", "", value.split(" ")[0])) if value else None
+        """From the few words of a model to an order of the interface, which is
+        told that it was the idea of the model."""
+        count = quick.number(re.sub(r"[^\w-]", "", value.split(" ")[0].split(".")[0])) if value else None
+        own = {"model": True}
         if action == "open":
-            name = quick._find(value, self.context.get("programs", []))  # pylint: disable=protected-access
-            return ("open", {"name": name}) if name else f"There is no program called {value}."
+            name = quick.program(value, self.context.get("programs", []))
+            return ("open", {"name": name} | own) if name else f"There is no program called {value}."
         if action == "page":
-            return ("page", {"id": value}) if value in quick.PAGES else "There is no such page."
+            return ("page", {"id": value} | own) if value in quick.PAGES else "There is no such page."
         if action in ("volume", "brightness"):
-            return (action, {"to": min(100, max(0, count))}) if count is not None else "value has to be a number from 0 to 100"
+            return (action, {"to": min(100, max(0, count))} | own) if count is not None else "percent has to be a number from 0 to 100"
         if action == "timer":
-            return ("timer", {"seconds": count * 60}) if count else "value has to be a number of minutes"
-        if action in ("play", "pause", "next"):
-            return "media", {"do": action}
-        if action == "screen_off":
-            return "screen", {"on": False}
-        if action in ("close", "lock"):
-            return action, {}
-        return "action is one of: " + ", ".join(brain.ACTS)
+            return ("timer", {"seconds": count * 60} | own) if count else "minutes has to be a number"
+        if action == "music" and value in ("play", "pause", "next"):
+            return "media", {"do": value} | own
+        if action == "close":
+            return "close", own
+        return "This is not possible."
 
     # ------------------------------------------------------------- the model
     def _tools(self):
@@ -135,16 +139,21 @@ class Mind:
             self.brain = None
             self.tell_state()
 
-    def _facts(self):
+    def _facts(self, text):
+        """The readings, if the question has to do with them. Otherwise a small
+        model talks about nothing else."""
         now = self.context.get("now", {})
-        parts = [f"{now.get('date', '')} {now.get('time', '')}".strip()]
-        for key, words in (("temp", "processor {} °C"), ("fan", "fan {} %"), ("load", "load {} %"), ("mhz", "clock {} MHz"), ("memory", "RAM {}"),
-                           ("disk", "SSD {}"), ("profile", "profile {}"), ("network", "network {}"), ("program", "program in front: {}"), ("watts", "power {} W")):
-            if now.get(key) not in (None, ""):
-                parts.append(words.format(now[key]))
-        if self.context.get("weather", {}).get("today"):
-            parts.append("weather: " + self.context["weather"]["today"])
-        return "[" + ", ".join(p for p in parts if p) + "] "
+        parts = []
+        if re.search(FACTS, text.lower()):
+            for key, words in (("temp", "processor {} °C"), ("fan", "fan {} %"), ("load", "load {} %"), ("mhz", "clock {} MHz"), ("memory", "RAM used {}"),
+                               ("disk", "SSD used {}"), ("profile", "profile {}"), ("network", "network {}"), ("program", "program in front: {}"),
+                               ("watts", "power {} W")):
+                if now.get(key) not in (None, ""):
+                    parts.append(words.format(now[key]))
+        if re.search(TIMES, text.lower()):
+            parts.append(f"{now.get('date', '')} {now.get('time', '')}".strip())
+            parts += [w for w in self.context.get("weather", {}).values() if w]
+        return ", ".join(p for p in parts if p)
 
     def _words(self, text):
         """The answer in pieces, from the rules or from the model."""
@@ -157,7 +166,7 @@ class Mind:
                     words = done
             yield words
             return
-        yield from self.think().answer(self._facts() + text)
+        yield from self.think().answer(text, self._facts(text))
 
     def answer(self, text, aloud):
         """Answers in writing, and aloud if that is wanted."""
@@ -377,6 +386,12 @@ class Mind:
         elif kind == "clear":
             if self.brain:
                 self.brain.clear()
+        elif kind == "warm":
+            # So that the first answer does not have to wait for it.
+            if self.model and (self.simulated or store.has_model(self.model)):
+                self.think()
+                self.used = time.monotonic()
+                self.tell("phase", name="idle")
         elif kind == "forget":
             self.forget()
         elif kind == "remove":
@@ -407,8 +422,10 @@ class Mind:
             try:
                 order = self.jobs.get(timeout=30)
             except queue.Empty:
-                if self.brain and time.monotonic() - self.used > FORGET:
+                if time.monotonic() - self.used > FORGET:
                     self.forget()
+                    if self.voice:
+                        self.voice.rest()
                 continue
             self.working = True
             try:

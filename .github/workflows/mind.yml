@@ -45,7 +45,7 @@ jobs:
       - name: Try out
         run: python3 tests/probe.py ${{ matrix.model }}
       - name: Ask it
-        if: false
+        if: matrix.model == 'gemma-4-e2b'
         run: |
           python3 --version; nproc; free -m
           dbus-run-session -- bash -c '

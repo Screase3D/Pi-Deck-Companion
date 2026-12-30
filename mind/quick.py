@@ -58,8 +58,15 @@ def _length(text):
     return int(total) or None
 
 
-def _find(name, programs):
-    """The program somebody means, spoken names are never quite right."""
+# What programs are for, if somebody does not know their names.
+KINDS = {"browser": ("chromium", "chrome", "firefox"), "webbrowser": ("chromium", "chrome", "firefox"), "internet": ("chromium", "chrome", "firefox"),
+         "terminal": ("foot", "terminal", "konsole"), "texteditor": ("mousepad", "kate", "gedit"), "editor": ("mousepad", "kate", "gedit"),
+         "psp": ("ppsspp",), "emulator": ("retroarch", "ppsspp"), "videoplayer": ("vlc", "mpv"), "taschenrechner": ("calculator", "rechner"),
+         "dateimanager": ("dolphin", "dateimanager", "pcmanfm"), "file manager": ("dolphin", "pcmanfm")}
+
+
+def program(name, programs):
+    """The one somebody means, spoken names are never quite right."""
     def plain(text):
         return re.sub(r"[^a-z0-9äöüß]", "", text.lower())
     wanted = plain(name)
@@ -71,6 +78,10 @@ def _find(name, programs):
     for found in (exact, begins, inside):
         if found:
             return min(found, key=len)
+    for kind in KINDS.get(re.sub(r"^(?:den|die|das|the|a|einen?) ", "", name.lower().strip()), ()):
+        for p in programs:
+            if kind in plain(p):
+                return p
     return None
 
 
@@ -184,7 +195,7 @@ def understand(text, context, german=True):
         for page, pattern in PAGES.items():
             if re.fullmatch(rf"(?:{pattern})(?:[ -]?(?:seite|page|einstellungen|settings))?|(?:einstellungen (?:für|zu) |settings for )(?:{pattern})", name):
                 return [("page", {"id": page})], say("Bitte sehr.", "Here you are.")
-        program = _find(name, context.get("programs", []))
-        if program:
-            return [("open", {"name": program})], say(f"{program} startet.", f"Starting {program}.")
+        found = program(name, context.get("programs", []))
+        if found:
+            return [("open", {"name": found})], say(f"{found} startet.", f"Starting {found}.")
     return None

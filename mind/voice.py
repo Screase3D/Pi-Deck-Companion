@@ -265,6 +265,10 @@ class Voice:
                 except queue.Empty:
                     pass
 
+    def rest(self):
+        """Gives most of the memory back. What waits for the name stays."""
+        self.ears = self.speech = None
+
     def hush(self):
         with self.lock:
             player, self.player = self.player, None
@@ -318,6 +322,9 @@ class PretendedVoice:
             time.sleep(0.2)
 
     def hush(self):
+        pass
+
+    def rest(self):
         pass
 
     def chime(self, up=True):
