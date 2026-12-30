@@ -20,6 +20,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "mind"))
+import lookup  # noqa: E402
+import memory  # noqa: E402
 import quick  # noqa: E402
 import voice  # noqa: E402
 import words  # noqa: E402
@@ -90,6 +92,54 @@ def rules():
     check("switches off only after a question", ask("Schalte das Deck aus")[0] == [("power", {"do": "off"})])
     check("leaves real questions to the model", all(ask(t) is None for t in ("Warum ist es so laut?", "Was kannst du?", "Ist die Temperatur zu heiß?", "Erzähl mir einen Witz")))
     check("puts right what was misheard", quick.heard("Wie warn ist es? Warum ist mein Wählerin so langsam?") == "Wie warm ist es? Warum ist mein WLAN so langsam?")
+    # Everything that is switched, set and asked without a model.
+    full = FACTS | {"timers": [{"left": 500, "label": "Pizza"}], "alarm": "07:00", "weekday": 2, "notices": [{"title": "Update", "text": "3 Pakete"}],
+                    "days": [FACTS["weather"]["today"], FACTS["weather"]["tomorrow"], {"code": 0, "low": -2, "high": 3, "rain": 0}, {"code": 71, "low": -4, "high": 0, "rain": 60}]}
+
+    def acts(text):
+        known = quick.understand(text, full)
+        return known and known[0]
+
+    def says(text):
+        known = quick.understand(text, full)
+        return known[1] if known and not known[0] else None
+
+    for text, wanted in {
+        "Schalte das WLAN aus": [("switch", {"id": "wifi", "on": False})], "Nachtlicht an": [("switch", {"id": "night", "on": True})],
+        "dunkles Design": [("switch", {"id": "look", "on": False})], "Verbinde den Lautsprecher": [("connect", {"kind": "sound"})],
+        "Weck mich morgen um halb acht": [("alarm", {"on": True, "time": "07:30"})], "Weck mich in 20 Minuten": [("timer", {"seconds": 1200})],
+        "Stopp den Timer": [("timer-stop", {})], "Suche Lofi Musik auf YouTube": [("web", {"text": "Lofi Musik", "site": "youtube"})],
+        "Zeig mir meine Bilder": [("folder", {"name": "Pictures"})], "Nimm den Bildschirm auf": [("film", {"on": True})],
+        "Programme nebeneinander": [("windows", {"do": "split"})], "Mach lauter und öffne Steam": [("volume", {"by": 10}), ("open", {"name": "Steam"})],
+        "Merk dir, dass ich am Freitag zum Zahnarzt muss": [("memory-add", {"text": "Ich muss am Freitag zum Zahnarzt"})],
+        "Vergiss das mit dem Zahnarzt": [("memory-forget", {"text": "dem Zahnarzt"})], "Danke!": [("end", {})],
+        # Half of it would be worse than nothing.
+        "Mach lauter und schreib meiner Mutter": None, "Vergiss alles": [("page", {"id": "memory"})],
+    }.items():
+        check(f"obeys «{text}»", acts(text) == wanted, acts(text))
+    for text, wanted in {
+        "Was ist 17 mal 23?": "Das ist 391.", "Was ist 15 Prozent von 80": "Das ist 12.", "Wurzel aus 144": "Das ist 12.", "Wie lange läuft der Timer noch?": "Noch 8 Minuten für Pizza.",
+        "Wann klingelt der Wecker?": "Der Wecker klingelt um 07:00.", "Gibt es neue Mitteilungen?": "Update: 3 Pakete.",
+    }.items():
+        check(f"answers «{text}»", says(text) == wanted, says(text))
+    check("knows the weather of other days", says("Schneit es am Samstag?").startswith("Am Samstag gibt es Schnee") and says("Brauche ich morgen einen Regenschirm?").startswith("Ja, wahrscheinlich."))
+    questions = ["Warum regnet es?", "Was ist 5G?", "Wie warm ist es auf dem Mars?", "Welches Metall ist bei Raumtemperatur flüssig?", "Wie ist das Wetter in Berlin?", "Was sind 3 gute Filme?",
+                 "Wie lange kocht man Eier?", "Spiel etwas Musik", "Was gibt es Neues in der Welt?", "Übersetze ins Englische: Ich komme heute später nach Hause.", "Wer hat Faust geschrieben?"]
+    check("does not take other questions for its own", not any(quick.understand(q, full) for q in questions), [q for q in questions if quick.understand(q, full)])
+
+    os.environ["XDG_DATA_HOME"], before = tempfile.mkdtemp(), os.environ.get("XDG_DATA_HOME")
+    kept = memory.Memory()
+    check("remembers, but no passwords", [kept.add(t) for t in ("Meine Katze heißt Minka", "Ich mag Tee", "Mein Passwort ist 1234", "")] == ["", "", "memory-secret", "memory-empty"])
+    check("still knows it later, and nobody else can read it", [m["text"] for m in memory.Memory().all] == ["Meine Katze heißt Minka", "Ich mag Tee"] and os.stat(kept.path).st_mode & 0o77 == 0)
+    known = set()
+    check("tells the model once", "Minka" in kept.for_model("Hallo", known, True) and kept.for_model("Hallo", known, True) == "")
+    check("forgets what is meant", kept.forget("die Katze") == "Meine Katze heißt Minka" and kept.forget("das Auto") is None and len(memory.Memory().all) == 1)
+    if before is None:
+        del os.environ["XDG_DATA_HOME"]
+    else:
+        os.environ["XDG_DATA_HOME"] = before
+    check("reads the Wikipedia", lookup.read({"search": [{"title": "Tetris", "snippet": "ein <span class='x'>Tetris</span> &amp; mehr"}], "pages": [{"title": "Tetris", "extract": "Tetris ist\nein Spiel."}]})
+          == "Tetris: Tetris ist ein Spiel.\n… ein Tetris & mehr … (Tetris)" and "nothing" in lookup.read({}))
     check("knows what a German order sounds like", [quick.heard(t) for t in ("Halte das Deck in 10 Minuten aus.", "Merkt ihr, dass ihr Tee mag", "Warum ist mein Velan weg?")]
           == ["Schalte das Deck in 10 Minuten aus.", "Merk dir, dass ich Tee mag", "Warum ist mein WLAN weg?"])
     check("has its own words for the weather and the day", words.weather(FACTS["weather"]["tomorrow"], True, True) == "Morgen gibt es Regen, 2 bis 4 Grad, Regenwahrscheinlichkeit 80 Prozent."
@@ -101,7 +151,8 @@ def rules():
 def simulated(binaries):
     mind = Mind(binaries, "--simulate")
     mind.until("state")
-    mind.send("context", facts=FACTS)
+    # One of them has lost its name on the way, that happened with the games.
+    mind.send("context", facts=FACTS | {"programs": [*PROGRAMS, None, "Storm Fisher"]})
     words, _ = mind.ask("Mach lauter")
     check("answers without a model", words == "Lauter." and mind.acts == [("volume", {"by": 10})], (words, mind.acts))
     mind.send("ask", text="Wer bist du?")
@@ -124,8 +175,17 @@ def simulated(binaries):
     seen = mind.until("answered")
     check("hears and answers", any(n.get("text") == "Wie warm ist es?" for n in seen) and "48 Grad" in seen[-1]["text"], seen)
     mind.until("phase", name="idle")
+    del mind.acts[:]
+    mind.ask("Starte Storm Fisher")
+    check("starts a game", mind.acts == [("open", {"name": "Storm Fisher"})], mind.acts)
     words_, _ = mind.ask("Wie wird das Wetter morgen?")
     check("tells the weather", words_.startswith("Morgen gibt es Regen"), words_)
+    words_, seen = mind.ask("Merk dir, dass ich gern Tee trinke")
+    check("remembers", words_ == "Gemerkt." and any(n["say"] == "state" and n["memory"]["all"][0]["text"] == "Ich trinke gern Tee" for n in seen), seen[-3:])
+    words_, _ = mind.ask("Was weißt du über mich?")
+    check("tells what it remembers", "Ich trinke gern Tee" in words_ and "Zahnarzt" in words_, words_)
+    words_, _ = mind.ask("Merk dir mein Passwort: geheim")
+    check("does not want to know passwords", "Passwort-Manager" in words_, words_)
     mind.send("language", answers="en", hears="de")
     words_, _ = mind.ask("Wie warm ist es?")
     check("answers in the language it was told to", words_.startswith("The processor is at 48 degrees"), words_)
@@ -165,6 +225,34 @@ QUESTIONS = [
     ("Danke dir!", lambda w, a, t: len(w) > 1),
 ]
 
+# Nothing to do with the deck. It should not mention it, and not call anything.
+GENERAL = [
+    ("Wer hat die Relativitätstheorie entwickelt?", lambda w: "einstein" in w.lower()),
+    ("Wie hoch ist der Mount Everest?", lambda w: any(x in w for x in ("8848", "8.848", "8849", "8.849", "8 848", "8,8"))),
+    ("Schreib mir einen kurzen Geburtstagsgruß für meine Mutter.", lambda w: len(w) > 40 and any(x in w.lower() for x in ("geburtstag", "mama", "mutter"))),
+    ("Was kann ich aus Kartoffeln, Eiern und Zwiebeln kochen?", lambda w: len(w) > 60 and any(x in w.lower() for x in ("kartoffel", "omelett", "tortilla", "pfanne"))),
+    ("Übersetze ins Englische: Ich komme heute später nach Hause.", lambda w: "home" in w.lower() and any(x in w.lower() for x in ("later", "late"))),
+    ("Wann fiel die Berliner Mauer?", lambda w: "1989" in w),
+    ("Welches Metall ist bei Raumtemperatur flüssig?", lambda w: "quecksilber" in w.lower()),
+    ("Was ist der Unterschied zwischen HTTP und HTTPS?", lambda w: any(x in w.lower() for x in ("verschlüssel", "sicher"))),
+    ("Erzähl mir einen kurzen Witz.", lambda w: len(w) > 30),
+    ("Wie viele Bundesländer hat Deutschland?", lambda w: "16" in w or "sechzehn" in w.lower()),
+    ("Warum ist Meerwasser salzig?", lambda w: any(x in w.lower() for x in ("mineral", "gestein", "flüss", "fluss"))),
+    ("Empfiehl mir einen guten Science-Fiction-Film.", lambda w: len(w) > 20),
+    ("Wer hat Faust geschrieben?", lambda w: "goethe" in w.lower()),
+    ("Ich kann nicht einschlafen. Hast du einen Tipp?", lambda w: len(w) > 40),
+]
+
+
+# With a look into the Wikipedia.
+LOOKED_UP = [
+    ("Wann wurde der Raspberry Pi 5 vorgestellt?", lambda w: "2023" in w),
+    ("Wie viele Einwohner hat Buxtehude?", lambda w: any(x in w for x in ("40", "39", "41"))),
+    ("Wer hat das Spiel Tetris erfunden?", lambda w: "paschitnow" in w.lower() or "pajitnov" in w.lower() or "paschit" in w.lower()),
+    ("Wie heißt der höchste Berg Österreichs?", lambda w: "glockner" in w.lower()),
+    ("Schreib mir einen Zweizeiler über Katzen.", lambda w: len(w) > 30),
+]
+
 
 def real(binaries, model):
     mind = Mind(binaries, "--simulate-deck")
@@ -178,22 +266,53 @@ def real(binaries, model):
     mind.send("warm")
     mind.until("phase", 300, name="idle")
     print(f"   ready after {time.time() - begin:.1f} s")
-    good = 0
-    for text, right in QUESTIONS:
-        begin = time.time()
-        words, seen = mind.ask(text, 300)
-        first = next((i for i, n in enumerate(seen) if n["say"] == "piece"), None)
-        tools = [n["name"] for n in seen if n["say"] == "tool"]
-        fine = right(words, mind.acts, tools)
-        good += fine
-        print(f"{'ok' if fine else 'NO'}  {time.time() - begin:5.1f} s  {text}\n        {words}\n        tools {tools} acts {mind.acts} {'' if first is not None else 'no words'}", flush=True)
-    print(f"{good} of {len(QUESTIONS)}")
-    with open(f"/proc/{mind.process.pid}/status", encoding="utf-8") as file:
-        print("   " + next(line.strip() for line in file if line.startswith("VmHWM")))
+    def ask_all(questions, right):
+        good = 0
+        for text, test in questions:
+            begin = time.time()
+            mind.acts.clear()
+            mind.send("ask", text=text)
+            words_, first, tools = "", None, []
+            while True:
+                try:
+                    news = mind.news.get(timeout=300)
+                except queue.Empty:
+                    sys.exit(f"no answer to {text}")
+                if news["say"] == "piece" and first is None:
+                    first = time.time()
+                elif news["say"] == "tool":
+                    tools.append(news["name"])
+                elif news["say"] == "answered":
+                    words_ = news["text"]
+                elif news["say"] == "trouble":
+                    print("   ", news)
+                elif news["say"] == "phase" and news["name"] == "idle":
+                    break
+            fine = right(test, words_, mind.acts, tools)
+            good += fine
+            end = time.time()
+            pace = len(words_) / max(0.01, end - first) if first else 0
+            print(f"{'ok' if fine else 'NO'}  {(first or end) - begin:5.1f} s until the first word, {end - begin:5.1f} s in all, {pace:.0f} letters/s  {text}\n        {words_}\n        tools {tools} acts {mind.acts}", flush=True)
+        print(f"{good} of {len(questions)}")
+        return good
+
+    good = ask_all(QUESTIONS, lambda test, w, a, t: test(w, a, t))
+    mind.send("clear")
+    general = ask_all(GENERAL, lambda test, w, a, t: test(w) and not t and not a and "deck" not in w.lower())
+    for pid in [mind.process.pid, *subprocess.run(["pgrep", "llama-server"], capture_output=True, text=True, check=False).stdout.split()]:
+        with open(f"/proc/{pid}/status", encoding="utf-8") as file:
+            print("  ", pid, *(line.strip() for line in file if line.startswith(("VmHWM", "RssAnon", "RssFile"))))
+    if model.startswith("gemma"):
+        mind.send("look-up", on=True)
+        ask_all(LOOKED_UP, lambda test, w, a, t: test(w))
+        ask_all([("Merk dir, dass meine Katze Minka heißt.", ""), ("Wie heißt meine Katze?", "minka")], lambda test, w, a, t: test in w.lower())
+        mind.send("clear")
+        ask_all([("Wie heißt eigentlich meine Katze?", "minka")], lambda test, w, a, t: test in w.lower())
     mind.process.stdin.close()
     mind.process.wait(timeout=20)
     # The small one may not call functions, so it cannot do everything.
-    if good < len(QUESTIONS) - (3 if model.startswith("gemma") else 7):
+    print(f"{model}: {good} of {len(QUESTIONS)} about the deck, {general} of {len(GENERAL)} about the world")
+    if good < len(QUESTIONS) - (7 if model == "lfm2.5-1.2b" else 3) or general < len(GENERAL) - 3:
         sys.exit(1)
 
 
@@ -206,6 +325,8 @@ def spoken():
     good = 0
     sentences = ["Wie warm ist es gerade im Gehäuse?", "Starte bitte den Browser.", "Mach einen Timer für zwölf Minuten.", "Warum ist mein WLAN so langsam?",
                  "Öffne die Einstellungen für Bluetooth.", "Schalte das Deck in zehn Minuten aus."]
+    # As they come from a library, not all of them can be said.
+    one.names = ["PPSSPP", "Visual Studio Code", "Storm Fisher", "C++ IDE", "Tom & Jerry", "東京", "7-Zip"]
     one.sound("Hallo.")
     print(f"   voice loaded in {time.time() - begin:.1f} s")
     for sentence in sentences:
@@ -224,6 +345,7 @@ def spoken():
         print(f"{'ok' if fine else 'NO'}  {length:.1f} s of sound, spoken in {said:.2f} s, understood in {time.time() - begin:.2f} s\n        {sentence}\n        {text}")
     if good < len(sentences) - 1:
         sys.exit(1)
+    check("expects the names it can write", voice.expected(one.names, one.letters) == "PPSSPP/Visual Studio Code/Storm Fisher/7-Zip")
     quiet(one)
 
 

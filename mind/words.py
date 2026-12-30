@@ -28,6 +28,13 @@ REASONS = {
     "nothing-open": ("Es ist kein Programm offen.", "No program is open.", "No program is open."),
     "no-program": ("Dieses Programm finde ich nicht.", "I cannot find this program.", "There is no program with this name."),
     "no-answer": ("Die Oberfläche antwortet nicht.", "The interface does not answer.", "No answer from the interface."),
+    "memory-off": ("Mein Gedächtnis ist ausgeschaltet.", "My memory is switched off.", "The memory is switched off."),
+    "memory-empty": ("Was soll ich mir merken?", "What shall I remember?", "There is nothing to remember."),
+    "memory-secret": ("Passwörter und PINs merke ich mir nicht. Die gehören in einen Passwort-Manager.", "I do not remember passwords and PINs. They belong in a password manager.",
+                      "Passwords and PINs are not remembered."),
+    "memory-full": ("Mein Gedächtnis ist voll. Lösche erst etwas auf der Seite.", "My memory is full. Delete something on the page first.", "The memory is full."),
+    "no-bluetooth": ("Dafür finde ich kein bekanntes Gerät.", "I do not find a known device for that.", "There is no known device for that."),
+    "one-window": ("Dafür müssen zwei Programme offen sein.", "That takes two open programs.", "That takes two open programs."),
     "impossible": ("Das geht nicht.", "That is not possible.", "This is not possible."),
 }
 
@@ -49,7 +56,8 @@ def date(text, german):
 
 
 def weather(day, tomorrow, german):
-    """`day` has `code`, `low`, `high` and `rain`."""
+    """`day` has `code`, `low`, `high` and `rain`. `tomorrow` is true, false or
+    the name of another day."""
     if not isinstance(day, dict) or "code" not in day:
         return day if isinstance(day, str) else ""
     sky = next((de if german else en) for code, de, en in SKY if day["code"] <= code)
@@ -57,5 +65,6 @@ def weather(day, tomorrow, german):
     if german:
         # «bewölkt» is an adjective, «Regen» is not.
         verb = ("wird" if tomorrow else "ist") if sky.islower() else "gibt"
-        return f"{'Morgen' if tomorrow else 'Heute'} {verb} es {sky}, {low} bis {high} Grad, Regenwahrscheinlichkeit {rain} Prozent."
-    return f"{'Tomorrow' if tomorrow else 'Today'}: {sky}, {low} to {high} degrees, {rain} percent chance of rain."
+        when = f"Am {tomorrow}" if isinstance(tomorrow, str) else "Morgen" if tomorrow else "Heute"
+        return f"{when} {verb} es {sky}, {low} bis {high} Grad, Regenwahrscheinlichkeit {rain} Prozent."
+    return f"{tomorrow if isinstance(tomorrow, str) else 'Tomorrow' if tomorrow else 'Today'}: {sky}, {low} to {high} degrees, {rain} percent chance of rain."

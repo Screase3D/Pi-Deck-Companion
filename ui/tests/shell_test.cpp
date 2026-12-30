@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "chat.h"
 #include "microphone.h"
+#include "games.h"
 #include "mind.h"
 #include "mixer.h"
 #include "daemon.h"
@@ -893,6 +894,13 @@ private Q_SLOTS:
             QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
             QTRY_COMPARE(qRound(audio->volume() * 100), percent);
         }
+        // It knows the names of the games as well, and each of them has one.
+        auto *games = Games::create(nullptr, nullptr);
+        QTRY_VERIFY(!games->list().isEmpty());
+        const auto title = games->list().constFirst().toMap().value(u"title"_s).toString();
+        const auto names = mind->facts().value(u"programs"_s).toList();
+        QVERIFY(names.contains(title));
+        QVERIFY(std::ranges::none_of(names, [](const QVariant &name) { return name.toString().isEmpty(); }));
         mind->send(u"open the settings"_s);
         QTRY_COMPARE_WITH_TIMEOUT(route(), u"settings"_s, 15000);
         QTRY_VERIFY(!mind->busy());
@@ -935,6 +943,58 @@ private Q_SLOTS:
         QVERIFY2(last().value(u"text"_s).toString().contains(english ? u"Grad"_s : u"degrees"_s), qPrintable(last().value(u"text"_s).toString()));
         prefs->setProperty("mindLanguage", QString());
         prefs->setProperty("mindHears", QString());
+
+        // It remembers what it is told, and the list belongs to the user.
+        const auto remembered = [mind] { return mind->memory().value(u"all"_s).toList(); };
+        const auto had = remembered().size();
+        QVERIFY(had > 1);
+        mind->send(u"Remember that I like tea"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(remembered().size(), had + 1, 15000);
+        QTRY_VERIFY(!mind->busy());
+        QCOMPARE(remembered().constFirst().toMap().value(u"text"_s).toString(), u"I like tea"_s);
+        open("mind");
+        page()->setProperty("part", u"memory"_s);
+        page()->setProperty("arranging", true);
+        mind->drop(remembered().constFirst().toMap().value(u"id"_s).toInt());
+        QTRY_COMPARE(remembered().size(), had);
+        QMetaObject::invokeMethod(below(page(), "remembers"), "toggled");
+        QTRY_VERIFY(!mind->memory().value(u"on"_s).toBool());
+        QMetaObject::invokeMethod(below(page(), "remembers"), "toggled");
+        QTRY_VERIFY(mind->memory().value(u"on"_s).toBool());
+        key(Qt::Key_Escape);
+
+        // What the quick menu can switch, it can switch as well.
+        prefs->setProperty("nightLight", u"off"_s);
+        mind->send(u"night light on"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(prefs->property("nightLight").toString(), u"evening"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        mind->send(u"wake me at 7:30"_s);
+        auto *timers = Timers::create(nullptr, nullptr);
+        QTRY_COMPARE_WITH_TIMEOUT(timers->alarm().value(u"time"_s).toString(), u"07:30"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        mind->send(u"alarm off"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(!timers->alarm().value(u"on"_s).toBool(), 15000);
+        QTRY_VERIFY(!mind->busy());
+        // Letting others in still takes a finger.
+        mind->send(u"remote access on"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(route(), u"remote"_s, 15000);
+        QVERIFY(!prefs->property("remote").toBool());
+        QTRY_VERIFY(!mind->busy());
+        prefs->setProperty("nightLight", u"off"_s);
+
+        // The start page says whether it is awake, and leads to it.
+        open("start");
+        prefs->setProperty("mindModel", u"gemma-4-e2b"_s);
+        QTRY_VERIFY(below(page(), "line-assistant"));
+        auto *line = below(page(), "line-assistant");
+        mind->send(u"hm"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(!mind->busy() && !mind->loaded().isEmpty(), 15000);
+        QTRY_VERIFY2(line->property("value").toString().contains(u"1"_s) && line->property("lively").toBool(), qPrintable(line->property("value").toString()));
+        mind->rest();
+        QTRY_VERIFY(mind->loaded().isEmpty());
+        QTRY_VERIFY(!line->property("lively").toBool());
+        QMetaObject::invokeMethod(line, "opened");
+        QTRY_COMPARE(route(), u"mind"_s);
 
         // Whoever does not want an assistant has none.
         auto *daemon = Daemon::instance();

@@ -16,6 +16,7 @@ import threading
 import time
 
 import brain
+import memory
 import quick
 import store
 import voice
@@ -26,7 +27,9 @@ FORGET = 600
 # Questions that have to do with the readings, or with time and weather.
 FACTS = (r"warm|heiß|heiss|kalt|kühl|temperatur|lüfter|\blast\b|takt|[gm]hz|speicher|\bram\b|ssd|platz|watt|strom|profil|netz|wlan|grad|langsam|schnell|leistung"
          r"|geht es dir|geht’s|geht's|läuft|\bdeck\b|hot|cool|cold|temperature|fan\b|load|clock|memory|space|power|profile|network|wi-?fi|slow|fast|how are you|deck doing")
-TIMES = r"uhr\b|spät|zeit|datum|heute|morgen|gestern|\btag\b|jahr|monat|woche|wetter|regn?en?|schnee|sonne|draußen|time|date|today|tomorrow|yesterday|day|year|month|week|weather|rain|snow|sun|outside"
+TIMES = (r"\buhr\b|wie spät|uhrzeit|datum|welche[nr]? tag|wochentag|wie lange|wie viele (?:tage|wochen|monate|jahre)|welches jahr|bis (?:weihnachten|silvester|ostern|zum|zu)|in \w+ (?:tagen|wochen)"
+         r"|what time|which day|what day|\bdate\b|how long|how many (?:days|weeks|months|years)|what year")
+SKY = r"wetter|\bregn|regen|schnei|schnee|\bsonn(?:e|ig)\b|draußen|jacke|weather|\brain|snow|umbrella|outside|sunny"
 
 
 PROFILES = {"quiet": ("Leise", "Quiet"), "balanced": ("Balance", "Balanced"), "turbo": ("Turbo", "Turbo")}
@@ -45,6 +48,11 @@ class Mind:
         self.jobs = queue.Queue()
         self.context = {}
         self.told = {}
+        self.memory = memory.Memory() if not options.simulate else memory.Pretended()
+        # What the model has heard of it in this conversation.
+        self.reminded = set()
+        self.over = False
+        self.last = ""
         self.model = ""
         self.brain = None
         self.voice = None
@@ -57,6 +65,10 @@ class Mind:
         self.name = ""
         self.calls = None
         self.used = time.monotonic()
+        # So many seconds after the last word the memory is given back, 0 for never.
+        self.keep = FORGET
+        # May ask the Wikipedia.
+        self.looks_up = False
         self.fetching = threading.Event()
         self.unwanted = threading.Event()
 
@@ -75,7 +87,8 @@ class Mind:
             facts["possible"] = True
         else:
             facts = store.state(self.language)
-        self.tell("state", **facts, loaded=self.brain.model if self.brain else "", listening=bool(self.name))
+        self.tell("state", **facts, loaded=self.brain.model if self.brain else "", listening=bool(self.name),
+                  memory={"on": self.memory.on, "all": self.memory.all[::-1]})
 
     def trouble(self, error):
         if isinstance(error, store.Trouble):
@@ -93,6 +106,8 @@ class Mind:
         if now.get("profile") in PROFILES:
             now["profile"] = PROFILES[now["profile"]][0 if self.german else 1]
         self.context["now"] = now
+        # One without a name must not keep anybody from talking to the deck.
+        self.context["programs"] = [name for name in self.told.get("programs", []) if isinstance(name, str) and name.strip()]
         self.context["weather"] = {day: text for day, facts in self.told.get("weather", {}).items() if (text := words.weather(facts, day == "tomorrow", self.german))}
 
     # ------------------------------------------------- what only the interface can do
@@ -130,6 +145,15 @@ class Mind:
             return (action, {"to": min(100, max(0, count))} | own) if count is not None else "percent has to be a number from 0 to 100"
         if action == "timer":
             return ("timer", {"seconds": count * 60} | own) if count else "minutes has to be a number"
+        if action == "switch":
+            what, _, state = value.partition(" ")
+            known = {"wifi": "wifi", "bluetooth": "bluetooth", "night_light": "night", "do_not_disturb": "quiet"}.get(what)
+            return ("switch", {"id": known, "on": state.strip().lower() in ("on", "true", "an")} | own) if known else "There is no such switch."
+        if action == "alarm":
+            at = quick.clock_time("at " + value.lower())
+            return ("alarm", {"on": True, "time": at} | own) if at else "time has to look like 07:30"
+        if action == "web":
+            return ("web", {"text": value[:100], "site": ""} | own) if value else "words are missing"
         if action == "music" and value in ("play", "pause", "next"):
             return "media", {"do": value} | own
         if action == "close":
@@ -151,8 +175,10 @@ class Mind:
                 raise store.Trouble("no-model")
             self.tell("phase", name="loading")
             make = brain.Pretended if self.simulated else brain.Brain
-            self.brain = make(self.model, self._tools(), self.act, "German" if self.german else "English", self.context.get("owner", ""))
+            self.brain = make(self.model, self._tools(), self.act, "German" if self.german else "English", self.context.get("owner", ""), self.looks_up)
             self.brain.on_tool = lambda name: self.tell("tool", name=name)
+            self.brain.on_memory = self.model_remembers
+            self.reminded.clear()
             self.tell_state()
         return self.brain
 
@@ -175,8 +201,36 @@ class Mind:
                     parts.append(words.format(now[key]))
         if re.search(TIMES, text.lower()):
             parts.append(f"{now.get('date', '')} {now.get('time', '')}".strip())
+        if re.search(SKY, text.lower()):
             parts += [w for w in self.context.get("weather", {}).values() if w]
         return ", ".join(p for p in parts if p)
+
+    def _remember(self, action, text, said):
+        """Looks after the memory, and says what has become of it."""
+        if action == "memory-add":
+            why = self.memory.add(text)
+            said = words.reason(why, self.german) if why else said
+        elif action == "memory-forget":
+            gone = self.memory.forget(text)
+            if gone:
+                said = f"Vergessen: {gone}." if self.german else f"Forgotten: {gone}."
+            else:
+                said = "Dazu habe ich mir nichts gemerkt." if self.german else "I have not remembered anything about that."
+        elif not self.memory.all:
+            said = "Noch nichts. Sag einfach: Merk dir, dass …" if self.german else "Nothing yet. Just say: Remember that …"
+        else:
+            some = [m["text"].rstrip(".") for m in self.memory.all[::-1][:6]]
+            said = ("Das hast du mir gesagt: " if self.german else "This is what you told me: ") + ". ".join(some) + "."
+            if len(self.memory.all) > len(some):
+                said += f" Und {len(self.memory.all) - len(some)} weitere." if self.german else f" And {len(self.memory.all) - len(some)} more."
+        self.tell_state()
+        return said
+
+    def model_remembers(self, text):
+        """The model wants to keep something, or has been asked to."""
+        why = self.memory.add(text)
+        self.tell_state()
+        return words.REASONS[why][2] if why else "Remembered."
 
     def _words(self, text, aloud):
         """The answer in pieces, from the rules or from the model."""
@@ -184,6 +238,15 @@ class Mind:
         if known:
             actions, said = known
             for action, args in actions:
+                if action.startswith("memory-"):
+                    said = self._remember(action, args.get("text", ""), said)
+                    continue
+                if action == "end":
+                    self.over = True
+                    continue
+                if action == "again":
+                    said = self.last
+                    continue
                 done = self.act(action, args=args)
                 if done != "ok":
                     said = words.reason(done, self.german)
@@ -194,11 +257,16 @@ class Mind:
             yield ("Dafür brauche ich ein Sprachmodell. Du kannst es beim Assistenten laden." if self.german
                    else "I need a language model for that. You find one on the page of the assistant.")
             return
-        yield from self.think().answer(text, self._facts(text))
+        model = self.think()
+        if model.full():
+            model.clear()
+            self.reminded.clear()
+        yield from model.answer(text, self._facts(text), self.memory.for_model(text, self.reminded, self.german))
 
     def answer(self, text, aloud):
         """Answers in writing, and aloud if that is wanted."""
         self.stop.clear()
+        self.over = False
         self.tell("question", text=text)
         self.tell("phase", name="thinking")
         whole = []
@@ -230,6 +298,7 @@ class Mind:
                 sentences.put(rest)
         finally:
             sentences.put(None)
+            self.last = "".join(whole).strip() or self.last
             self.tell("answered", text="".join(whole).strip(), stopped=self.stop.is_set())
             if speaker:
                 speaker.join()
@@ -293,7 +362,7 @@ class Mind:
                     ear.hold()
                     self.answer(text, True)
                     ear.resume()
-                    if self.stop.is_set() or over.is_set():
+                    if self.over or self.stop.is_set() or over.is_set():
                         break
                 self.tell("phase", name="idle")
             except store.Trouble as error:
@@ -442,8 +511,23 @@ class Mind:
         elif kind == "name":
             self.call_me(order.get("name", ""))
         elif kind == "clear":
+            self.reminded.clear()
             if self.brain:
                 self.brain.clear()
+        elif kind == "remember":
+            why = self.memory.add(order.get("text", ""))
+            if why:
+                self.tell("trouble", kind=why)
+            self.tell_state()
+        elif kind == "drop":
+            self.memory.drop(order.get("id"))
+            self.tell_state()
+        elif kind == "drop-all":
+            self.memory.clear()
+            self.tell_state()
+        elif kind == "memory":
+            self.memory.turn(bool(order.get("on", True)))
+            self.tell_state()
         elif kind == "warm":
             # So that the first answer does not have to wait for it.
             if self.model and (self.simulated or store.has_model(self.model)):
@@ -453,6 +537,13 @@ class Mind:
                     self.tell("phase", name="idle")
         elif kind == "forget":
             self.forget()
+        elif kind == "look-up":
+            # The rules are different then, so it has to read them again.
+            if self.looks_up != bool(order.get("on")):
+                self.looks_up = bool(order.get("on"))
+                self.forget()
+        elif kind == "keep":
+            self.keep = max(0, int(order.get("seconds", FORGET)))
         elif kind == "remove":
             if order.get("what") == "voice":
                 self.call_me("")
@@ -481,7 +572,7 @@ class Mind:
             try:
                 order = self.jobs.get(timeout=30)
             except queue.Empty:
-                if time.monotonic() - self.used > FORGET:
+                if self.keep and time.monotonic() - self.used > self.keep:
                     self.forget()
                     if self.voice:
                         self.voice.rest()

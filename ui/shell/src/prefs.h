@@ -188,6 +188,8 @@ class Prefs : public QObject
     Q_PROPERTY(qreal lockCut MEMBER m_lockCut NOTIFY changed)
     /// Card with readings on the start page.
     Q_PROPERTY(bool startCard MEMBER m_startCard NOTIFY changed)
+    /// The lines below that, see StartLines.qml. Empty for the usual ones.
+    Q_PROPERTY(QStringList startLines MEMBER m_startLines NOTIFY changed)
     /// What it shows: `values` or `today`.
     Q_PROPERTY(QString startCardKind MEMBER m_startCardKind NOTIFY changed)
     /// A clock instead of a dark screen while nobody uses the deck.
@@ -224,6 +226,10 @@ class Prefs : public QObject
     /// What it answers in and what is spoken to it, see Mind.
     Q_PROPERTY(QString mindLanguage MEMBER m_mindLanguage NOTIFY changed)
     Q_PROPERTY(QString mindHears MEMBER m_mindHears NOTIFY changed)
+    /// Minutes the model stays in memory after the last question, 0 for always.
+    Q_PROPERTY(int mindKeep MEMBER m_mindKeep NOTIFY changed)
+    /// The model may look things up in the Wikipedia.
+    Q_PROPERTY(bool mindLooksUp MEMBER m_mindLooksUp NOTIFY changed)
     /// It also reads the answers to written questions.
     Q_PROPERTY(bool mindAloud MEMBER m_mindAloud NOTIFY changed)
     /// Warnings also show up over other programs.
@@ -364,6 +370,7 @@ private:
     QString m_startOrder = QStringLiteral("recent");
     QStringList m_pinned;
     QStringList m_tiles;
+    QStringList m_startLines;
     QStringList m_waitingApps;
     QString m_controllerMaps;
     bool m_controllerMouse = true;
@@ -380,6 +387,8 @@ private:
     QString m_mindName;
     QString m_mindLanguage;
     QString m_mindHears;
+    int m_mindKeep = 10;
+    bool m_mindLooksUp = false;
     bool m_mindAloud = false;
     bool m_autostart = false;
     bool m_setupDone = false;

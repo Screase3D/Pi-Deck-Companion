@@ -5804,6 +5804,18 @@
         <source>The package espeak-ng is missing for speaking</source>
         <translation>Zum Sprechen fehlt das Paket espeak-ng</translation>
     </message>
+    <message>
+        <source>Passwords and PINs it does not remember</source>
+        <translation>Passwörter und PINs merkt es sich nicht</translation>
+    </message>
+    <message>
+        <source>The memory is full, delete something first</source>
+        <translation>Das Gedächtnis ist voll, lösche erst etwas</translation>
+    </message>
+    <message>
+        <source>That was not remembered</source>
+        <translation>Das wurde nicht gemerkt</translation>
+    </message>
 </context>
 <context>
     <name>MindPage</name>
@@ -5964,10 +5976,6 @@
         <translation>Stell einen Timer auf zehn Minuten</translation>
     </message>
     <message>
-        <source>What can you do for me?</source>
-        <translation>Was kannst du für mich tun?</translation>
-    </message>
-    <message>
         <source>Models and voice</source>
         <translation>Modelle und Stimme</translation>
     </message>
@@ -6002,10 +6010,6 @@
     <message>
         <source>Models</source>
         <translation>Modelle</translation>
-    </message>
-    <message>
-        <source>Runs on the deck itself: without an account, without the internet and without anybody listening.</source>
-        <translation>Läuft auf dem Deck selbst: ohne Konto, ohne Internet und ohne dass jemand mithört.</translation>
     </message>
     <message>
         <source>Hears and speaks without the internet as well.</source>
@@ -6083,6 +6087,293 @@
         <source>One moment …</source>
         <translation>Einen Moment …</translation>
     </message>
+    <message>
+        <source>Only search terms leave the deck</source>
+        <translation>Nur Suchbegriffe verlassen das Deck</translation>
+    </message>
+    <message>
+        <source>looks it up in the Wikipedia …</source>
+        <translation>schlägt in der Wikipedia nach …</translation>
+    </message>
+    <message>
+        <source>remembers it …</source>
+        <translation>merkt es sich …</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>Befehle</translation>
+    </message>
+    <message>
+        <source>Without an account, without the internet, without anybody listening.</source>
+        <translation>Ohne Konto, ohne Internet, ohne dass jemand mithört.</translation>
+    </message>
+    <message>
+        <source>What you have told it. It stays on the deck.</source>
+        <translation>Was du ihm gesagt hast. Es bleibt auf dem Deck.</translation>
+    </message>
+    <message>
+        <source>This works at once, also spoken. Touch one to try it.</source>
+        <translation>Das geht sofort, auch gesprochen. Zum Ausprobieren antippen.</translation>
+    </message>
+    <message>
+        <source>Stays in memory after the last question</source>
+        <translation>Bleibt nach der letzten Frage im RAM</translation>
+    </message>
+    <message>
+        <source>%1 is awake and answers at once</source>
+        <translation>%1 ist wach und antwortet sofort</translation>
+    </message>
+    <message>
+        <source>Asleep, the next question wakes it up</source>
+        <translation>Schläft, die nächste Frage weckt es</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>1 h</source>
+        <translation>1 Std.</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Immer</translation>
+    </message>
+    <message>
+        <source>May look things up in the Wikipedia</source>
+        <translation>Darf in der Wikipedia nachschlagen</translation>
+    </message>
+    <message>
+        <source>Knows more and errs less. Only the search term leaves the deck.</source>
+        <translation>Weiß mehr und irrt sich seltener. Nur der Suchbegriff verlässt das Deck.</translation>
+    </message>
+    <message>
+        <source>Remember things</source>
+        <translation>Dinge merken</translation>
+    </message>
+    <message>
+        <source>Say &quot;Remember that …&quot; or &quot;Forget …&quot;</source>
+        <translation>Sag „Merk dir, dass …“ oder „Vergiss …“</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Hinzufügen</translation>
+    </message>
+    <message>
+        <source>What shall it remember?</source>
+        <translation>Was soll es sich merken?</translation>
+    </message>
+    <message>
+        <source>Remember</source>
+        <translation>Merken</translation>
+    </message>
+    <message>
+        <source>I like to play racing games</source>
+        <translation>Ich spiele gern Rennspiele</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Forget everything?</source>
+        <translation>Alles vergessen?</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) are deleted. This cannot be taken back.</source>
+        <translation>
+            <numerusform>%n Eintrag wird gelöscht. Das lässt sich nicht zurücknehmen.</numerusform>
+            <numerusform>%n Einträge werden gelöscht. Das lässt sich nicht zurücknehmen.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>Vergessen</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Passwords and PINs it does not remember.</source>
+        <translation>Noch nichts. Passwörter und PINs merkt es sich nicht.</translation>
+    </message>
+    <message>
+        <source>Forget %1</source>
+        <translation>%1 vergessen</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Louder</source>
+        <translation>Lauter</translation>
+    </message>
+    <message>
+        <source>Volume 40 percent</source>
+        <translation>Lautstärke 40 Prozent</translation>
+    </message>
+    <message>
+        <source>Brightness 60 percent</source>
+        <translation>Helligkeit 60 Prozent</translation>
+    </message>
+    <message>
+        <source>Night light on</source>
+        <translation>Nachtlicht an</translation>
+    </message>
+    <message>
+        <source>Do not disturb on</source>
+        <translation>Nicht stören an</translation>
+    </message>
+    <message>
+        <source>Connect the speaker</source>
+        <translation>Verbinde den Lautsprecher</translation>
+    </message>
+    <message>
+        <source>Dark mode</source>
+        <translation>Dunkles Design</translation>
+    </message>
+    <message>
+        <source>Fan quieter</source>
+        <translation>Lüfter leiser</translation>
+    </message>
+    <message>
+        <source>Profile Turbo</source>
+        <translation>Profil Turbo</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>Open the browser</source>
+        <translation>Öffne den Browser</translation>
+    </message>
+    <message>
+        <source>Show all windows</source>
+        <translation>Zeig alle Fenster</translation>
+    </message>
+    <message>
+        <source>Next window</source>
+        <translation>Nächstes Fenster</translation>
+    </message>
+    <message>
+        <source>Side by side</source>
+        <translation>Nebeneinander</translation>
+    </message>
+    <message>
+        <source>Show my pictures</source>
+        <translation>Zeig meine Bilder</translation>
+    </message>
+    <message>
+        <source>Take a screenshot</source>
+        <translation>Mach ein Bildschirmfoto</translation>
+    </message>
+    <message>
+        <source>How long is left on the timer?</source>
+        <translation>Wie lange läuft der Timer noch?</translation>
+    </message>
+    <message>
+        <source>Wake me at 7:30</source>
+        <translation>Weck mich um 7:30</translation>
+    </message>
+    <message>
+        <source>Alarm off</source>
+        <translation>Wecker aus</translation>
+    </message>
+    <message>
+        <source>Turn the deck off in 30 minutes</source>
+        <translation>Schalte das Deck in 30 Minuten aus</translation>
+    </message>
+    <message>
+        <source>Weather</source>
+        <translation>Wetter</translation>
+    </message>
+    <message>
+        <source>What is the weather tomorrow?</source>
+        <translation>Wie wird das Wetter morgen?</translation>
+    </message>
+    <message>
+        <source>Do I need an umbrella today?</source>
+        <translation>Brauche ich heute einen Regenschirm?</translation>
+    </message>
+    <message>
+        <source>Weather on Saturday</source>
+        <translation>Wetter am Samstag</translation>
+    </message>
+    <message>
+        <source>Knowledge</source>
+        <translation>Wissen</translation>
+    </message>
+    <message>
+        <source>Why is the sky blue?</source>
+        <translation>Warum ist der Himmel blau?</translation>
+    </message>
+    <message>
+        <source>What is 15 percent of 80?</source>
+        <translation>Was ist 15 Prozent von 80?</translation>
+    </message>
+    <message>
+        <source>Search the web for pancakes</source>
+        <translation>Such im Internet nach Pfannkuchen</translation>
+    </message>
+    <message>
+        <source>Flip a coin</source>
+        <translation>Wirf eine Münze</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Musik</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Wiedergabe</translation>
+    </message>
+    <message>
+        <source>Next song</source>
+        <translation>Nächster Titel</translation>
+    </message>
+    <message>
+        <source>How it is doing</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Are there any problems?</source>
+        <translation>Gibt es Probleme?</translation>
+    </message>
+    <message>
+        <source>How warm is it?</source>
+        <translation>Wie warm ist es?</translation>
+    </message>
+    <message>
+        <source>What is your IP address?</source>
+        <translation>Welche IP-Adresse hast du?</translation>
+    </message>
+    <message>
+        <source>Any new notifications?</source>
+        <translation>Gibt es neue Mitteilungen?</translation>
+    </message>
+    <message>
+        <source>Remember that I like racing games</source>
+        <translation>Merk dir, dass ich gern Rennspiele spiele</translation>
+    </message>
+    <message>
+        <source>What do you know about me?</source>
+        <translation>Was weißt du über mich?</translation>
+    </message>
+    <message>
+        <source>What can I say?</source>
+        <translation>Was kann ich sagen?</translation>
+    </message>
+    <message>
+        <source>Its memory</source>
+        <translation>Gedächtnis</translation>
+    </message>
+    <message>
+        <source>Timer, alarm</source>
+        <translation>Timer, Wecker</translation>
+    </message>
 </context>
 <context>
     <name>ModelCard</name>
@@ -6095,20 +6386,8 @@
         <translation>Flott</translation>
     </message>
     <message>
-        <source>Thorough</source>
-        <translation>Gründlich</translation>
-    </message>
-    <message>
         <source>by %1</source>
         <translation>von %1</translation>
-    </message>
-    <message>
-        <source>Good German, uses the tools of the deck reliably. About as fast as you read.</source>
-        <translation>Gutes Deutsch, bedient das Deck zuverlässig. Schreibt etwa so schnell, wie du liest.</translation>
-    </message>
-    <message>
-        <source>Thinks further, but is slow and needs half of the memory. Not next to a game.</source>
-        <translation>Denkt weiter, ist aber langsam und braucht den halben Speicher. Nicht neben einem Spiel.</translation>
     </message>
     <message>
         <source>%1 of %2</source>
@@ -6143,8 +6422,20 @@
         <translation>%1 entfernen</translation>
     </message>
     <message>
-        <source>Answers sooner and needs less memory, but knows less. It only understands plain orders, like &quot;Open Steam&quot;.</source>
-        <translation>Antwortet schneller und braucht weniger Speicher, weiß aber weniger. Versteht nur einfache Aufträge wie „Öffne Steam“.</translation>
+        <source>Strongest</source>
+        <translation>Am stärksten</translation>
+    </message>
+    <message>
+        <source>Answers sooner, but knows less and only understands plain orders.</source>
+        <translation>Antwortet schneller, weiß aber weniger und versteht nur einfache Aufträge.</translation>
+    </message>
+    <message>
+        <source>Knows and understands the most, but takes its time. Not next to a game.</source>
+        <translation>Weiß und versteht am meisten, lässt sich aber Zeit. Nicht neben einem Spiel.</translation>
+    </message>
+    <message>
+        <source>Good German, uses the deck reliably and rather quickly.</source>
+        <translation>Gutes Deutsch, bedient das Deck zuverlässig und recht flott.</translation>
     </message>
 </context>
 <context>
@@ -9121,6 +9412,14 @@
         <source>Lively</source>
         <translation>Lebendig</translation>
     </message>
+    <message>
+        <source>Below it on the card</source>
+        <translation>Darunter auf der Karte</translation>
+    </message>
+    <message>
+        <source>The first %1 that have something to say. A touch leads there.</source>
+        <translation>Die ersten %1, die etwas zu melden haben. Antippen führt hin.</translation>
+    </message>
 </context>
 <context>
     <name>Setup</name>
@@ -9694,6 +9993,116 @@
     <message>
         <source>Back</source>
         <translation>Zurück</translation>
+    </message>
+</context>
+<context>
+    <name>StartLines</name>
+    <message>
+        <source>AI on the deck</source>
+        <translation>KI auf dem Deck</translation>
+    </message>
+    <message>
+        <source>What is playing</source>
+        <translation>Was gerade läuft</translation>
+    </message>
+    <message>
+        <source>Timer and alarm</source>
+        <translation>Timer und Wecker</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Netzwerk</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Arbeitsspeicher</translation>
+    </message>
+    <message>
+        <source>SSD</source>
+        <translation>SSD</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Leistung</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>Alarm</source>
+        <translation>Wecker</translation>
+    </message>
+    <message>
+        <source>Pi-Deck %1 is there</source>
+        <translation>Pi-Deck %1 ist da</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n finding(s)</source>
+        <translation>
+            <numerusform>%n Befund</numerusform>
+            <numerusform>%n Befunde</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation>Kabel</translation>
+    </message>
+    <message>
+        <source>No network</source>
+        <translation>Kein Netzwerk</translation>
+    </message>
+    <message>
+        <source>listens</source>
+        <translation>hört zu</translation>
+    </message>
+    <message>
+        <source>speaks</source>
+        <translation>spricht</translation>
+    </message>
+    <message>
+        <source>thinks</source>
+        <translation>denkt nach</translation>
+    </message>
+    <message>
+        <source>awake · %1</source>
+        <translation>wach · %1</translation>
+    </message>
+    <message>
+        <source>hears its name</source>
+        <translation>hört auf Namen</translation>
+    </message>
+    <message>
+        <source>asleep</source>
+        <translation>schläft</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>%1 frei</translation>
+    </message>
+    <message>
+        <source>Talk</source>
+        <translation>Sprechen</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Wiedergabe</translation>
+    </message>
+    <message>
+        <source>Findings</source>
+        <translation>Befunde</translation>
     </message>
 </context>
 <context>

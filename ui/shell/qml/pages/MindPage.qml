@@ -10,11 +10,12 @@ Item {
     property bool shown: false
     signal openRequested(string id)
     signal confirmRequested(string title, string text, string action, var then)
+    signal inputRequested(var question, var then)
 
     readonly property bool off: Daemon.assistant.level === "off"
     readonly property bool ready: Mind.state === "ready" && !off
     property bool arranging: false
-    /// What is shown while arranging: `models` or `voice`.
+    /// What is shown while arranging: `models`, `voice`, `memory` or `commands`.
     property string part: "models"
     readonly property bool talking: ready && !arranging
     readonly property bool complete: Mind.voice.parts ?? true
@@ -22,7 +23,7 @@ Item {
 
     readonly property var hints: talking ? [{ key: "Enter", label: qsTr("Send") }, { key: "Super S", label: qsTr("Talk") }, { key: "Esc", label: qsTr("Back") }]
         : [{ key: "Enter", label: qsTr("Choose") }, { key: "Esc", label: qsTr("Back") }]
-    readonly property string note: talking ? qsTr("Nothing leaves the deck") : ""
+    readonly property string note: !talking ? "" : Prefs.mindLooksUp ? qsTr("Only search terms leave the deck") : qsTr("Nothing leaves the deck")
     readonly property Item entry: talking ? input : null
 
     onShownChanged: if (shown && !off) Mind.refresh()
@@ -53,6 +54,8 @@ Item {
         case "top_processes": return qsTr("looks at the processes …");
         case "storage": return qsTr("looks at the drives …");
         case "network": return qsTr("looks at the network …");
+        case "look_up": return qsTr("looks it up in the Wikipedia …");
+        case "remember": return qsTr("remembers it …");
         case "read_errors": return qsTr("reads the logs …");
         case "list_updates": return qsTr("looks for updates …");
         }
@@ -105,7 +108,8 @@ Item {
             objectName: "parts"
             height: 44
             buttonHeight: 44
-            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }]
+            padding: 16
+            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Its memory") }, { value: "commands", label: qsTr("Commands") }]
             current: page.part
             onPicked: value => page.part = value
         }
@@ -118,8 +122,10 @@ Item {
             maximumLineCount: 2
             color: Theme.quiet
             font.pixelSize: 14
-            text: page.part === "models" ? qsTr("Runs on the deck itself: without an account, without the internet and without anybody listening.")
-                : qsTr("Hears and speaks without the internet as well.")
+            text: page.part === "models" ? qsTr("Without an account, without the internet, without anybody listening.")
+                : page.part === "voice" ? qsTr("Hears and speaks without the internet as well.")
+                : page.part === "memory" ? qsTr("What you have told it. It stays on the deck.")
+                : qsTr("This works at once, also spoken. Touch one to try it.")
         }
         DeckButton {
             id: done
@@ -135,7 +141,7 @@ Item {
             objectName: "models"
             anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12 }
             visible: page.part === "models"
-            height: 256
+            height: 236
             spacing: 10
             Repeater {
                 model: Mind.models
@@ -148,6 +154,173 @@ Item {
                     onLoadRequested: Mind.fetchModel(modelData.id)
                     onChooseRequested: Prefs.mindModel = modelData.id
                     onRemoveRequested: page.confirmRequested(qsTr("Remove %1?").arg(modelData.name), qsTr("This frees %1. It can be downloaded again at any time.").arg(Fmt.bytes(modelData.size)), qsTr("Remove"), () => Mind.removeModel(modelData.id))
+                }
+            }
+        }
+        Column {
+            anchors { left: parent.left; right: parent.right; top: cards.bottom; topMargin: 8 }
+            visible: page.part === "models"
+            spacing: 8
+            ChoiceRow {
+                width: parent.width
+                height: 54
+                label: qsTr("Stays in memory after the last question")
+                detail: Mind.loaded !== "" ? qsTr("%1 is awake and answers at once").arg(Mind.models.find(m => m.id === Mind.loaded)?.name ?? "") : qsTr("Asleep, the next question wakes it up")
+                options: [{ value: 10, label: qsTr("%1 min").arg(10) }, { value: 60, label: qsTr("1 h") }, { value: 0, label: qsTr("Always") }]
+                buttonHeight: 40
+                current: Prefs.mindKeep
+                onPicked: value => Prefs.mindKeep = value
+            }
+            SwitchRow {
+                objectName: "looksUp"
+                width: parent.width
+                height: 54
+                label: qsTr("May look things up in the Wikipedia")
+                detail: qsTr("Knows more and errs less. Only the search term leaves the deck.")
+                on: Prefs.mindLooksUp
+                onToggled: Prefs.mindLooksUp = !Prefs.mindLooksUp
+            }
+        }
+        Flickable {
+            id: memory
+            readonly property var all: Mind.memory.all ?? []
+            readonly property bool on: Mind.memory.on ?? true
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            visible: page.part === "memory"
+            contentHeight: things.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: things
+                width: parent.width
+                spacing: 8
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    SwitchRow {
+                        objectName: "remembers"
+                        width: parent.width - add.width - 8 - (wipe.visible ? wipe.width + 8 : 0)
+                        height: 62
+                        label: qsTr("Remember things")
+                        detail: qsTr("Say \"Remember that …\" or \"Forget …\"")
+                        on: memory.on
+                        onToggled: Mind.setRemembers(!memory.on)
+                    }
+                    DeckButton {
+                        id: add
+                        objectName: "addMemory"
+                        height: 62
+                        enabled: memory.on
+                        text: qsTr("Add")
+                        onClicked: page.inputRequested({ title: qsTr("What shall it remember?"), action: qsTr("Remember"), placeholder: qsTr("I like to play racing games") }, text => Mind.remember(text))
+                    }
+                    DeckButton {
+                        id: wipe
+                        visible: memory.all.length > 1
+                        height: 62
+                        icon: "trash"
+                        text: qsTr("All")
+                        onClicked: page.confirmRequested(qsTr("Forget everything?"), qsTr("%n thing(s) are deleted. This cannot be taken back.", "", memory.all.length), qsTr("Forget"), () => Mind.drop(0))
+                    }
+                }
+                DeckText {
+                    width: parent.width
+                    height: 80
+                    visible: memory.all.length === 0
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: Theme.quiet
+                    text: qsTr("Nothing yet. Passwords and PINs it does not remember.")
+                }
+                Repeater {
+                    model: memory.all
+                    Rectangle {
+                        id: thing
+                        required property var modelData
+                        width: things.width
+                        height: Math.max(56, fact.height + 22)
+                        radius: Theme.buttonRadius
+                        color: Theme.surface
+                        border.color: Theme.line
+                        DeckText {
+                            id: fact
+                            anchors { left: parent.left; leftMargin: 14; right: day.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            text: thing.modelData.text
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 4
+                            font.pixelSize: 15
+                        }
+                        DeckText {
+                            id: day
+                            anchors { right: gone.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                            text: thing.modelData.day ? new Date(thing.modelData.day).toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
+                            color: Theme.quiet
+                            font.pixelSize: 13
+                        }
+                        DeckButton {
+                            id: gone
+                            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                            width: 44; height: 44
+                            padding: 0
+                            icon: "trash"
+                            Accessible.name: qsTr("Forget %1").arg(thing.modelData.text)
+                            onClicked: Mind.drop(thing.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+        Flickable {
+            id: commands
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12; bottom: parent.bottom }
+            visible: page.part === "commands"
+            contentHeight: groups.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            readonly property var all: [
+                { icon: "deck", label: qsTr("Deck"), says: [qsTr("Louder"), qsTr("Volume 40 percent"), qsTr("Brightness 60 percent"), qsTr("Night light on"), qsTr("Do not disturb on"), qsTr("Connect the speaker"), qsTr("Dark mode"), qsTr("Fan quieter"), qsTr("Profile Turbo")] },
+                { icon: "grid", label: qsTr("Programs"), says: [qsTr("Open the browser"), qsTr("Show all windows"), qsTr("Next window"), qsTr("Side by side"), qsTr("Show my pictures"), qsTr("Take a screenshot")] },
+                { icon: "timer", label: qsTr("Timer, alarm"), says: [qsTr("Set a timer for ten minutes"), qsTr("How long is left on the timer?"), qsTr("Wake me at 7:30"), qsTr("Alarm off"), qsTr("Turn the deck off in 30 minutes")] },
+                { icon: "sun", label: qsTr("Weather"), says: [qsTr("What is the weather tomorrow?"), qsTr("Do I need an umbrella today?"), qsTr("Weather on Saturday")] },
+                { icon: "search", label: qsTr("Knowledge"), says: [qsTr("Why is the sky blue?"), qsTr("What is 15 percent of 80?"), qsTr("Search the web for pancakes"), qsTr("Flip a coin")] },
+                { icon: "music", label: qsTr("Music"), says: [qsTr("Pause"), qsTr("Play"), qsTr("Next song")] },
+                { icon: "gauge", label: qsTr("How it is doing"), says: [qsTr("Are there any problems?"), qsTr("How warm is it?"), qsTr("What uses the most memory?"), qsTr("What is your IP address?"), qsTr("Any new notifications?")] },
+                { icon: "assistant", label: qsTr("Its memory"), says: [qsTr("Remember that I like racing games"), qsTr("What do you know about me?")] }
+            ]
+            Column {
+                id: groups
+                width: parent.width
+                spacing: 10
+                Repeater {
+                    model: commands.all
+                    Panel {
+                        id: set
+                        required property var modelData
+                        width: groups.width
+                        height: chips.height + 24
+                        Glyph { id: sign; x: 16; y: 23; name: set.modelData.icon; size: 22; tone: Theme.accent }
+                        DeckText { id: named; anchors { left: sign.right; leftMargin: 12; verticalCenter: sign.verticalCenter } width: 128; text: set.modelData.label; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Flow {
+                            id: chips
+                            anchors { left: named.right; leftMargin: 8; right: parent.right; rightMargin: 12 }
+                            y: 12
+                            spacing: 8
+                            Repeater {
+                                model: set.modelData.says
+                                DeckButton {
+                                    required property string modelData
+                                    height: 44
+                                    padding: 14
+                                    fontSize: 14
+                                    text: modelData
+                                    onClicked: {
+                                        page.arranging = false;
+                                        page.send(modelData);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -319,14 +492,22 @@ Item {
                     qsTr("How is the deck doing?"),
                     qsTr("What uses the most memory?"),
                     qsTr("Set a timer for ten minutes"),
-                    qsTr("What can you do for me?")
+                    qsTr("What can I say?")
                 ]
                 DeckButton {
                     required property string modelData
+                    required property int index
                     width: 400
                     height: 52
                     text: modelData
-                    onClicked: page.send(modelData)
+                    onClicked: {
+                        if (index < 3) {
+                            page.send(modelData);
+                            return;
+                        }
+                        page.part = "commands";
+                        page.arranging = true;
+                    }
                 }
             }
         }

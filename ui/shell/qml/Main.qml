@@ -589,6 +589,12 @@ Window {
         }
     }
 
+    /// Models, voice, memory or commands of the assistant on the deck.
+    function arrangeMind(part: string): void {
+        open("mind");
+        host.page.part = part;
+        host.page.arranging = true;
+    }
     function openSettings(group: string): void {
         open("settings");
         host.page.group = group;
@@ -627,16 +633,10 @@ Window {
         "box-rest-words": () => { Prefs.restStyle = "words"; },
         "box-rest-values": () => { Prefs.restStyle = "values"; },
         "box-keys": () => keysBox.open(),
-        "box-mind-voice": () => {
-            open("mind");
-            host.page.part = "voice";
-            host.page.arranging = true;
-        },
-        "box-mind-models": () => {
-            open("mind");
-            host.page.part = "models";
-            host.page.arranging = true;
-        },
+        "box-mind-models": () => arrangeMind("models"),
+        "box-mind-voice": () => arrangeMind("voice"),
+        "box-mind-memory": () => arrangeMind("memory"),
+        "box-mind-commands": () => arrangeMind("commands"),
         "box-mind-talk": () => {
             open("mind");
             host.page.arranging = false;
@@ -728,9 +728,7 @@ Window {
         onMissing: part => {
             if (!window.active || window.dialog)
                 return;
-            window.open("mind");
-            host.page.part = part;
-            host.page.arranging = true;
+            window.arrangeMind(part);
         }
     }
     OnTop {
@@ -938,6 +936,8 @@ Window {
             function onEntryChanged(): void { Qt.callLater(window.settleFocus); }
             function onOpenRequested(id: string): void { window.open(id); }
             function onTodayRequested(): void { today.open(); }
+            function onTalkRequested(): void { window.talk(); }
+            function onSettingsRequested(group: string): void { window.openSettings(group); }
             function onSetupRequested(): void { setup.active = true; }
             function onKeysRequested(): void { keysBox.open(); }
             function onLicencesRequested(): void { licenceBox.open(); }

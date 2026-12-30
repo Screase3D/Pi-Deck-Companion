@@ -77,6 +77,26 @@
     </message>
 </context>
 <context>
+    <name>MindPage</name>
+    <message numerus="yes">
+        <source>%n thing(s) are deleted. This cannot be taken back.</source>
+        <translation>
+            <numerusform>%n thing are deleted. This cannot be taken back.</numerusform>
+            <numerusform>%n things are deleted. This cannot be taken back.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>StartLines</name>
+    <message numerus="yes">
+        <source>%n finding(s)</source>
+        <translation>
+            <numerusform>%n finding</numerusform>
+            <numerusform>%n findings</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>StoragePage</name>
     <message numerus="yes">
         <source>Remove %n package(s)?</source>

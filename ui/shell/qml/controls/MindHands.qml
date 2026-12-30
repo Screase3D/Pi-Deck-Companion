@@ -25,6 +25,8 @@ Item {
     Binding { target: Mind; property: "name"; value: hands.listens && Mind.voice.installed !== false ? Prefs.mindName : "" }
     Binding { target: Mind; property: "language"; value: Prefs.mindLanguage }
     Binding { target: Mind; property: "hears"; value: Prefs.mindHears }
+    Binding { target: Mind; property: "looksUp"; value: Prefs.mindLooksUp }
+    Binding { target: Mind; property: "keep"; value: Prefs.mindKeep }
     Binding { target: Mind; property: "aloud"; value: Prefs.mindAloud }
 
     // Only numbers and keys: it speaks the language it has been told to, not
@@ -48,6 +50,9 @@ Item {
             profile: now.profile ?? undefined,
             network: Network.kind === "wifi" ? "Wi-Fi " + Network.name : Network.kind,
             program: deck.active ? "" : Programs.of(Desk.windows[0]?.program ?? "", Desk.windows[0]?.app ?? "").name ?? "",
+            ip: Network.address,
+            volume: Audio.available ? Math.round(Audio.volume * 100) : undefined,
+            charge: Controllers.charge >= 0 && Controllers.names.length > 0 ? Controllers.charge : undefined,
             watts: now.power?.total_w !== undefined && now.power.total_w !== null ? Number(now.power.total_w).toFixed(1) : undefined
         };
         for (const key of Object.keys(facts))
@@ -55,8 +60,14 @@ Item {
                 delete facts[key];
         Mind.facts = {
             now: facts,
+            days: Weather.days.slice(0, 7).map(dayInNumbers),
+            weekday: (time.getDay() + 6) % 7,
+            timers: Timers.list.map(t => ({ label: t.label, left: Math.max(0, Math.round((t.ends - time.getTime()) / 1000)) })),
+            alarm: Timers.alarm.on ? Timers.alarm.time : "",
+            ringing: Timers.ringing.kind !== undefined,
+            notices: Desk.notices.slice(0, 3).map(n => ({ title: n.title ?? "", text: n.text ?? "" })),
             weather: Weather.days.length > 0 ? { today: dayInNumbers(Weather.days[0]), tomorrow: dayInNumbers(Weather.days[1]) } : {},
-            programs: Programs.list.map(p => p.name).concat(Games.list.map(g => g.name)).slice(0, 400),
+            programs: Programs.list.map(p => p.name).concat(Games.list.map(g => g.title)).slice(0, 400),
             owner: Session.user
         };
     }
@@ -77,7 +88,10 @@ Item {
             }
         }
         function onFailed(kind: string, text: string): void {
-            hands.deck.tell(kind === "offline" ? qsTr("The download does not work, is the internet there?")
+            hands.deck.tell(kind === "memory-secret" ? qsTr("Passwords and PINs it does not remember")
+                : kind === "memory-full" ? qsTr("The memory is full, delete something first")
+                : kind.startsWith("memory-") ? qsTr("That was not remembered")
+                : kind === "offline" ? qsTr("The download does not work, is the internet there?")
                 : kind === "disk" ? qsTr("There is not enough room on the SSD")
                 : kind === "damaged" ? qsTr("The download was damaged, try it again")
                 : kind === "microphone" ? qsTr("No microphone could be opened")
@@ -150,6 +164,58 @@ Item {
         case "power-later":
             Timers.switchOffIn(args.minutes);
             return "ok";
+        case "timer-stop":
+            for (const one of Timers.list)
+                Timers.stop(one.id);
+            return "ok";
+        case "hush":
+            Timers.hush();
+            return "ok";
+        case "alarm":
+            Timers.alarm = args.on ? { on: true, time: args.time, days: [] } : Object.assign({}, Timers.alarm, { on: false });
+            return "ok";
+        case "switch":
+            return flip(args.id, args.on);
+        case "connect": {
+            const kinds = args.kind === "controller" ? ["game"] : ["headphones", "sound", "speaker", "headset"];
+            const one = Bluetooth.devices.find(d => d.known && !d.connected && kinds.includes(d.kind));
+            if (!Bluetooth.present || !one && !Bluetooth.devices.some(d => d.connected && kinds.includes(d.kind)))
+                return "no-bluetooth";
+            Bluetooth.on = true;
+            if (one)
+                Bluetooth.connectTo(one.path);
+            return "ok";
+        }
+        case "web":
+            Programs.open((args.site === "youtube" ? "https://www.youtube.com/results?search_query=" : deck.engines[Prefs.webSearch] ?? deck.engines.duckduckgo) + encodeURIComponent(args.text));
+            return "ok";
+        case "folder": {
+            const path = args.name === "home" ? Places.home : Places.folders.find(f => f.id === ({ Downloads: "downloads", Documents: "documents", Pictures: "pictures", Music: "music", Videos: "videos" })[args.name])?.path;
+            if (!path)
+                return "impossible";
+            comeUp();
+            deck.openFolder(path, "");
+            return "ok";
+        }
+        case "film":
+            if (!Desk.alone && !Session.simulated)
+                return "impossible";
+            if (Recorder.running !== args.on)
+                deck.take("do", "film");
+            return "ok";
+        case "windows":
+            if (args.do === "all") {
+                comeUp();
+                deck.showSpaces(0);
+                return "ok";
+            }
+            if (Desk.windows.length < 2)
+                return "one-window";
+            if (args.do === "next")
+                Desk.activate(Desk.windows[1].id);
+            else
+                Desk.split(Desk.windows[0].id, Desk.windows[1].id, Desk.windows[0].id);
+            return "ok";
         case "screen":
             // The answer comes first.
             Qt.callLater(Desk.screenOff);
@@ -182,7 +248,7 @@ Item {
             show(args.id);
             return "ok";
         case "open": {
-            const program = Programs.list.find(p => p.name === args.name), game = Games.list.find(g => g.name === args.name);
+            const program = Programs.list.find(p => p.name === args.name), game = Games.list.find(g => g.title === args.name);
             if (program)
                 deck.launch(program.id);
             else if (game)
@@ -201,13 +267,52 @@ Item {
         }
         return "impossible";
     }
-    function show(id: string): void {
+    // The same as the tiles of the quick menu, but on or off and not the other
+    // way round.
+    function flip(id: string, on: bool): string {
+        if (!tiles.there(id) && !Session.simulated || !tiles.usable(id))
+            return "impossible";
+        if (tiles.on(id) === on)
+            return "ok";
+        switch (id) {
+        case "wifi": Network.wifiOn = on; break;
+        case "bluetooth": Bluetooth.on = on; break;
+        case "night": Prefs.nightLight = on ? "evening" : "off"; break;
+        case "quiet": Prefs.quiet = on; break;
+        case "values": Prefs.overlay = on; break;
+        case "bar": Prefs.bar = on; break;
+        case "look": Prefs.look = on ? "bright" : "dark"; break;
+        case "keyboard": Desk.keyboard = on; break;
+        case "tunnel": Tunnels.set(Tunnels.list.find(t => t.on)?.id ?? Tunnels.list[0].id, on); break;
+        case "remote":
+            // Letting somebody in is up to a finger on the screen.
+            if (on)
+                show("remote");
+            else
+                Prefs.remote = false;
+            break;
+        default: return "impossible";
+        }
+        return "ok";
+    }
+    TileList { id: tiles }
+
+    function comeUp(): void {
         if (!deck.active)
             Desk.interrupt();
         Desk.stay();
-        if (["bluetooth", "sound", "display"].includes(id))
+    }
+    function show(id: string): void {
+        comeUp();
+        if (["bluetooth", "sound", "display", "look", "controller"].includes(id)) {
             deck.openSettings(id);
-        else
+        } else if (id === "today") {
+            deck.take("do", "today");
+        } else if (id === "memory" || id === "commands") {
+            deck.open("mind");
+            deck.arrangeMind(id);
+        } else {
             deck.open(id);
+        }
     }
 }
