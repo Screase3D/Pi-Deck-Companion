@@ -346,6 +346,13 @@ else
     echo "   this kernel cannot play one"
 fi
 
+echo "== the assistant on the deck"
+# Without a model, those are tried out in mind.yml. It has to find its parts.
+in_deck "echo '{\"do\": \"state\"}' | timeout 20 python3 -B /usr/share/pideck/mind/main.py --language de" > "$work/mind"
+cut -c1-160 "$work/mind"
+grep -q '"possible": true' "$work/mind"
+grep -q '"parts": true' "$work/mind"
+
 echo "== somebody else uses the address of the deck"
 scp -q -i "$work/key" -P 2242 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tests/address.sh deck@127.0.0.1:
 in_deck "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dnsmasq-base iputils-arping >/dev/null 2>&1; sudo ./address.sh /usr/lib/NetworkManager/conf.d/90-pideck-address.conf"
