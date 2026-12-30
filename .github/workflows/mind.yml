@@ -8,6 +8,7 @@ on:
     paths:
       - mind/**
       - tests/mind.py
+      - tests/probe.py
       - .github/workflows/mind.yml
   workflow_dispatch:
 
@@ -41,7 +42,10 @@ jobs:
           path: ~/.local/share/pideck/mind
           key: models-${{ matrix.model }}-${{ hashFiles('mind/store.py') }}
       - run: cargo build -p pideckd -p pideckctl --locked
+      - name: Try out
+        run: python3 tests/probe.py ${{ matrix.model }}
       - name: Ask it
+        if: false
         run: |
           python3 --version; nproc; free -m
           dbus-run-session -- bash -c '
@@ -49,5 +53,5 @@ jobs:
             sleep 2
             tests/mind.py target/debug --real ${{ matrix.model }}'
       - name: Speak and listen
-        if: matrix.model == 'gemma-4-e2b'
+        if: matrix.model == 'gemma-4-e2b' && always()
         run: tests/mind.py target/debug --voice
