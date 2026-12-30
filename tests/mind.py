@@ -151,7 +151,8 @@ def rules():
 def simulated(binaries):
     mind = Mind(binaries, "--simulate")
     mind.until("state")
-    mind.send("context", facts=FACTS)
+    # One of them has lost its name on the way, that happened with the games.
+    mind.send("context", facts=FACTS | {"programs": [*PROGRAMS, None, "Storm Fisher"]})
     words, _ = mind.ask("Mach lauter")
     check("answers without a model", words == "Lauter." and mind.acts == [("volume", {"by": 10})], (words, mind.acts))
     mind.send("ask", text="Wer bist du?")
@@ -174,6 +175,9 @@ def simulated(binaries):
     seen = mind.until("answered")
     check("hears and answers", any(n.get("text") == "Wie warm ist es?" for n in seen) and "48 Grad" in seen[-1]["text"], seen)
     mind.until("phase", name="idle")
+    del mind.acts[:]
+    mind.ask("Starte Storm Fisher")
+    check("starts a game", mind.acts == [("open", {"name": "Storm Fisher"})], mind.acts)
     words_, _ = mind.ask("Wie wird das Wetter morgen?")
     check("tells the weather", words_.startswith("Morgen gibt es Regen"), words_)
     words_, seen = mind.ask("Merk dir, dass ich gern Tee trinke")

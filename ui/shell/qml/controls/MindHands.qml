@@ -67,7 +67,7 @@ Item {
             ringing: Timers.ringing.kind !== undefined,
             notices: Desk.notices.slice(0, 3).map(n => ({ title: n.title ?? "", text: n.text ?? "" })),
             weather: Weather.days.length > 0 ? { today: dayInNumbers(Weather.days[0]), tomorrow: dayInNumbers(Weather.days[1]) } : {},
-            programs: Programs.list.map(p => p.name).concat(Games.list.map(g => g.name)).slice(0, 400),
+            programs: Programs.list.map(p => p.name).concat(Games.list.map(g => g.title)).slice(0, 400),
             owner: Session.user
         };
     }
@@ -248,7 +248,7 @@ Item {
             show(args.id);
             return "ok";
         case "open": {
-            const program = Programs.list.find(p => p.name === args.name), game = Games.list.find(g => g.name === args.name);
+            const program = Programs.list.find(p => p.name === args.name), game = Games.list.find(g => g.title === args.name);
             if (program)
                 deck.launch(program.id);
             else if (game)

@@ -45,6 +45,11 @@ WORDS = ["Deck", "Hey Deck", "Computer", "WLAN", "Bluetooth", "Timer", "Browser"
          "YouTube"]
 
 
+def expected(names):
+    """Those that can be said, the way the ears want them."""
+    return "/".join(name for name in names if re.fullmatch(r"[\w .+-]{3,30}", name))
+
+
 class Loudness:
     """Makes a quiet microphone as loud as the models know it from learning.
     The one in a Bluetooth speaker often arrives with a hundredth of that, and
@@ -238,7 +243,7 @@ class Voice:
 
     def understand(self, samples):
         ears = self._hearing()
-        names = "/".join(n for n in self.names if re.fullmatch(r"[\w .+-]{3,30}", n))
+        names = expected(self.names)
         stream = ears.create_stream(hotwords=names) if names else ears.create_stream()
         if self.lead is None:
             stream.accept_waveform(RATE, samples)
@@ -442,6 +447,7 @@ class PretendedVoice:
 
     def one_order(self, _microphone, stopped, before=()):
         self.tell("phase", name="listening")
+        expected(self.names)
         for level in (0.1, 0.4, 0.8, 0.6, 0.9, 0.3, 0.1):
             if stopped():
                 return ""

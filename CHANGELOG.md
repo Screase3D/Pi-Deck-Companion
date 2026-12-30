@@ -24,6 +24,8 @@ Die KI auf dem Deck lernt dazu: Gedächtnis, viele neue Befehle und eine Startse
 
 **Behoben**
 
+- Die Spracheingabe brach mit „expected string or bytes-like object“ ab, sobald Spiele in der Bibliothek waren
+- Spiele lassen sich mit der KI starten: „Starte“ und der Name des Spiels
 - Fragen mit „Temperatur“ beantwortete das Deck immer mit seinem eigenen Messwert
 
 ## 2.0.1

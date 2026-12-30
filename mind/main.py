@@ -106,6 +106,8 @@ class Mind:
         if now.get("profile") in PROFILES:
             now["profile"] = PROFILES[now["profile"]][0 if self.german else 1]
         self.context["now"] = now
+        # One without a name must not keep anybody from talking to the deck.
+        self.context["programs"] = [name for name in self.told.get("programs", []) if isinstance(name, str) and name.strip()]
         self.context["weather"] = {day: text for day, facts in self.told.get("weather", {}).items() if (text := words.weather(facts, day == "tomorrow", self.german))}
 
     # ------------------------------------------------- what only the interface can do

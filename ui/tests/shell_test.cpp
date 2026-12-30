@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "chat.h"
 #include "microphone.h"
+#include "games.h"
 #include "mind.h"
 #include "mixer.h"
 #include "daemon.h"
@@ -893,6 +894,13 @@ private Q_SLOTS:
             QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
             QTRY_COMPARE(qRound(audio->volume() * 100), percent);
         }
+        // It knows the names of the games as well, and each of them has one.
+        auto *games = Games::create(nullptr, nullptr);
+        QTRY_VERIFY(!games->list().isEmpty());
+        const auto title = games->list().constFirst().toMap().value(u"title"_s).toString();
+        const auto names = mind->facts().value(u"programs"_s).toList();
+        QVERIFY(names.contains(title));
+        QVERIFY(std::ranges::none_of(names, [](const QVariant &name) { return name.toString().isEmpty(); }));
         mind->send(u"open the settings"_s);
         QTRY_COMPARE_WITH_TIMEOUT(route(), u"settings"_s, 15000);
         QTRY_VERIFY(!mind->busy());
