@@ -162,9 +162,13 @@ def keep_volume(before):
     """A Bluetooth speaker with an open microphone sounds like a telephone, and
     that has a volume of its own. Nobody has ever chosen it, so it becomes the
     one from before."""
-    now = _volume()
-    if before is not None and now is not None and now < before - 0.02:
+    # Right after the change there may be nobody yet who listens to that.
+    for _ in range(4):
+        now = _volume()
+        if before is None or now is None or now >= before - 0.02:
+            return
         subprocess.run(["wpctl", "set-volume", SINK, f"{before:.2f}"], capture_output=True, timeout=3, check=False)
+        time.sleep(0.3)
 
 
 def _record():

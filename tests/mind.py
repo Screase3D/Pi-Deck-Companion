@@ -481,9 +481,22 @@ def through_the_air(binaries):
     def volume(wanted=None):
         if wanted is not None:
             subprocess.run(["wpctl", "set-volume", voice.SINK, str(wanted)], check=True)
+            # The sound server takes a moment to believe it.
+            for _ in range(20):
+                if volume() == wanted:
+                    break
+                time.sleep(0.1)
         return float(subprocess.run(["wpctl", "get-volume", voice.SINK], capture_output=True, text=True, check=True).stdout.split()[1])
 
-    volume(0.9)
+    # One that has never played anything does not know yet how many channels it
+    # has, and has no volume for them.
+    subprocess.run(["pw-play", sounds["Warum ist der Himmel eigentlich blau?"]], check=True)
+    if volume(0.9) != 0.9:
+        dump = json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True, check=True).stdout)
+        for one_node in dump:
+            facts = one_node.get("info") or {}
+            if (facts.get("props") or {}).get("media.class") == "Audio/Sink":
+                print("   ", facts["props"].get("node.name"), facts.get("state"), facts.get("params", {}).get("Props", [])[:1])
     ear = voice.Microphone(one.numpy)
     ear.open()
     volume(0.4)
