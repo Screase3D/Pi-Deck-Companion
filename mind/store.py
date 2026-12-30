@@ -166,6 +166,8 @@ def has_engine(engine):
 
 
 def has_model(model):
+    if model not in MODELS:
+        return False
     try:
         return os.path.getsize(model_path(model)) == MODELS[model]["file"]["size"]
     except OSError:

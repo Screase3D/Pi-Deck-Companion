@@ -154,7 +154,7 @@ class Mind:
             parts += [w for w in self.context.get("weather", {}).values() if w]
         return ", ".join(p for p in parts if p)
 
-    def _words(self, text):
+    def _words(self, text, aloud):
         """The answer in pieces, from the rules or from the model."""
         known = quick.understand(text, self.context, self.german)
         if known:
@@ -164,6 +164,11 @@ class Mind:
                 if done != "ok":
                     words = done
             yield words
+            return
+        if aloud and not self.simulated and not store.has_model(self.model):
+            # Whoever speaks may not be looking at the screen.
+            yield ("Dafür brauche ich ein Sprachmodell. Du kannst es beim Assistenten laden." if self.german
+                   else "I need a language model for that. You find one on the page of the assistant.")
             return
         yield from self.think().answer(text, self._facts(text))
 
@@ -186,7 +191,7 @@ class Mind:
             speaker.start()
         rest = ""
         try:
-            for piece in self._words(text):
+            for piece in self._words(text, aloud):
                 if self.stop.is_set():
                     break
                 whole.append(piece)

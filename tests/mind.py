@@ -239,7 +239,7 @@ def through_the_air(binaries):
 
     # Before anybody waits for them.
     sounds = {text: record(text) for text in ("Welche Temperatur hat der Prozessor?", "Heute ist das Wetter schön, und morgen gehen wir ins Kino.",
-                                              "Stell die Lautstärke auf dreißig Prozent.", "Und mach einen Timer für fünf Minuten.")}
+                                              "Stell die Lautstärke auf dreißig Prozent.", "Und mach einen Timer für fünf Minuten.", "Warum ist der Himmel eigentlich blau?")}
     calls = [record("Hey Deck!") for _ in range(5)]
 
     def say(text):
@@ -291,6 +291,12 @@ def through_the_air(binaries):
         return False
 
     check("does what it was told", order("Stell die Lautstärke auf dreißig Prozent.", ("volume", {"to": 30})), mind.acts)
+    # There is no model here, but that is no reason to stop listening.
+    mind.until("phase", 30, name="listening")
+    time.sleep(0.6)
+    say("Warum ist der Himmel eigentlich blau?")
+    seen = mind.until("answered", 40)
+    check("says aloud what is missing", "Sprachmodell" in seen[-1]["text"], seen[-3:])
     # Goes on without the name, and stops when nobody says anything.
     mind.until("phase", 30, name="listening")
     check("the conversation goes on", order("Und mach einen Timer für fünf Minuten.", ("timer", {"seconds": 300})), mind.acts)
