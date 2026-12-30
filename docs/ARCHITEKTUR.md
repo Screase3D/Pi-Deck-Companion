@@ -17,6 +17,7 @@
 | `crates/pideckd` | Systemdienst, einzige Stelle mit Root | Root, mit systemd eingegrenzt |
 | `crates/pideckctl` | Kommandozeile für alles, was der Dienst kann, `doctor` für die Vorprüfung und `mcp` für den KI-Assistenten | Benutzer |
 | `crates/pideck-session` | Eigene Sitzung ohne Desktop: startet labwc und die Oberfläche, kennt fremde Fenster, fragt nach Passwörtern | Benutzer |
+| `mind/` | Der Assistent auf dem Deck: Sprachmodell, Hören, Sprechen. Eigener Prozess, nur solange ihn jemand braucht | Benutzer |
 | `ui/shell` | Oberfläche, als eigene Sitzung oder als Fenster | Benutzer |
 | `ui/overlay` | Schnellmenü, Leistungsanzeige und Touch-Tasten über dem Spiel | Benutzer, Zugriff auf `uinput` |
 | `packaging/` | `.deb`, systemd-Units, polkit-Regeln, Sitzungsdateien | |
@@ -451,7 +452,20 @@ Jeder Wunsch des Assistenten kommt als eine von wenigen festen Anfragen (`assist
 
 Pi-Deck bietet keinen eigenen Claude-Login an. Jeder Nutzer installiert Claude Code selbst, zum Beispiel aus dem Katalog, und meldet sich dort an. Grundlage: <https://code.claude.com/docs/en/legal-and-compliance>. Wie man vom Handy aus hilft, steht in [KI.md](KI.md).
 
-Ohne KI funktioniert alles andere unverändert. Ein lokales Modell auf einem PC im Heimnetz ist noch offen.
+Ohne KI funktioniert alles andere unverändert.
+
+### Auf dem Deck selbst
+
+`mind/main.py` ist ein eigener Prozess des Benutzers. Die Oberfläche (`mind.cpp`) spricht mit ihm über Standardein- und -ausgabe, ein JSON-Objekt pro Zeile. Er endet mit ihr und nach 20 Minuten ohne Auftrag, das Modell gibt seinen Speicher nach 10 Minuten zurück.
+
+- **Warum Python:** LiteRT-LM (Sprachmodell) und sherpa-onnx (Hören und Sprechen) gibt es nicht in Debian 13. Ihre Hersteller veröffentlichen sie fertig gebaut als Python-Pakete, auch für arm64. LiteRT-LM ist auf dem Pi 5 deutlich schneller als llama.cpp, siehe Quellen. Bibliotheken für Rust müssten wir selbst bauen und pflegen.
+- **Herkunft:** Alles kommt erst auf Wunsch, von PyPI, GitHub und Hugging Face, mit fester Version und geprüfter SHA-256-Summe (`store.py`). Es liegt unter `~/.local/share/pideck/mind`, nichts davon läuft als Root und nichts wird mit pip installiert. Ein Abbruch setzt beim nächsten Mal dort fort.
+- **Einfache Aufträge ohne Modell:** `quick.py` erkennt feste Sätze wie „Lauter“, „Öffne Steam“ oder „Timer auf zehn Minuten“ auf Deutsch und Englisch. Das geht sofort und auch ohne Sprachmodell. Alles andere geht an das Modell.
+- **Zugriff:** Das Modell bekommt 19 einfache Funktionen. Kleine Modelle wählen aus vielen eindeutigen zuverlässiger als aus wenigen mit Parametern. Was nachsieht oder das System ändert, geht über `pideckctl mcp`, also mit denselben Werkzeugen, derselben Stufe und derselben Freigabe wie bei Claude. Was die Oberfläche tut (Lautstärke, Programm öffnen, Timer), führt sie selbst aus (`MindHands.qml`). Bei „Nur lesen“ lehnt sie ab, was sich das Modell ausgedacht hat, bei „Aus“ gibt es den Assistenten nicht. Ausschalten und Neustart fragen immer auf dem Bildschirm.
+- **LFM2.5 1.2B** behauptet mit Funktionen Dinge, die es nicht getan hat. Es bekommt deshalb keine, sondern die passenden Messwerte zur Frage dazu.
+- **Hören:** `pw-record` liefert den Ton, Silero erkennt Anfang und Ende, Parakeet schreibt mit. Auf den Namen („Hey Deck“, „Computer“) wartet ein kleines Modell mit etwa 3 Millionen Parametern. Bis der Name fällt, bleibt der Ton im Arbeitsspeicher und wird verworfen. Bei gesperrtem Bildschirm hört das Deck nicht zu.
+- **Sprechen:** `espeak-ng` aus Debian liefert die Lautschrift, eine Piper-Stimme spricht Satz für Satz, während das Modell noch schreibt.
+- **Prüfung:** `tests/mind.py` testet Regeln und Ablauf in der Simulation. `.github/workflows/mind.yml` stellt auf einem ARM-Rechner allen drei Modellen 18 deutsche Fragen und spricht über einen echten PipeWire-Server mit dem Deck (`tests/voice.sh`).
 
 ## Quellen
 
@@ -460,3 +474,4 @@ Ohne KI funktioniert alles andere unverändert. Ein lokales Modell auf einem PC 
 - Hangover: <https://github.com/AndreRH/hangover>
 - Steam für ARM64: <https://docs.armbian.com/software/steam/>, <https://github.com/armbian/configng/issues/941>
 - MCP in Claude Code: <https://code.claude.com/docs/en/mcp>
+- Gemma auf dem Pi 5, LiteRT-LM und llama.cpp im Vergleich: <https://www.raspberrypi.com/news/mastering-edge-ai-on-raspberry-pi-with-litert-and-gemma/>

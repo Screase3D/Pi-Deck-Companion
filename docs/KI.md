@@ -3,10 +3,22 @@
 ## Auf dem Deck
 
 1. „Programme“, „Entdecken“, „Werkzeuge“: Claude Code installieren. Ein Konto bei Claude mit Pro, Max oder einem anderen bezahlten Tarif ist nötig.
-2. „Assistent“, „Gespräch“, „Anmelden“: Es öffnet sich ein Terminal mit der Anmeldung von Claude Code.
+2. „Assistent“, „Claude“, „Anmelden“: Es öffnet sich ein Terminal mit der Anmeldung von Claude Code.
 3. Frage stellen. Will der Assistent etwas ändern, erscheint unten ein Vorschlag mit „Ablehnen“ und „Erlauben“.
 
 Unter „Befunde“ läuft die Prüfung auch ohne KI, und dort steht, was der Assistent darf.
+
+## Ohne Internet und ohne Konto
+
+„Assistent“, „Auf dem Deck“: ein Sprachmodell, das auf dem Pi selbst läuft.
+
+1. Modell laden. Empfohlen ist Gemma 4 E2B (2,6 GB). LFM2.5 1.2B ist schneller und kleiner, Gemma 4 E4B gründlicher und langsamer.
+2. Schreiben, was du wissen oder tun willst: „Gibt es Probleme mit dem Deck?“, „Installier VLC“, „Öffne Steam und sag mir in einer halben Stunde Bescheid“.
+3. Zum Sprechen auf derselben Seite unten „Laden“ (600 MB). Danach geht es mit dem Mikrofon-Knopf, mit Super und S oder über die Kachel „Sprechen“ im Schnellmenü. Wer mag, schaltet „Hey Deck“ oder „Computer“ ein, dann hört das Deck auf seinen Namen.
+
+Das Mikrofon eines Bluetooth-Lautsprechers funktioniert nur im Telefon-Modus. Solange das Deck zuhört, klingt Musik deshalb schlechter. Zum dauerhaften Zuhören ist ein USB-Mikrofon besser.
+
+Ein so kleines Modell irrt sich öfter als Claude. Für schwierige Fragen zum System ist Claude die bessere Wahl.
 
 ## Vom Handy aus
 

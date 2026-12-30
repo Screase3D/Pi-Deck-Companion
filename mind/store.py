@@ -110,7 +110,7 @@ LFM = """{{- bos_token -}}
 # the interface.
 MODELS = {
     "gemma-4-e2b": {
-        "name": "Gemma 4 E2B", "maker": "Google", "licence": "Apache 2.0", "memory": 2600, "fit": "best",
+        "name": "Gemma 4 E2B", "maker": "Google", "licence": "Apache 2.0", "memory": 1500, "fit": "best",
         "file": _hugging("litert-community/gemma-4-E2B-it-litert-lm", "9262660a1676eed6d0c477ab1a86344430854664", "gemma-4-E2B-it.litertlm",
                          "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c", 2588147712),
     },
@@ -120,7 +120,7 @@ MODELS = {
                          "36f7f0221bcc42c75291da1d7e3422901024a5b06b9bfa3c02d7feface04f70a", 736220768),
     },
     "gemma-4-e4b": {
-        "name": "Gemma 4 E4B", "maker": "Google", "licence": "Apache 2.0", "memory": 4000, "fit": "thorough",
+        "name": "Gemma 4 E4B", "maker": "Google", "licence": "Apache 2.0", "memory": 3100, "fit": "thorough",
         "file": _hugging("litert-community/gemma-4-E4B-it-litert-lm", "f7ad3343bd6ebc9607f4dc3bc4f2398bd5749bc5", "gemma-4-E4B-it.litertlm",
                          "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0", 3659530240),
     },
