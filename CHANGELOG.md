@@ -2,6 +2,21 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 1.9.3
+
+Ton über Bluetooth und Controller, die man wiedererkennt.
+
+**Ton**
+
+- Der Regler unter Einstellungen, Ton zeigt und ändert jetzt dieselbe Lautstärke wie das Schnellmenü. Bei Bluetooth-Lautsprechern sprang er bisher zurück
+- Nach dem Start ruft das Deck den Lautsprecher oder Kopfhörer vom letzten Mal selbst, einige Minuten lang. Wer ihn von Hand trennt, hat Ruhe, bis er ihn wieder verbindet
+- Neu: „Mikrofon testen“ nimmt fünf Sekunden auf, zeigt den Pegel und spielt die Aufnahme ab. Das geht auch mit dem Mikrofon in einem Bluetooth-Lautsprecher, der dabei kurz wie ein Telefon klingt
+
+**Controller**
+
+- Das Bild zeigt Form und Beschriftung passend zum verbundenen Gerät: Xbox, PlayStation, Nintendo oder Steam
+- Einstellungen, Controller zeigt dieses Bild bei jedem verbundenen Controller
+
 ## 1.9.2
 
 Wessen Arbeit in Pi-Deck steckt.

@@ -195,6 +195,9 @@ class Prefs : public QObject
     Q_PROPERTY(int restGlow MEMBER m_restGlow NOTIFY changed)
     /// It was switched off here, so it stays off after a restart.
     Q_PROPERTY(bool bluetoothOff MEMBER m_bluetoothOff NOTIFY changed)
+    /// Headphones or speaker that played last, by its path in BlueZ. Called
+    /// again after a start, `none` calls nobody.
+    Q_PROPERTY(QString bluetoothSound MEMBER m_bluetoothSound NOTIFY changed)
     /// Order of the programs there: `recent` or `name`. Pinned ones are first.
     Q_PROPERTY(QString startOrder MEMBER m_startOrder NOTIFY changed)
     /// Games and streams are among them, their ids begin with `game:`.
@@ -343,6 +346,7 @@ private:
     QString m_restTone = QStringLiteral("accent");
     int m_restGlow = 100;
     bool m_bluetoothOff = false;
+    QString m_bluetoothSound;
     QString m_startOrder = QStringLiteral("recent");
     QStringList m_pinned;
     QStringList m_tiles;

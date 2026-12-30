@@ -78,8 +78,11 @@ QtObject {
     readonly property var letters: ({
         xbox: { south: "A", east: "B", west: "X", north: "Y", l1: "LB", r1: "RB", l2: "LT", r2: "RT", select: qsTr("View"), start: qsTr("Menu") },
         playstation: { south: "✕", east: "○", west: "□", north: "△", l1: "L1", r1: "R1", l2: "L2", r2: "R2", select: "Create", start: "Options" },
-        nintendo: { south: "B", east: "A", west: "Y", north: "X", l1: "L", r1: "R", l2: "ZL", r2: "ZR", select: "−", start: "+" }
+        nintendo: { south: "B", east: "A", west: "Y", north: "X", l1: "L", r1: "R", l2: "ZL", r2: "ZR", select: "−", start: "+" },
+        steam: { south: "A", east: "B", west: "X", north: "Y", l1: "L1", r1: "R1", l2: "L2", r2: "R2", select: "⧉", start: "☰" }
     })
+    // Whose controllers look like this.
+    readonly property var makers: ({ xbox: "Xbox", playstation: "PlayStation", nintendo: "Nintendo", steam: "Steam" })
     function button(place: string, family: string): string {
         const letter = (letters[family] ?? letters.xbox)[place];
         if (letter !== undefined)

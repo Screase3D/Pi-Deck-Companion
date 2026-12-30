@@ -17,6 +17,7 @@ class BluetoothTest : public QObject
 
     Bluetooth *m_bluetooth = nullptr;
     QTemporaryDir m_home;
+    const QString speaker = u"/org/bluez/hci0/dev_AA_BB_CC_00_00_01"_s;
 
     static bool powered()
     {
@@ -54,6 +55,7 @@ private Q_SLOTS:
         qputenv("XDG_CONFIG_HOME", m_home.path().toUtf8());
         QVERIFY(powered());
         QVERIFY(Prefs::create(nullptr, nullptr)->setProperty("bluetoothOff", true));
+        Prefs::create(nullptr, nullptr)->setProperty("bluetoothSound", speaker);
         m_bluetooth = Bluetooth::create(nullptr, nullptr);
         QTRY_VERIFY(m_bluetooth->present());
         QTRY_VERIFY(!powered());
@@ -62,15 +64,34 @@ private Q_SLOTS:
         QTRY_VERIFY(powered());
         QVERIFY(m_bluetooth->on());
         QVERIFY(!Prefs::create(nullptr, nullptr)->property("bluetoothOff").toBool());
-        QTRY_COMPARE(m_bluetooth->devices().size(), 2);
+        QTRY_COMPARE(m_bluetooth->devices().size(), 4);
+    }
+
+    void callsTheSpeakerOfTheLastTime()
+    {
+        QSignalSpy arrived(m_bluetooth, &Bluetooth::arrived);
+        QSignalSpy failed(m_bluetooth, &Bluetooth::failed);
+        QTRY_VERIFY_WITH_TIMEOUT(find(u"Speaker"_s).value(u"connected"_s).toBool(), 8000);
+        QCOMPARE(arrived.size(), 1);
+        QVERIFY(!find(u"Other speaker"_s).value(u"connected"_s).toBool());
+        QVERIFY(failed.isEmpty());
+        // Sent away by hand, so it is not called again.
+        m_bluetooth->disconnectFrom(speaker);
+        QTRY_VERIFY(!find(u"Speaker"_s).value(u"connected"_s).toBool());
+        QCOMPARE(Prefs::create(nullptr, nullptr)->property("bluetoothSound").toString(), u"none"_s);
+        // Whoever is connected by hand is the next one.
+        m_bluetooth->connectTo(find(u"Other speaker"_s).value(u"path"_s).toString());
+        QTRY_VERIFY(find(u"Other speaker"_s).value(u"connected"_s).toBool());
+        QTRY_VERIFY(Prefs::create(nullptr, nullptr)->property("bluetoothSound").toString().endsWith("02"_L1));
+        m_bluetooth->disconnectFrom(find(u"Other speaker"_s).value(u"path"_s).toString());
+        QTRY_VERIFY(!find(u"Other speaker"_s).value(u"connected"_s).toBool());
     }
 
     void showsWhatIsKnownFirst()
     {
-        const auto first = m_bluetooth->devices().first().toMap();
-        QCOMPARE(first.value(u"name"_s), u"Pad"_s);
-        QVERIFY(first.value(u"known"_s).toBool() && !first.value(u"connected"_s).toBool());
+        QCOMPARE(m_bluetooth->devices().last().toMap().value(u"name"_s), u"Buds"_s);
         QVERIFY(!find(u"Buds"_s).value(u"known"_s).toBool());
+        QVERIFY(find(u"Pad"_s).value(u"known"_s).toBool() && !find(u"Pad"_s).value(u"connected"_s).toBool());
     }
 
     void connectsWhatIsKnown()

@@ -13,6 +13,7 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <algorithm>
+#include <array>
 #include <fcntl.h>
 #include <linux/rfkill.h>
 #include <unistd.h>
@@ -71,6 +72,16 @@ QString kindOf(const QVariantMap &device)
     return icon == "phone"_L1 ? u"phone"_s : u"bluetooth"_s;
 }
 
+bool plays(const QVariantMap &device)
+{
+    const auto kind = device.value(u"kind"_s);
+    return kind == u"sound"_s || kind == u"headphones"_s;
+}
+
+/// Milliseconds between two calls. The first one waits for the sound server,
+/// the later ones for a speaker that is switched on after the deck.
+constexpr std::array callAfter{3000, 7000, 15000, 30000, 60000, 120000};
+
 } // namespace
 
 Bluetooth *Bluetooth::create(QQmlEngine *, QJSEngine *)
@@ -87,6 +98,8 @@ Bluetooth::Bluetooth(QObject *parent)
     m_soon.setSingleShot(true);
     m_soon.setInterval(200);
     connect(&m_soon, &QTimer::timeout, this, &Bluetooth::look);
+    m_later.setSingleShot(true);
+    connect(&m_later, &QTimer::timeout, this, &Bluetooth::callBack);
     if (Session::isSimulated()) {
         m_adapter = u"/org/bluez/hci0"_s;
         m_on = true;
@@ -190,6 +203,10 @@ void Bluetooth::show(const ManagedObjects &objects)
         m_on = false;
         turn(false);
     }
+    if (std::exchange(m_awake, m_on) != m_on) {
+        m_calls = 0;
+        m_on ? m_later.start(callAfter.front()) : m_later.stop();
+    }
     Q_EMIT changed();
     compare();
 }
@@ -204,6 +221,13 @@ void Bluetooth::compare()
             continue;
         }
         here.insert(path, device);
+        if (plays(device) && (!m_here || !m_here->contains(path))) {
+            Prefs::create(nullptr, nullptr)->setProperty("bluetoothSound", path);
+            if (m_here) {
+                // One of them is enough.
+                m_later.stop();
+            }
+        }
         const int battery = device.value(u"battery"_s).toInt();
         if (battery > 25) {
             m_weak.removeAll(path);
@@ -359,6 +383,33 @@ void Bluetooth::reach(const QString &path, bool again)
          });
 }
 
+void Bluetooth::callBack()
+{
+    const auto last = Prefs::create(nullptr, nullptr)->property("bluetoothSound").toString();
+    for (const auto &one : std::as_const(m_devices)) {
+        const auto device = one.toMap();
+        const auto path = device.value(u"path"_s).toString();
+        // Nobody knows yet which one it was, so all of them are asked.
+        if (!plays(device) || !device.value(u"known"_s).toBool() || (!last.isEmpty() && path != last)) {
+            continue;
+        }
+        if (m_calls == 0) {
+            // Otherwise it may not come by itself.
+            set(path, deviceInterface, u"Trusted"_s, true);
+        } else if (device.value(u"connected"_s).toBool()) {
+            return;
+        }
+        // It may be here already, but without its sound. Nobody asked for
+        // this, so nobody hears about it if it fails.
+        if (!m_busy.contains(path)) {
+            call(path, deviceInterface, u"Connect"_s, {}, long_);
+        }
+    }
+    if (m_on && ++m_calls < int(callAfter.size())) {
+        m_later.start(callAfter[m_calls]);
+    }
+}
+
 void Bluetooth::finish(const QString &path, const QString &reason)
 {
     m_busy.removeAll(path);
@@ -375,6 +426,9 @@ void Bluetooth::finish(const QString &path, const QString &reason)
 
 void Bluetooth::disconnectFrom(const QString &path)
 {
+    if (auto *prefs = Prefs::create(nullptr, nullptr); prefs->property("bluetoothSound") == path) {
+        prefs->setProperty("bluetoothSound", u"none"_s);
+    }
     if (!Session::isSimulated()) {
         call(path, deviceInterface, u"Disconnect"_s, {}, usual, [this](const QDBusMessage &) { m_soon.start(); });
     }
@@ -382,6 +436,9 @@ void Bluetooth::disconnectFrom(const QString &path)
 
 void Bluetooth::forget(const QString &path)
 {
+    if (auto *prefs = Prefs::create(nullptr, nullptr); prefs->property("bluetoothSound") == path) {
+        prefs->setProperty("bluetoothSound", QString());
+    }
     if (!Session::isSimulated()) {
         call(m_adapter, adapterInterface, u"RemoveDevice"_s, {QVariant::fromValue(QDBusObjectPath(path))}, usual,
              [this](const QDBusMessage &) { m_soon.start(); });

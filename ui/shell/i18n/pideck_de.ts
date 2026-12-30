@@ -1595,6 +1595,10 @@
         <source>For which program?</source>
         <translation>Für welches Programm?</translation>
     </message>
+    <message>
+        <source>Layout as on %1</source>
+        <translation>Aufbau wie bei %1</translation>
+    </message>
 </context>
 <context>
     <name>Desk</name>
@@ -5314,6 +5318,65 @@
     <message>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>MicrophoneTest</name>
+    <message>
+        <source>Try the microphone</source>
+        <translation>Mikrofon testen</translation>
+    </message>
+    <message>
+        <source>One moment …</source>
+        <translation>Einen Moment …</translation>
+    </message>
+    <message>
+        <source>Say something</source>
+        <translation>Sag etwas</translation>
+    </message>
+    <message>
+        <source>The speaker changes back, then you hear yourself</source>
+        <translation>Der Lautsprecher schaltet zurück, dann hörst du dich</translation>
+    </message>
+    <message>
+        <source>This is how you sound</source>
+        <translation>So klingst du</translation>
+    </message>
+    <message>
+        <source>The microphone works</source>
+        <translation>Das Mikrofon funktioniert</translation>
+    </message>
+    <message>
+        <source>Something arrives, but it is very quiet. Turn it up above or go closer.</source>
+        <translation>Es kommt etwas an, aber sehr leise. Stell es oben lauter oder geh näher heran.</translation>
+    </message>
+    <message>
+        <source>Nothing arrives, not even noise. Choose another one above or connect it again.</source>
+        <translation>Es kommt nichts an, nicht einmal Rauschen. Wähl oben ein anderes oder verbinde es neu.</translation>
+    </message>
+    <message>
+        <source>No microphone could be opened</source>
+        <translation>Es ließ sich kein Mikrofon öffnen</translation>
+    </message>
+    <message>
+        <source>Five seconds, then you hear yourself. While it listens, the speaker sounds like a telephone.</source>
+        <translation>Fünf Sekunden, dann hörst du dich. Während der Aufnahme klingt der Lautsprecher wie ein Telefon.</translation>
+    </message>
+    <message>
+        <source>Five seconds, then you hear yourself</source>
+        <translation>Fünf Sekunden, dann hörst du dich</translation>
+    </message>
+    <message>
+        <source>Listen again</source>
+        <translation>Noch einmal anhören</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Aufnehmen</translation>
     </message>
 </context>
 <context>

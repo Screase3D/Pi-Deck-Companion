@@ -44,6 +44,7 @@ set(qml_files
     qml/controls/LaunchCover.qml
     qml/controls/LicenceBox.qml
     qml/controls/MenuBox.qml
+    qml/controls/MicrophoneTest.qml
     qml/controls/NewsBox.qml
     qml/controls/NoticeRow.qml
     qml/controls/Optimiser.qml
@@ -191,6 +192,7 @@ qt_add_qml_module(deckshell
         src/meter.cpp src/meter.h
         src/navigator.cpp src/navigator.h
         src/layouts.cpp src/layouts.h
+        src/microphone.cpp src/microphone.h
         src/mixer.cpp src/mixer.h
         src/network.cpp src/network.h
         src/pictures.cpp src/pictures.h

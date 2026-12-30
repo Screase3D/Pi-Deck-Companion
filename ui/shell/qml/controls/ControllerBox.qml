@@ -25,7 +25,7 @@ Item {
     function open(subject: string, title: string): void {
         box.subject = subject;
         box.title = title;
-        family = Controllers.devices[0]?.family ?? "xbox";
+        family = (Controllers.devices.find(d => d.name === title) ?? Controllers.devices[0])?.family ?? "xbox";
         selected = "";
         catching = false;
         Controllers.watching = true;

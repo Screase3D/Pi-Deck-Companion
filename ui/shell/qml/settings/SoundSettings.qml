@@ -8,7 +8,10 @@ Column {
 
     spacing: 8
     Component.onCompleted: Mixer.watching = true
-    Component.onDestruction: Mixer.watching = false
+    Component.onDestruction: {
+        Mixer.watching = false;
+        Microphone.stop();
+    }
 
     // Only as many rows as there are devices, so that a slider survives while
     // it is being moved.
@@ -42,6 +45,11 @@ Column {
 
     Devices { title: qsTr("Sound goes to"); entries: Mixer.outputs }
     Devices { title: qsTr("Sound comes from"); entries: Mixer.inputs }
+    MicrophoneTest {
+        width: parent.width
+        visible: Mixer.inputs.length > 0
+        source: Mixer.inputs.find(i => i.chosen) ?? null
+    }
     Devices { title: qsTr("Programs"); entries: Mixer.programs; choosable: false }
     DeckText {
         width: parent.width

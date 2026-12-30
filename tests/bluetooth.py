@@ -45,11 +45,14 @@ def main():
             time.sleep(0.05)
         mock = dbus.Interface(bus.get_object(BLUEZ, "/org/bluez"), BLUEZ + ".Mock")
         mock.AddAdapter("hci0", "deck")
-        for address, name in (("11:22:33:44:55:66", "Pad"), ("AA:BB:CC:DD:EE:FF", "Buds")):
+        for address, name in (("11:22:33:44:55:66", "Pad"), ("AA:BB:CC:DD:EE:FF", "Buds"),
+                              ("AA:BB:CC:00:00:01", "Speaker"), ("AA:BB:CC:00:00:02", "Other speaker")):
             path = mock.AddDevice("hci0", address, name)
             device = dbus.Interface(bus.get_object(BLUEZ, path), dbusmock.MOCK_IFACE)
             if name == "Pad":
                 device.UpdateProperties(BLUEZ + ".Device1", {"Paired": True})
+            elif "peaker" in name:
+                device.UpdateProperties(BLUEZ + ".Device1", {"Paired": True, "Icon": "audio-card", "Trusted": False})
         test = subprocess.Popen(sys.argv[1:])
         GLib.timeout_add(100, lambda: test.poll() is None or loop.quit())
         GLib.timeout_add_seconds(120, test.kill)
