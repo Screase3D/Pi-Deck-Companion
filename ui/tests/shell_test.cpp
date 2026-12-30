@@ -898,8 +898,10 @@ private Q_SLOTS:
         QCOMPARE(mind->phase(), u"listening"_s);
         QVERIFY(mind->spoken());
         QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
-        QCOMPARE(mind->question(), u"How warm is it?"_s);
-        QVERIFY(last().value(u"text"_s).toString().contains(u"degrees"_s));
+        // It speaks the language of the system.
+        const bool german = QLocale().language() == QLocale::German;
+        QCOMPARE(mind->question(), german ? u"Wie warm ist es?"_s : u"How warm is it?"_s);
+        QVERIFY(last().value(u"text"_s).toString().contains(german ? u"Grad"_s : u"degrees"_s));
 
         // Another model is fetched, chosen and removed.
         open("mind");
