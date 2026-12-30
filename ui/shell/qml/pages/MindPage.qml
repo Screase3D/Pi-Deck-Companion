@@ -141,7 +141,7 @@ Item {
             objectName: "models"
             anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12 }
             visible: page.part === "models"
-            height: 248
+            height: 236
             spacing: 10
             Repeater {
                 model: Mind.models
@@ -163,18 +163,18 @@ Item {
             spacing: 8
             ChoiceRow {
                 width: parent.width
-                height: 56
+                height: 54
                 label: qsTr("Stays in memory after the last question")
                 detail: Mind.loaded !== "" ? qsTr("%1 is awake and answers at once").arg(Mind.models.find(m => m.id === Mind.loaded)?.name ?? "") : qsTr("Asleep, the next question wakes it up")
                 options: [{ value: 10, label: qsTr("%1 min").arg(10) }, { value: 60, label: qsTr("1 h") }, { value: 0, label: qsTr("Always") }]
-                buttonHeight: 42
+                buttonHeight: 40
                 current: Prefs.mindKeep
                 onPicked: value => Prefs.mindKeep = value
             }
             SwitchRow {
                 objectName: "looksUp"
                 width: parent.width
-                height: 56
+                height: 54
                 label: qsTr("May look things up in the Wikipedia")
                 detail: qsTr("Knows more and errs less. Only the search term leaves the deck.")
                 on: Prefs.mindLooksUp

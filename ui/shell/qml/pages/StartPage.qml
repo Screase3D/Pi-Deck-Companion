@@ -7,7 +7,9 @@ Item {
     // Set by the host while this page is the open one.
     property bool shown: false
     signal openRequested(string id)
+    signal settingsRequested(string group)
     signal todayRequested
+    signal talkRequested
     signal moreRequested(var program)
     signal launchRequested(string id)
     property string chosen: Prefs.lastProgram
@@ -65,6 +67,21 @@ Item {
     }
     onChosenChanged: if (shown) hero.stir()
 
+    /// Where a line of the card leads to.
+    function lead(line: string): void {
+        switch (line) {
+        case "assistant": openRequested("mind"); break;
+        case "media": Player.playPause(); break;
+        case "timers": todayRequested(); break;
+        case "controller": settingsRequested("controller"); break;
+        case "findings": openRequested(Daemon.update.offered ? "updates" : "check"); break;
+        case "network": openRequested("network"); break;
+        case "memory": openRequested("processes"); break;
+        case "storage": openRequested("storage"); break;
+        case "power": openRequested("power"); break;
+        case "speaker": settingsRequested("bluetooth"); break;
+        }
+    }
     function start(): void {
         if (window && program.game && isOpen(program))
             Desk.activate(window.id);
@@ -188,8 +205,8 @@ Item {
         readonly property bool today: Prefs.startCard && Prefs.startCardKind === "today"
         visible: Prefs.startCard || page.problem !== ""
         anchors { right: parent.right; rightMargin: Theme.margin; bottom: hero.bottom; bottomMargin: 28 }
-        width: 300
-        height: statusColumn.height + 32
+        width: extra.visible ? 330 : 300
+        height: statusColumn.height + (extra.visible ? 24 : 32)
         radius: 12
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.94)
         border.color: page.problem ? Theme.error : Theme.line
@@ -198,7 +215,7 @@ Item {
             id: statusColumn
             x: 16; y: 16
             width: parent.width - 32
-            spacing: 14
+            spacing: 12
 
             DeckText {
                 width: parent.width
@@ -245,6 +262,36 @@ Item {
                 limits: [0.35, 0.6, 0.83]
             }
             ProfilePicker { width: parent.width; padding: 0; visible: !status.today }
+            Column {
+                id: extra
+                objectName: "startLines"
+                width: parent.width
+                visible: lines.shown.length > 0
+                spacing: 0
+                StartLines { id: lines }
+                // The seconds of a timer go on.
+                property date now: new Date()
+                Timer { interval: 1000; repeat: true; running: page.shown && lines.shown.includes("timers"); triggeredOnStart: true; onTriggered: extra.now = new Date() }
+                Rectangle { width: parent.width; height: 1; color: Theme.line }
+                Item { width: 1; height: 6 }
+                Repeater {
+                    model: lines.shown
+                    StartLine {
+                        required property string modelData
+                        objectName: "line-" + modelData
+                        width: extra.width
+                        icon: lines.icon(modelData)
+                        text: lines.text(modelData)
+                        value: lines.value(modelData, extra.now)
+                        share: lines.share(modelData)
+                        lively: lines.lively(modelData)
+                        deed: lines.deed(modelData)
+                        deedName: lines.deedName(modelData)
+                        onOpened: page.lead(modelData)
+                        onDone: modelData === "assistant" ? page.talkRequested() : Player.playPause()
+                    }
+                }
+            }
         }
     }
 

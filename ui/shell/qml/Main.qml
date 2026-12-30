@@ -936,6 +936,8 @@ Window {
             function onEntryChanged(): void { Qt.callLater(window.settleFocus); }
             function onOpenRequested(id: string): void { window.open(id); }
             function onTodayRequested(): void { today.open(); }
+            function onTalkRequested(): void { window.talk(); }
+            function onSettingsRequested(group: string): void { window.openSettings(group); }
             function onSetupRequested(): void { setup.active = true; }
             function onKeysRequested(): void { keysBox.open(); }
             function onLicencesRequested(): void { licenceBox.open(); }

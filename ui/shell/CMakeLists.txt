@@ -78,6 +78,8 @@ set(qml_files
     qml/controls/SignsBox.qml
     qml/controls/SketchBox.qml
     qml/controls/SpacesBox.qml
+    qml/controls/StartLine.qml
+    qml/controls/StartLines.qml
     qml/controls/StartTile.qml
     qml/controls/StoreCard.qml
     qml/controls/StoreSheet.qml

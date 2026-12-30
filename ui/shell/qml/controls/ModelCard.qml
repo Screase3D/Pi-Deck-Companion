@@ -47,8 +47,8 @@ Panel {
             font.pixelSize: 14
             color: Theme.quiet
             text: card.entry.fit === "best" ? qsTr("Good German, uses the tools of the deck reliably. About as fast as you read.")
-                : card.entry.fit === "quick" ? qsTr("Answers sooner and needs less memory, but knows less. It only understands plain orders, like \"Open Steam\".")
-                : qsTr("Knows and understands the most, for a deck with 8 GB. Takes its time, and is too big next to a game.")
+                : card.entry.fit === "quick" ? qsTr("Answers sooner, but knows less and only understands plain orders.")
+                : qsTr("Knows and understands the most, but takes its time. Not next to a game.")
         }
     }
     DeckText {

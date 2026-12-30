@@ -20,6 +20,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "mind"))
+import lookup  # noqa: E402
+import memory  # noqa: E402
 import quick  # noqa: E402
 import voice  # noqa: E402
 import words  # noqa: E402
@@ -90,6 +92,54 @@ def rules():
     check("switches off only after a question", ask("Schalte das Deck aus")[0] == [("power", {"do": "off"})])
     check("leaves real questions to the model", all(ask(t) is None for t in ("Warum ist es so laut?", "Was kannst du?", "Ist die Temperatur zu heiß?", "Erzähl mir einen Witz")))
     check("puts right what was misheard", quick.heard("Wie warn ist es? Warum ist mein Wählerin so langsam?") == "Wie warm ist es? Warum ist mein WLAN so langsam?")
+    # Everything that is switched, set and asked without a model.
+    full = FACTS | {"timers": [{"left": 500, "label": "Pizza"}], "alarm": "07:00", "weekday": 2, "notices": [{"title": "Update", "text": "3 Pakete"}],
+                    "days": [FACTS["weather"]["today"], FACTS["weather"]["tomorrow"], {"code": 0, "low": -2, "high": 3, "rain": 0}, {"code": 71, "low": -4, "high": 0, "rain": 60}]}
+
+    def acts(text):
+        known = quick.understand(text, full)
+        return known and known[0]
+
+    def says(text):
+        known = quick.understand(text, full)
+        return known[1] if known and not known[0] else None
+
+    for text, wanted in {
+        "Schalte das WLAN aus": [("switch", {"id": "wifi", "on": False})], "Nachtlicht an": [("switch", {"id": "night", "on": True})],
+        "dunkles Design": [("switch", {"id": "look", "on": False})], "Verbinde den Lautsprecher": [("connect", {"kind": "sound"})],
+        "Weck mich morgen um halb acht": [("alarm", {"on": True, "time": "07:30"})], "Weck mich in 20 Minuten": [("timer", {"seconds": 1200})],
+        "Stopp den Timer": [("timer-stop", {})], "Suche Lofi Musik auf YouTube": [("web", {"text": "Lofi Musik", "site": "youtube"})],
+        "Zeig mir meine Bilder": [("folder", {"name": "Pictures"})], "Nimm den Bildschirm auf": [("film", {"on": True})],
+        "Programme nebeneinander": [("windows", {"do": "split"})], "Mach lauter und öffne Steam": [("volume", {"by": 10}), ("open", {"name": "Steam"})],
+        "Merk dir, dass ich am Freitag zum Zahnarzt muss": [("memory-add", {"text": "Ich muss am Freitag zum Zahnarzt"})],
+        "Vergiss das mit dem Zahnarzt": [("memory-forget", {"text": "dem Zahnarzt"})], "Danke!": [("end", {})],
+        # Half of it would be worse than nothing.
+        "Mach lauter und schreib meiner Mutter": None, "Vergiss alles": [("page", {"id": "memory"})],
+    }.items():
+        check(f"obeys «{text}»", acts(text) == wanted, acts(text))
+    for text, wanted in {
+        "Was ist 17 mal 23?": "Das ist 391.", "Was ist 15 Prozent von 80": "Das ist 12.", "Wurzel aus 144": "Das ist 12.", "Wie lange läuft der Timer noch?": "Noch 8 Minuten für Pizza.",
+        "Wann klingelt der Wecker?": "Der Wecker klingelt um 07:00.", "Gibt es neue Mitteilungen?": "Update: 3 Pakete.",
+    }.items():
+        check(f"answers «{text}»", says(text) == wanted, says(text))
+    check("knows the weather of other days", says("Schneit es am Samstag?").startswith("Am Samstag gibt es Schnee") and says("Brauche ich morgen einen Regenschirm?").startswith("Ja, wahrscheinlich."))
+    questions = ["Warum regnet es?", "Was ist 5G?", "Wie warm ist es auf dem Mars?", "Welches Metall ist bei Raumtemperatur flüssig?", "Wie ist das Wetter in Berlin?", "Was sind 3 gute Filme?",
+                 "Wie lange kocht man Eier?", "Spiel etwas Musik", "Was gibt es Neues in der Welt?", "Übersetze ins Englische: Ich komme heute später nach Hause.", "Wer hat Faust geschrieben?"]
+    check("does not take other questions for its own", not any(quick.understand(q, full) for q in questions), [q for q in questions if quick.understand(q, full)])
+
+    os.environ["XDG_DATA_HOME"], before = tempfile.mkdtemp(), os.environ.get("XDG_DATA_HOME")
+    kept = memory.Memory()
+    check("remembers, but no passwords", [kept.add(t) for t in ("Meine Katze heißt Minka", "Ich mag Tee", "Mein Passwort ist 1234", "")] == ["", "", "memory-secret", "memory-empty"])
+    check("still knows it later, and nobody else can read it", [m["text"] for m in memory.Memory().all] == ["Meine Katze heißt Minka", "Ich mag Tee"] and os.stat(kept.path).st_mode & 0o77 == 0)
+    known = set()
+    check("tells the model once", "Minka" in kept.for_model("Hallo", known, True) and kept.for_model("Hallo", known, True) == "")
+    check("forgets what is meant", kept.forget("die Katze") == "Meine Katze heißt Minka" and kept.forget("das Auto") is None and len(memory.Memory().all) == 1)
+    if before is None:
+        del os.environ["XDG_DATA_HOME"]
+    else:
+        os.environ["XDG_DATA_HOME"] = before
+    check("reads the Wikipedia", lookup.read({"search": [{"title": "Tetris", "snippet": "ein <span class='x'>Tetris</span> &amp; mehr"}], "pages": [{"title": "Tetris", "extract": "Tetris ist\nein Spiel."}]})
+          == "Tetris: Tetris ist ein Spiel.\n… ein Tetris & mehr … (Tetris)" and "nothing" in lookup.read({}))
     check("knows what a German order sounds like", [quick.heard(t) for t in ("Halte das Deck in 10 Minuten aus.", "Merkt ihr, dass ihr Tee mag", "Warum ist mein Velan weg?")]
           == ["Schalte das Deck in 10 Minuten aus.", "Merk dir, dass ich Tee mag", "Warum ist mein WLAN weg?"])
     check("has its own words for the weather and the day", words.weather(FACTS["weather"]["tomorrow"], True, True) == "Morgen gibt es Regen, 2 bis 4 Grad, Regenwahrscheinlichkeit 80 Prozent."
@@ -126,6 +176,12 @@ def simulated(binaries):
     mind.until("phase", name="idle")
     words_, _ = mind.ask("Wie wird das Wetter morgen?")
     check("tells the weather", words_.startswith("Morgen gibt es Regen"), words_)
+    words_, seen = mind.ask("Merk dir, dass ich gern Tee trinke")
+    check("remembers", words_ == "Gemerkt." and any(n["say"] == "state" and n["memory"]["all"][0]["text"] == "Ich trinke gern Tee" for n in seen), seen[-3:])
+    words_, _ = mind.ask("Was weißt du über mich?")
+    check("tells what it remembers", "Ich trinke gern Tee" in words_ and "Zahnarzt" in words_, words_)
+    words_, _ = mind.ask("Merk dir mein Passwort: geheim")
+    check("does not want to know passwords", "Passwort-Manager" in words_, words_)
     mind.send("language", answers="en", hears="de")
     words_, _ = mind.ask("Wie warm ist es?")
     check("answers in the language it was told to", words_.startswith("The processor is at 48 degrees"), words_)

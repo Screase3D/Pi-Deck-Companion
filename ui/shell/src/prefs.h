@@ -188,6 +188,8 @@ class Prefs : public QObject
     Q_PROPERTY(qreal lockCut MEMBER m_lockCut NOTIFY changed)
     /// Card with readings on the start page.
     Q_PROPERTY(bool startCard MEMBER m_startCard NOTIFY changed)
+    /// The lines below that, see StartLines.qml. Empty for the usual ones.
+    Q_PROPERTY(QStringList startLines MEMBER m_startLines NOTIFY changed)
     /// What it shows: `values` or `today`.
     Q_PROPERTY(QString startCardKind MEMBER m_startCardKind NOTIFY changed)
     /// A clock instead of a dark screen while nobody uses the deck.
@@ -368,6 +370,7 @@ private:
     QString m_startOrder = QStringLiteral("recent");
     QStringList m_pinned;
     QStringList m_tiles;
+    QStringList m_startLines;
     QStringList m_waitingApps;
     QString m_controllerMaps;
     bool m_controllerMouse = true;

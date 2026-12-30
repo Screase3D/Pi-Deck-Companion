@@ -27,7 +27,9 @@ FORGET = 600
 # Questions that have to do with the readings, or with time and weather.
 FACTS = (r"warm|heiß|heiss|kalt|kühl|temperatur|lüfter|\blast\b|takt|[gm]hz|speicher|\bram\b|ssd|platz|watt|strom|profil|netz|wlan|grad|langsam|schnell|leistung"
          r"|geht es dir|geht’s|geht's|läuft|\bdeck\b|hot|cool|cold|temperature|fan\b|load|clock|memory|space|power|profile|network|wi-?fi|slow|fast|how are you|deck doing")
-TIMES = r"uhr\b|spät|zeit|datum|heute|morgen|gestern|\btag\b|jahr|monat|woche|wetter|regn?en?|schnee|sonne|draußen|time|date|today|tomorrow|yesterday|day|year|month|week|weather|rain|snow|sun|outside"
+TIMES = (r"\buhr\b|wie spät|uhrzeit|datum|welche[nr]? tag|wochentag|wie lange|wie viele (?:tage|wochen|monate|jahre)|welches jahr|bis (?:weihnachten|silvester|ostern|zum|zu)|in \w+ (?:tagen|wochen)"
+         r"|what time|which day|what day|\bdate\b|how long|how many (?:days|weeks|months|years)|what year")
+SKY = r"wetter|\bregn|regen|schnei|schnee|\bsonn(?:e|ig)\b|draußen|jacke|weather|\brain|snow|umbrella|outside|sunny"
 
 
 PROFILES = {"quiet": ("Leise", "Quiet"), "balanced": ("Balance", "Balanced"), "turbo": ("Turbo", "Turbo")}
@@ -197,6 +199,7 @@ class Mind:
                     parts.append(words.format(now[key]))
         if re.search(TIMES, text.lower()):
             parts.append(f"{now.get('date', '')} {now.get('time', '')}".strip())
+        if re.search(SKY, text.lower()):
             parts += [w for w in self.context.get("weather", {}).values() if w]
         return ", ".join(p for p in parts if p)
 

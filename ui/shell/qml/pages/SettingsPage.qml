@@ -341,6 +341,42 @@ Item {
                         Prefs.startCardKind = value;
                 }
             }
+            Panel {
+                width: parent.width
+                height: linesColumn.height + 28
+                visible: Prefs.startCard
+                Column {
+                    id: linesColumn
+                    x: 14; y: 14
+                    width: parent.width - 28
+                    spacing: 10
+                    StartLines { id: lines }
+                    Column {
+                        width: parent.width
+                        spacing: 2
+                        DeckText { width: parent.width; text: qsTr("Below it on the card"); font.pixelSize: 15; font.weight: Font.Medium }
+                        DeckText { width: parent.width; text: qsTr("The first %1 that have something to say. A touch leads there.").arg(lines.most); color: Theme.quiet; font.pixelSize: 13 }
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: lines.chosen.concat(Object.keys(lines.names).filter(id => !lines.chosen.includes(id)))
+                            QuickTile {
+                                required property string modelData
+                                objectName: "startLine-" + modelData
+                                width: (linesColumn.width - 4 * 8) / 5
+                                icon: lines.names[modelData].icon
+                                label: lines.names[modelData].label
+                                on: lines.chosen.includes(modelData)
+                                // An empty list means the usual ones.
+                                enabled: !on || lines.chosen.length > 1
+                                onToggled: Prefs.startLines = on ? lines.chosen.filter(id => id !== modelData) : lines.chosen.concat([modelData])
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     Component {

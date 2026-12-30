@@ -83,7 +83,7 @@ TOOLS = [
 
 LOOK_UP = _function("look_up", "Looks up a person, place, event or thing in the Wikipedia", term={"type": "string", "description": "one to four words, like the title of an article"})
 LOOK_RULE = """
-The user allows you to look things up. If a question is about a person, place, event, date or number and you are not completely sure, call look_up first and answer from what it says. Not for small talk, texts, sums or the deck."""
+The user allows you to look things up. If a question is about a person, place, event, date or number and you are not completely sure, call look_up first and answer from what it says. If the answer is not in there, say that you are not sure. Not for small talk, texts, sums or the deck."""
 
 # What only looks, with the tool of the deck behind it.
 LOOKS = {
@@ -183,8 +183,10 @@ class Brain:
         litert_lm.set_min_log_severity(litert_lm.LogSeverity.ERROR)
         cache = os.path.join(store.base(), "cache")
         os.makedirs(cache, exist_ok=True)
+        # Guessing ahead (MTP) would be there, but was no faster on Arm in our
+        # tests, and with it the models forgot to call their functions.
         self.engine = litert_lm.Engine(store.model_path(model), backend=litert_lm.Backend.CPU(thread_count=min(4, os.cpu_count() or 4)),
-                                       max_num_tokens=CONTEXT, cache_dir=cache, speculative_decoding_config=self._drafts(info))
+                                       max_num_tokens=CONTEXT, cache_dir=cache)
         self.template = info.get("template")
         self.first = None
         self.talk = None
@@ -220,13 +222,6 @@ class Brain:
                 return "Suggested, not done yet. The user has to decide on the screen."
             return text[:300]
         return "There is no such function."
-
-    def _drafts(self, info):
-        """Guessing ahead, if the model has learned that."""
-        if not info.get("drafts") or os.environ.get("PIDECK_DRAFTS") == "off":
-            return None
-        mode = self.lm.SpeculativeDecodingMode
-        return self.lm.SpeculativeDecodingConfig(mode=mode.ON if os.environ.get("PIDECK_DRAFTS") == "on" else mode.ADAPTIVE)
 
     def _tools(self):
         brain, base = self, self.lm.Tool
