@@ -74,7 +74,7 @@ def find(name, there=True, seconds=8):
                 device = evdev.InputDevice(path)
             except OSError:
                 continue
-            if device.name == name and "virtual" in os.path.realpath(f"/sys/class/input/{os.path.basename(path)}") and device.info.vendor in (0x28DE, 0):
+            if device.name == name and "virtual" in os.path.realpath(f"/sys/class/input/{os.path.basename(path)}") and device.info.vendor == 0x28DE:
                 if there:
                     return device
                 break

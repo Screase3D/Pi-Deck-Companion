@@ -476,7 +476,7 @@ fn controller(product: u16) -> Result<VirtualDevice> {
     Ok(device)
 }
 
-fn mouse() -> Result<VirtualDevice> {
+fn mouse(product: u16) -> Result<VirtualDevice> {
     let mut axes = AttributeSet::<RelativeAxisCode>::new();
     for code in [
         RelativeAxisCode::REL_X,
@@ -492,6 +492,7 @@ fn mouse() -> Result<VirtualDevice> {
     Ok(VirtualDevice::builder()
         .context("this user may not make a mouse")?
         .name(PADS_NAME)
+        .input_id(InputId::new(BusType::BUS_USB, VENDOR, product, 1))
         .with_keys(&keys)?
         .with_relative_axes(&axes)?
         .build()?)
@@ -523,7 +524,7 @@ impl Shown {
     fn new(product: u16) -> Result<Self> {
         Ok(Self {
             pad: controller(product)?,
-            mouse: mouse()?,
+            mouse: mouse(product)?,
             voice: Voice::default(),
             seen: Instant::now(),
             motions: [None; MOTIONS],
