@@ -45,6 +45,7 @@ pub struct AssistantStatus {
 /// See `hands::Report` of the daemon.
 #[derive(Deserialize, Serialize)]
 pub struct Report {
+    pub time: u64,
     pub startup_s: Option<f32>,
     pub findings: Vec<Finding>,
 }

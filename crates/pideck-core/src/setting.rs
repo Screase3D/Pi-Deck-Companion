@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::assistant::Level;
 use crate::boot::BootConfig;
 use crate::catalog::{AppState, Versions};
-use crate::health::Hidden;
+use crate::health::{Dismissal, Hidden};
 use crate::programs::{self, Bundle};
 use crate::services::{self, ServiceState};
 use crate::share::ShareState;
@@ -45,6 +45,8 @@ pub enum Setting {
     Tweak(TweakState),
     /// Whether a finding of the health check is shown.
     Hide(Hidden),
+    /// Deletes a finding until it happens again.
+    Dismiss(Dismissal),
     Hostname(String),
     Timezone(String),
     /// Language of the system, such as `de_DE.UTF-8`.
@@ -88,6 +90,7 @@ impl Setting {
             Self::Service(_) => "service",
             Self::Tweak(_) => "tweak",
             Self::Hide(_) => "hide",
+            Self::Dismiss(_) => "dismiss",
             Self::Hostname(_) => "hostname",
             Self::Timezone(_) => "timezone",
             Self::Language(_) => "language",
@@ -110,6 +113,7 @@ impl Setting {
             Self::Fan(FanSetting::Custom { curve }) => curve.validate(),
             Self::Boot(config) => config.validate(),
             Self::Hide(hidden) => hidden.validate(),
+            Self::Dismiss(dismissal) => dismissal.validate(),
             Self::Hostname(name) => host::check_hostname(name),
             Self::Timezone(zone) => host::check_timezone(zone),
             Self::Language(name) => host::check_language(name),

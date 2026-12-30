@@ -10,7 +10,7 @@ use crate::board::{Board, ClockControl, FanDevice, Sensors, SlowReading};
 use crate::boot::BootConfig;
 use crate::catalog::{AppState, Versions};
 use crate::curve::FanController;
-use crate::health::{self, Finding, Hidden, Situation};
+use crate::health::{self, Dismissal, Finding, Hidden, Situation};
 use crate::host::Host;
 use crate::journal::{Entry, Journal, Status};
 use crate::programs::Bundle;
@@ -288,14 +288,27 @@ impl Engine {
     }
 
     /// Compares readings, settings and facts with what a healthy deck shows.
-    pub fn check_health(&self, facts: &SystemFacts) -> Vec<Finding> {
-        health::check(&Situation {
+    pub fn check_health(&mut self, facts: &SystemFacts) -> Vec<Finding> {
+        let alerts = self.alerts();
+        let situation = Situation {
             snapshot: &self.snapshot,
             config: &self.config,
             boot: self.trials.saved(),
-            alerts: &self.alerts(),
+            alerts: &alerts,
             facts,
-        })
+        };
+        let found = health::check(&situation);
+        // Nothing the user has set, so it is not worth an entry.
+        let over = health::over(&situation);
+        if !over.is_empty() {
+            for id in &over {
+                self.config.dismissed.remove(id);
+            }
+            if let Err(e) = self.store.save(&self.config) {
+                tracing::warn!("cannot save the settings: {e}");
+            }
+        }
+        found
     }
 
     /// Earlier alerts, oldest first.
@@ -462,6 +475,10 @@ impl Engine {
                 id: wanted.id.clone(),
                 from: self.config.hidden.get(&wanted.id).copied(),
             }),
+            Setting::Dismiss(wanted) => Setting::Dismiss(Dismissal {
+                id: wanted.id.clone(),
+                gone: self.config.dismissed.get(&wanted.id).copied(),
+            }),
             Setting::Hostname(_) => Setting::Hostname(self.host.state().hostname),
             Setting::Timezone(_) => Setting::Timezone(self.host.state().timezone),
             Setting::Language(_) => Setting::Language(self.host.state().language),
@@ -510,6 +527,14 @@ impl Engine {
                     self.config.hidden.remove(id);
                 }
             },
+            Setting::Dismiss(Dismissal { id, gone }) => match gone {
+                Some(gone) => {
+                    self.config.dismissed.insert(id.clone(), *gone);
+                }
+                None => {
+                    self.config.dismissed.remove(id);
+                }
+            },
             // Kept elsewhere, not in the settings of the daemon.
             Setting::Service(_)
             | Setting::Tweak(_)
@@ -549,6 +574,7 @@ impl Engine {
             | Setting::UpdateCheck(_)
             | Setting::Assistant(_)
             | Setting::Hide(_)
+            | Setting::Dismiss(_)
             | Setting::WarnTemp(_) => Ok(()),
             Setting::Service(service) => self.services.set_enabled(&service.unit, service.enabled),
             Setting::Tweak(wanted) => {

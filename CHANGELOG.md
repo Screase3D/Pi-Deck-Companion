@@ -2,6 +2,29 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 2.3.0
+
+Die lokale KI spricht lauter, mit elf Stimmen zur Auswahl, und zeigt immer, was sie gerade tut. KI und Prüfungen sind klar getrennt.
+
+**Lokale KI** (früher „Auf dem Deck“)
+
+- **Lauter:** Gesprochene Antworten sind deutlich lauter als bisher. Unter „Sprechen“ gibt es die Stufen Leise, Normal und Laut
+- **Bluetooth-Lautsprecher mit Mikrofon** haben beim Zuhören eine eigene Lautstärke. Sie übernehmen jetzt die eingestellte
+- **Zehn weitere Stimmen** für Deutsch und Englisch, fünf Frauen und fünf Männer. Antippen spielt eine Hörprobe. Einmal laden, 129 MB
+- **Statuszeile** über dem Eingabefeld: schläft, lädt das Modell (mit Restzeit), öffnet das Mikrofon, hört zu, versteht, denkt nach, antwortet oder spricht. Jeder Schritt hat eigene Worte und eine eigene Farbe
+- **Rechte:** Was die lokale KI und Claude dürfen, steht jetzt bei der KI
+
+**System, Diagnose** (neu)
+
+- Befunde und Selbsttest sind eine Seite. Beides sind feste Prüfregeln, keine KI
+- **Befunde löschen:** einzeln oder alle. Sie kommen nur wieder, wenn es erneut passiert. Ausblenden gibt es weiterhin für alles, was du schon weißt
+- Eine Meldung über Hitze sagt, ob das Deck inzwischen wieder kühl ist
+- Die Prüfung läuft alle 30 Minuten und nach jeder Warnung von selbst, ein Punkt am Reiter „System“ zeigt Befunde an
+
+**Behoben**
+
+- Die Zeile „SSD“ auf der Startseite zeigte keinen freien Platz, und die KI kannte ihn nicht
+
 ## 2.2.0
 
 Der Fernzugriff im Browser bekommt mehr Auflösungen.

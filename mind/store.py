@@ -131,6 +131,13 @@ VOICES = {
     "de": _sherpa("tts-models", "vits-piper-de_DE-thorsten-medium.tar.bz2", "50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714", 67214254),
     "en": _sherpa("tts-models", "vits-piper-en_US-ljspeech-medium.tar.bz2", "3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba", 67169893),
 }
+# Ten more voices that speak both languages, all of them in one file. They have
+# no names, these are ours.
+CHOIR = _sherpa("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427", 128774318)
+SINGERS = {"ada": ("Ada", True), "mia": ("Mia", True), "clara": ("Clara", True), "lina": ("Lina", True), "nora": ("Nora", True),
+           "ben": ("Ben", False), "paul": ("Paul", False), "theo": ("Theo", False), "max": ("Max", False), "jonas": ("Jonas", False)}
+# Who speaks without them.
+FIRST = {"de": ("Thorsten", False), "en": ("Linda", True)}
 EARS = [
     _sherpa("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d", 488140948),
     _sherpa("asr-models", "silero_vad.onnx", "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", 643854),
@@ -178,16 +185,23 @@ def has_voice(language):
     return has_engine("voice") and all(os.path.exists(part_dir(p)) for p in EARS + [VOICES[language]])
 
 
+def has_choir():
+    return has_engine("voice") and os.path.exists(part_dir(CHOIR))
+
+
 def state(language):
     """What is there, for the interface."""
     def entry(key, model):
         return {"id": key, "name": model["name"], "maker": model["maker"], "licence": model["licence"], "fit": model["fit"],
                 "memory": model["memory"], "size": model["file"]["size"], "installed": has_model(key)}
     voice = EARS + [VOICES[language]]
+    choir = has_choir()
+    singers = [{"id": "", "name": FIRST[language][0], "woman": FIRST[language][1], "installed": has_voice(language)}]
+    singers += [{"id": key, "name": name, "woman": woman, "installed": choir} for key, (name, woman) in SINGERS.items()]
     return {
         "models": [entry(k, m) for k, m in MODELS.items()],
         "possible": engine_files("brain") is not None,
-        "voice": {"installed": has_voice(language), "possible": engine_files("voice") is not None, "parts": shutil.which("espeak-ng") is not None,
+        "voice": {"singers": singers, "choir": {"installed": choir, "size": CHOIR["size"]}, "installed": has_voice(language), "possible": engine_files("voice") is not None, "parts": shutil.which("espeak-ng") is not None,
                   "size": sum(p["size"] for p in voice if not os.path.exists(part_dir(p)))
                   + (0 if has_engine("voice") else sum(f["size"] for f in engine_files("voice") or []))},
     }
@@ -305,6 +319,10 @@ class Loader:
         self.engine("voice")
         for part in parts:
             self.part(part)
+
+    def choir(self):
+        self._room([CHOIR])
+        self.part(CHOIR)
 
 
 def remove_model(model):

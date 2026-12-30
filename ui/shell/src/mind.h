@@ -27,7 +27,9 @@ class Mind : public QObject
     /// Maps with `id`, `name`, `maker`, `licence`, `fit` (`best`, `quick` or
     /// `thorough`), `memory` in MB, `size` in bytes and `installed`.
     Q_PROPERTY(QVariantList models READ models NOTIFY stateChanged)
-    /// `installed`, `possible` and the `size` of what is missing.
+    /// `installed`, `possible` and the `size` of what is missing. `singers` are
+    /// maps with `id`, `name`, `woman` and `installed`, all but the first one
+    /// come with `choir`.
     Q_PROPERTY(QVariantMap voice READ voice NOTIFY stateChanged)
     /// What it has been asked to remember: `on`, and `all` with `id`, `text` and
     /// `day`, the newest first.
@@ -69,6 +71,9 @@ class Mind : public QObject
     Q_PROPERTY(bool looksUp READ looksUp WRITE setLooksUp NOTIFY modelChanged)
     /// Reads every answer aloud, not only those to spoken questions.
     Q_PROPERTY(bool aloud MEMBER m_aloud NOTIFY modelChanged)
+    /// Who reads aloud, and how loud, see Prefs.
+    Q_PROPERTY(QString singer READ singer WRITE setSinger NOTIFY modelChanged)
+    Q_PROPERTY(QString strength READ strength WRITE setStrength NOTIFY modelChanged)
     /// What it should know, see `quick.py` and `main.py`.
     Q_PROPERTY(QVariantMap facts READ facts WRITE setFacts NOTIFY factsChanged)
 
@@ -102,6 +107,10 @@ public:
     void setKeep(int minutes);
     bool looksUp() const { return m_looksUp; }
     void setLooksUp(bool looksUp);
+    QString singer() const { return m_singer; }
+    void setSinger(const QString &singer);
+    QString strength() const { return m_strength; }
+    void setStrength(const QString &strength);
     QVariantMap facts() const { return m_facts; }
     void setFacts(const QVariantMap &facts);
 
@@ -122,6 +131,10 @@ public:
     Q_INVOKABLE void clear();
     Q_INVOKABLE void fetchModel(const QString &id);
     Q_INVOKABLE void fetchVoice();
+    /// More voices to choose from.
+    Q_INVOKABLE void fetchChoir();
+    /// Lets one of `voice.singers` say something.
+    Q_INVOKABLE void tryOut(const QString &singer);
     Q_INVOKABLE void stopFetching();
     Q_INVOKABLE void removeModel(const QString &id);
     Q_INVOKABLE void removeVoice();
@@ -140,7 +153,7 @@ Q_SIGNALS:
     void factsChanged();
     /// It wants something only the interface can do.
     void wanted(int id, const QString &action, const QVariantMap &args);
-    /// Something is there now, `model` or `voice`.
+    /// Something is there now, `model`, `voice` or `choir`.
     void fetched(const QString &what, const QString &model);
     /// `offline`, `disk`, `damaged`, `microphone`, `no-model`, `no-voice` or
     /// `broken`.
@@ -152,6 +165,7 @@ private:
     /// The one it answers in, whatever has been chosen.
     QString spokenLanguage() const;
     void tellLanguage();
+    void tellSinger();
     void order(const QString &what, const QJsonObject &facts = {});
     void read();
     void take(const QJsonObject &news);
@@ -186,6 +200,8 @@ private:
     QString m_name;
     QString m_language;
     QString m_hears;
+    QString m_singer;
+    QString m_strength = QStringLiteral("normal");
     bool m_aloud = false;
     QVariantMap m_facts;
 };

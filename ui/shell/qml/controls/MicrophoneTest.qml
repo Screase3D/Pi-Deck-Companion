@@ -42,7 +42,7 @@ Panel {
             switch (Microphone.verdict) {
             case "good": return qsTr("The microphone works, you are loud enough");
             case "quiet": return test.raisable ? qsTr("It works, but it is very quiet: %1 dB. Turn it up, then say something again.").arg(Microphone.decibels)
-                                               : qsTr("Very quiet, %1 dB, although it is turned up all the way. Go closer. The assistant evens out the rest.").arg(Microphone.decibels);
+                                               : qsTr("Very quiet, %1 dB, although it is turned up all the way. Go closer. The local AI evens out the rest.").arg(Microphone.decibels);
             case "nothing": return qsTr("Nothing arrives, not even noise. Choose another one above or connect it again.");
             case "missing": return qsTr("No microphone could be opened");
             }

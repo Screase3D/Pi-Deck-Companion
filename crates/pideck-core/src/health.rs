@@ -40,15 +40,58 @@ pub struct Hidden {
 
 impl Hidden {
     pub fn validate(&self) -> Result<()> {
-        let plain = !self.id.is_empty()
-            && self.id.len() < 300
-            && self.id.chars().all(|c| c.is_ascii_graphic() || c == ' ');
-        if plain {
-            Ok(())
-        } else {
-            Err(Error::invalid("not the id of a finding"))
-        }
+        check_id(&self.id)
     }
+}
+
+/// A finding the user has seen and deleted.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Gone {
+    /// Milliseconds since the Unix epoch. What happens later is news.
+    pub time: u64,
+    /// Something worse is news as well.
+    pub severity: Severity,
+}
+
+/// Deletes a finding, or brings it back.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Dismissal {
+    /// `Finding::id`
+    pub id: String,
+    pub gone: Option<Gone>,
+}
+
+impl Dismissal {
+    pub fn validate(&self) -> Result<()> {
+        check_id(&self.id)
+    }
+}
+
+fn check_id(id: &str) -> Result<()> {
+    let plain =
+        !id.is_empty() && id.len() < 300 && id.chars().all(|c| c.is_ascii_graphic() || c == ' ');
+    if plain {
+        Ok(())
+    } else {
+        Err(Error::invalid("not the id of a finding"))
+    }
+}
+
+/// These have happened at some time. Everything else is how things are.
+const EVENTS: [&str; 7] = [
+    "under-voltage",
+    "usb-current",
+    "heat",
+    "ssd-errors",
+    "card-errors",
+    "out-of-memory",
+    "hard-off",
+];
+/// Longer than any of them is remembered.
+const FORGOTTEN: u64 = 8 * DAY_MS;
+
+fn is_event(id: &str) -> bool {
+    EVENTS.contains(&id.split(':').next().unwrap_or(id))
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -107,14 +150,70 @@ fn set(setting: Setting) -> Option<Request> {
     Some(Request::Set { setting })
 }
 
-/// The most urgent ones first.
-pub fn check(s: &Situation) -> Vec<Finding> {
+impl Situation<'_> {
+    fn started(&self) -> u64 {
+        let up = self.snapshot.uptime_s.saturating_mul(1000);
+        self.snapshot.time.saturating_sub(up)
+    }
+
+    /// From when on events count for the finding with this id.
+    fn since(&self, id: &str, span: u64) -> u64 {
+        let gone = self.config.dismissed.get(id).map_or(0, |g| g.time + 1);
+        self.snapshot.time.saturating_sub(span).max(gone)
+    }
+
+    /// The firmware remembers something until the next start, but not when it
+    /// was.
+    fn still_counts(&self, kind: &str) -> bool {
+        let gone = self.config.dismissed.get(kind);
+        gone.is_none_or(|g| g.time < self.started())
+    }
+
+    /// What the kernel has said about this.
+    fn kernel(&self, kind: &str, words: &[&str]) -> usize {
+        let since = self.since(kind, u64::MAX);
+        let lines = self.facts.kernel.iter().filter(|line| line.time >= since);
+        lines
+            .filter(|line| {
+                let line = line.text.to_lowercase();
+                words
+                    .iter()
+                    .all(|w| w.split('|').any(|one| line.contains(one)))
+            })
+            .count()
+    }
+}
+
+/// What has been deleted and is over, so that it is news the next time. What
+/// is only an event keeps the time until nobody would count it any more.
+pub fn over(s: &Situation) -> Vec<String> {
+    let there: Vec<String> = everything(s).into_iter().map(|f| f.id).collect();
+    let old = |gone: &Gone| gone.time + FORGOTTEN < s.snapshot.time;
+    let over = |(id, gone): &(&String, &Gone)| {
+        old(gone) || !is_event(id) && (gone.time < s.started() || !there.contains(id))
+    };
+    let all = s.config.dismissed.iter().filter(over);
+    all.map(|(id, _)| id.clone()).collect()
+}
+
+fn everything(s: &Situation) -> Vec<Finding> {
     let mut found = Vec::new();
     power(s, &mut found);
     heat(s, &mut found);
     storage(s, &mut found);
     system(s, &mut found);
     upkeep(s, &mut found);
+    found
+}
+
+/// The most urgent ones first.
+pub fn check(s: &Situation) -> Vec<Finding> {
+    let mut found = everything(s);
+    found.retain(|one| {
+        let gone = s.config.dismissed.get(&one.id);
+        // For an event, only what has happened since then was counted.
+        gone.is_none_or(|g| is_event(&one.id) || one.severity < g.severity || g.time < s.started())
+    });
     for one in &mut found {
         // Something that got worse shows up again.
         one.hidden = s
@@ -127,8 +226,7 @@ pub fn check(s: &Situation) -> Vec<Finding> {
     found
 }
 
-fn recent(s: &Situation, kind: AlertKind) -> usize {
-    let since = s.snapshot.time.saturating_sub(DAY_MS);
+fn recent(s: &Situation, kind: AlertKind, since: u64) -> usize {
     s.alerts
         .iter()
         .filter(|a| a.kind == kind && a.time >= since)
@@ -137,8 +235,9 @@ fn recent(s: &Situation, kind: AlertKind) -> usize {
 
 fn power(s: &Situation, found: &mut Vec<Finding>) {
     let throttle = s.snapshot.throttle.unwrap_or_default();
-    let count = recent(s, AlertKind::UnderVoltage);
-    if throttle.under_voltage || throttle.under_voltage_seen || count > 0 {
+    let count = recent(s, AlertKind::UnderVoltage, s.since("under-voltage", DAY_MS));
+    let seen = throttle.under_voltage_seen && s.still_counts("under-voltage");
+    if throttle.under_voltage || seen || count > 0 {
         // Better cable or supply is what really helps.
         let remedy = match s.config.profile {
             Profile::Turbo => set(Setting::Profile(Profile::Balanced)),
@@ -157,7 +256,7 @@ fn power(s: &Situation, found: &mut Vec<Finding>) {
             .remedy(remedy),
         );
     }
-    if s.facts.kernel.iter().any(|l| l.contains("over-current")) {
+    if s.kernel("usb-current", &["over-current"]) > 0 {
         found.push(finding(
             "usb-current",
             Severity::Problem,
@@ -169,16 +268,20 @@ fn power(s: &Situation, found: &mut Vec<Finding>) {
 
 fn heat(s: &Situation, found: &mut Vec<Finding>) {
     let throttle = s.snapshot.throttle.unwrap_or_default();
+    let since = s.since("heat", DAY_MS);
+    let now = s.snapshot.temp_c;
     let hottest = s
         .alerts
         .iter()
-        .filter(|a| a.kind != AlertKind::UnderVoltage)
-        .filter(|a| a.time >= s.snapshot.time.saturating_sub(DAY_MS))
+        .filter(|a| a.kind != AlertKind::UnderVoltage && a.time >= since)
         .filter_map(|a| a.temp_c)
-        .chain(s.snapshot.temp_c)
+        .chain(now)
         .fold(0.0, f32::max);
-    let slowed = throttle.throttled || throttle.soft_limit || recent(s, AlertKind::Throttled) > 0;
-    if hottest >= 78.0 || recent(s, AlertKind::Hot) > 0 || slowed {
+    let slows = throttle.throttled || throttle.soft_limit;
+    let slowed = slows || recent(s, AlertKind::Throttled, since) > 0;
+    if hottest >= 78.0 || recent(s, AlertKind::Hot, since) > 0 || slowed {
+        // Hot for a while in a game, and fine again.
+        let over = !slows && now.is_some_and(|t| t < 70.0);
         let cool = FanCurve::cool();
         let already = matches!(&s.config.fan, FanSetting::Custom { curve } if *curve == cool);
         found.push(
@@ -189,10 +292,15 @@ fn heat(s: &Situation, found: &mut Vec<Finding>) {
                 } else {
                     Severity::Warning
                 },
-                json!({"temp": hottest.round(), "slowed": slowed, "cool": already}),
+                json!({
+                    "temp": hottest.round(), "slowed": slowed, "cool": already,
+                    "over": over, "now": now.map(f32::round),
+                }),
                 format!(
-                    "The deck reached {hottest:.0} °C in the last day{}.",
-                    if slowed { " and slowed down" } else { "" }
+                    "The deck reached {hottest:.0} °C in the last day{}{}.",
+                    if slowed { " and slowed down" } else { "" },
+                    now.filter(|_| over)
+                        .map_or(String::new(), |t| format!(", now it is at {t:.0} °C again"))
                 ),
             )
             .remedy(if s.snapshot.fan.present && !already {
@@ -241,19 +349,7 @@ fn storage(s: &Situation, found: &mut Vec<Finding>) {
             );
         }
     }
-    let troubled = |words: &[&str]| {
-        s.facts
-            .kernel
-            .iter()
-            .filter(|line| {
-                let line = line.to_lowercase();
-                words
-                    .iter()
-                    .all(|w| w.split('|').any(|one| line.contains(one)))
-            })
-            .count()
-    };
-    let nvme = troubled(&["nvme|pcieport", "timeout|error|reset"]);
+    let nvme = s.kernel("ssd-errors", &["nvme|pcieport", "timeout|error|reset"]);
     if nvme > 0 {
         let calmer = BootConfig {
             pcie_gen3: false,
@@ -273,7 +369,7 @@ fn storage(s: &Situation, found: &mut Vec<Finding>) {
             ),
         );
     }
-    let card = troubled(&["mmc|mmcblk", "error|timeout"]);
+    let card = s.kernel("card-errors", &["mmc|mmcblk", "error|timeout"]);
     if card > 0 {
         found.push(finding(
             "card-errors",
@@ -349,13 +445,12 @@ fn system(s: &Situation, found: &mut Vec<Finding>) {
             ),
         ));
     }
-    let killed = s
-        .facts
-        .kernel
-        .iter()
-        .rev()
-        .find(|l| l.contains("Out of memory: Killed process"))
-        .and_then(|l| Some(l.split_once('(')?.1.split_once(')')?.0.to_owned()));
+    let killed = s.facts.kernel.iter().rev().find_map(|line| {
+        let (_, rest) = line.text.split_once("Out of memory: Killed process")?;
+        let name = rest.split_once('(')?.1.split_once(')')?.0;
+        let since = s.since(&format!("out-of-memory:{name}"), u64::MAX);
+        (line.time >= since).then(|| name.to_owned())
+    });
     if let Some(name) = killed {
         found.push(finding(
             "out-of-memory",
@@ -440,7 +535,7 @@ fn upkeep(s: &Situation, found: &mut Vec<Finding>) {
                 .into(),
         ));
     }
-    let since = s.snapshot.time.saturating_sub(7 * DAY_MS);
+    let since = s.since("hard-off", 7 * DAY_MS);
     let count = seen
         .hard_stops
         .iter()
@@ -542,9 +637,16 @@ fn upkeep(s: &Situation, found: &mut Vec<Finding>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::services::{FailedUnit, StartTime};
+    use crate::services::{FailedUnit, KernelLine, StartTime};
     use crate::snapshot::{Disk, Fan, Ssd, Throttle};
     use crate::upkeep::Upkeep;
+
+    fn said(text: &str) -> KernelLine {
+        KernelLine {
+            time: 10 * DAY_MS - 60_000,
+            text: text.into(),
+        }
+    }
 
     fn calm() -> Snapshot {
         Snapshot {
@@ -754,8 +856,8 @@ mod tests {
                 enabled: true,
             }],
             kernel: vec![
-                "nvme nvme0: I/O tag 12 QID 3 timeout, aborting".into(),
-                "Out of memory: Killed process 812 (chrome) total-vm:1kB".into(),
+                said("nvme nvme0: I/O tag 12 QID 3 timeout, aborting"),
+                said("Out of memory: Killed process 812 (chrome) total-vm:1kB"),
             ],
             ..SystemFacts::default()
         };
@@ -792,5 +894,108 @@ mod tests {
                 config: BootConfig::default()
             })
         );
+    }
+
+    /// What is found with these deletions, and which of them are over.
+    fn after(
+        snapshot: &Snapshot,
+        alerts: &[Alert],
+        facts: &SystemFacts,
+        dismissed: &[(&str, u64, Severity)],
+    ) -> (Vec<String>, Vec<String>) {
+        let mut config = Config::default();
+        for (id, time, severity) in dismissed {
+            let (time, severity) = (*time, *severity);
+            config
+                .dismissed
+                .insert((*id).into(), Gone { time, severity });
+        }
+        let s = Situation {
+            snapshot,
+            config: &config,
+            boot: BootConfig::default(),
+            alerts,
+            facts,
+        };
+        (check(&s).into_iter().map(|f| f.id).collect(), over(&s))
+    }
+
+    #[test]
+    fn a_deleted_event_is_only_news_when_it_happens_again() {
+        let now = 10 * DAY_MS;
+        let hot = |time| Alert {
+            time,
+            kind: AlertKind::Hot,
+            temp_c: Some(82.0),
+        };
+        let none = SystemFacts::default();
+        let look =
+            |alerts: &[Alert], gone: &[(&str, u64, Severity)]| after(&calm(), alerts, &none, gone);
+        let early = [hot(now - 7_200_000)];
+        assert_eq!(look(&early, &[]).0, ["heat"]);
+        let gone = [("heat", now - 3_600_000, Severity::Warning)];
+        assert_eq!(look(&early, &gone), (vec![], vec![]));
+        let again = [early[0], hot(now - 60_000)];
+        assert_eq!(look(&again, &gone).0, ["heat"]);
+        // Nobody counts the first one any more, so it can be forgotten.
+        let old = [("heat", now - 9 * DAY_MS, Severity::Warning)];
+        assert_eq!(look(&[], &old).1, ["heat"]);
+        // It is hot right now.
+        let burning = Snapshot {
+            temp_c: Some(81.0),
+            ..calm()
+        };
+        assert_eq!(after(&burning, &[], &none, &gone).0, ["heat"]);
+
+        let facts = SystemFacts {
+            kernel: vec![said("nvme nvme0: I/O timeout, aborting")],
+            ..SystemFacts::default()
+        };
+        let before = [("ssd-errors", now - 120_000, Severity::Problem)];
+        assert_eq!(after(&calm(), &[], &facts, &before).0, ["ssd-errors"]);
+        let since = [("ssd-errors", now - 30_000, Severity::Problem)];
+        assert_eq!(after(&calm(), &[], &facts, &since).0, [""; 0]);
+    }
+
+    #[test]
+    fn a_deleted_state_comes_back_worse_or_with_the_next_start() {
+        let now = 10 * DAY_MS;
+        let disk = |free_gb| Snapshot {
+            disk: Some(Disk {
+                total_gb: 100.0,
+                free_gb,
+            }),
+            ..calm()
+        };
+        let none = SystemFacts::default();
+        let gone = [("disk-full", now - 60_000, Severity::Warning)];
+        assert_eq!(after(&disk(8.0), &[], &none, &gone), (vec![], vec![]));
+        assert_eq!(after(&disk(1.0), &[], &none, &gone).0, ["disk-full"]);
+        // There was room in between, so the next time is news.
+        assert_eq!(after(&disk(50.0), &[], &none, &gone).1, ["disk-full"]);
+        // The deck is on for an hour.
+        let before = [("disk-full", now - 7_200_000, Severity::Warning)];
+        let (found, over) = after(&disk(8.0), &[], &none, &before);
+        assert_eq!(found, ["disk-full"]);
+        assert_eq!(over, ["disk-full"]);
+    }
+
+    #[test]
+    fn heat_that_is_over_says_so() {
+        let alerts = [Alert {
+            time: 10 * DAY_MS - 3_600_000,
+            kind: AlertKind::Hot,
+            temp_c: Some(82.0),
+        }];
+        let found = check(&Situation {
+            snapshot: &calm(),
+            config: &Config::default(),
+            boot: BootConfig::default(),
+            alerts: &alerts,
+            facts: &SystemFacts::default(),
+        });
+        assert_eq!(found[0].args["over"], true);
+        assert_eq!(found[0].args["now"], 50.0);
+        assert!(found[0].text.contains("now it is at 50 °C again"));
     }
 }

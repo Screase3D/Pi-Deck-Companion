@@ -1,16 +1,18 @@
-# Der Assistent
+# KI auf dem Deck
 
-## Auf dem Deck
+Im Bereich „KI“ (Sprechblase oben rechts) stehen zwei Dinge: die lokale KI und Claude. Die Seite „System“, „Diagnose“ hat damit nichts zu tun. Dort prüft das Deck sich selbst nach festen Regeln, auch wenn jede KI ausgeschaltet ist.
+
+## Claude
 
 1. „Programme“, „Entdecken“, „Werkzeuge“: Claude Code installieren. Ein Konto bei Claude mit Pro, Max oder einem anderen bezahlten Tarif ist nötig.
-2. „Assistent“, „Claude“, „Anmelden“: Es öffnet sich ein Terminal mit der Anmeldung von Claude Code.
+2. „KI“, „Claude“, „Anmelden“: Es öffnet sich ein Terminal mit der Anmeldung von Claude Code.
 3. Frage stellen. Will der Assistent etwas ändern, erscheint unten ein Vorschlag mit „Ablehnen“ und „Erlauben“.
 
-Unter „Befunde“ läuft die Prüfung auch ohne KI, und dort steht, was der Assistent darf.
+Was Claude und die lokale KI dürfen, steht unter „Lokale KI“, Knopf mit den Reglern, „Rechte“.
 
-## Ohne Internet und ohne Konto
+## Lokale KI, ohne Internet und ohne Konto
 
-„Assistent“, „Auf dem Deck“: ein Sprachmodell, das auf dem Pi selbst läuft.
+„KI“, „Lokale KI“: ein Sprachmodell, das auf dem Pi selbst läuft.
 
 1. Modell laden. Empfohlen ist Gemma 4 E2B (2,6 GB). LFM2.5 1.2B ist schneller und kleiner, Gemma 4 E4B gründlicher und langsamer.
 2. Schreiben, was du wissen oder tun willst: „Gibt es Probleme mit dem Deck?“, „Installier VLC“, „Öffne Steam und sag mir in einer halben Stunde Bescheid“.
@@ -19,10 +21,13 @@ Unter „Befunde“ läuft die Prüfung auch ohne KI, und dort steht, was der As
 Dort findest du auch:
 
 - **Gedächtnis:** „Merk dir, dass …“ und „Vergiss …“, dazu die Liste zum Löschen. Es bleibt auf dem Deck.
+- **Stimme:** Unter „Sprechen“ wählst du, wer antwortet und wie laut. Zehn weitere Stimmen für Deutsch und Englisch kommen mit einem Download von 129 MB. Eine antippen, und sie stellt sich vor.
 - **Befehle:** alles, was ohne Nachdenken geht, zum Antippen.
 - **Nachschlagen:** Unter „Modelle“ erlaubst du die Suche in der Wikipedia. Dann weiß es mehr, und nur der Suchbegriff verlässt das Deck.
 
 Welche Sprache du sprichst und in welcher das Deck antwortet, stellst du dort getrennt ein, unabhängig von der Sprache der Oberfläche. Mit fester Sprache versteht es mehr.
+
+Die Zeile über dem Eingabefeld sagt immer, was die KI gerade tut: Modell laden, Mikrofon öffnen, zuhören, verstehen, nachdenken, antworten oder sprechen.
 
 Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein.
 
@@ -34,7 +39,7 @@ Ein so kleines Modell irrt sich öfter als Claude. Für schwierige Fragen zum Sy
 
 So hilft Claude live auf dem Deck, während du woanders sitzt, zum Beispiel wenn die Oberfläche selbst nicht mehr startet.
 
-1. Auf dem Deck „System“, „Einstellungen“, „Assistent“, „Sitzung starten“. Über SSH geht dasselbe mit `pideckctl ai remote`.
+1. Auf dem Deck „Einstellungen“, „KI“, „Sitzung starten“. Über SSH geht dasselbe mit `pideckctl ai remote`.
 2. Beim ersten Mal fragt Claude Code, ob es dem Ordner vertrauen und die Fernsteuerung einschalten soll. Beides mit `y` bestätigen.
 3. In der Claude-App den Code-Bereich öffnen, dort steht die Sitzung. Alternativ den QR-Code scannen, den die Leertaste im Terminal zeigt.
 

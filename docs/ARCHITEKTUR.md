@@ -209,7 +209,7 @@ Der Dienst warnt, wenn die Temperatur fünf Sekunden über der eingestellten Gre
 Der Selbsttest beantwortet, was auf diesem Deck wirklich geht. Er hat zwei Hälften:
 
 - **Der Dienst** (`crates/pideck-core/src/selftest.rs`, `crates/pideckd/src/selftest.rs`) kennt 18 Punkte. Über D-Bus kommt nur der Name eines Punktes. Die Antwort besteht aus Ergebnis (`passed`, `doubt`, `failed`, `skipped`), Messwerten und einem Grund als Kennung. Die Regeln dazu sind reine Funktionen mit Tests, das Messen sitzt im Dienst.
-- **Die Oberfläche** (`exam.*`, `SelfTestPage.qml`, `ExamBox.qml`) prüft, was ohne Bildschirm nicht geht: Grafik, Flüssigkeit, Bildrand, Farben, Touch, Tasten, Ton und Kamera. Wo nur ein Mensch es sehen oder hören kann, fragt sie.
+- **Die Oberfläche** (`exam.*`, `SelfTest.qml`, `ExamBox.qml`) prüft, was ohne Bildschirm nicht geht: Grafik, Flüssigkeit, Bildrand, Farben, Touch, Tasten, Ton und Kamera. Wo nur ein Mensch es sehen oder hören kann, fragt sie.
 
 Dauerhaft ändert der Test nichts. Der Lüfter läuft kurz voll und dann langsam, was von selbst nach zwölf Sekunden endet, und über 80 °C gilt weiter die Notregel. „Ändern und zurück“ schaltet das Profil um und nimmt das über das Journal zurück. Ob ein Probestart hier schon einmal geklappt hat, steht im Verlauf, neu gestartet wird für den Test nicht.
 
@@ -423,7 +423,10 @@ Boards kommen aus `/dev/serial/by-id`, ihren Namen nennt der USB-Eintrag. Der se
 
 Drei Teile, die unabhängig voneinander nützen:
 
-1. **Befunde:** `pideckd` sucht mit festen Regeln nach den üblichen Problemen (`crates/pideck-core/src/health.rs`) und kennt zu den meisten eine Abhilfe. Läuft ohne KI. Was der Nutzer ausblendet, merkt sich der Dienst mit der Schwere, wird es schlimmer, erscheint es wieder. Der Assistent sieht es als `hidden` und spricht es von sich aus nicht an, ausblenden darf er selbst nichts.
+1. **Befunde:** `pideckd` sucht mit festen Regeln nach den üblichen Problemen (`crates/pideck-core/src/health.rs`) und kennt zu den meisten eine Abhilfe. Läuft ohne KI. Die Oberfläche zeigt sie mit dem Selbsttest auf der Seite „Diagnose“ beim System, getrennt vom Bereich „KI“.
+   - **Ausblenden:** Der Dienst merkt sich die Schwere, wird es schlimmer, erscheint der Befund wieder. Die KI sieht ihn als `hidden` und spricht ihn von sich aus nicht an.
+   - **Löschen** (`Setting::Dismiss`): Der Dienst merkt sich die Zeit der Prüfung. Bei Ereignissen (Hitze, Unterspannung, Kernelmeldungen, hartes Ausschalten) zählt danach nur, was später passiert ist. Ein Zustand wie ein voller Speicher erscheint wieder, wenn er schlimmer wird, wenn er zwischendurch behoben war oder nach dem nächsten Start.
+   - Beides steht im Verlauf und lässt sich zurücknehmen. Die KI darf es nicht selbst tun.
 2. **MCP-Server:** `pideckctl mcp` bietet einem Assistenten Werkzeuge an, auf Standardein- und -ausgabe und mit den Rechten des Benutzers. Es ist ein Unterbefehl statt eines eigenen Programms, damit er sich die Verbindung zum Dienst mit der Kommandozeile teilt und über SSH nichts Weiteres braucht.
 3. **Gespräch:** Die Oberfläche startet für jede Frage Claude Code (`claude --print`) ohne dessen eigene Werkzeuge. Es sieht nur die des MCP-Servers, also weder Shell noch Dateien.
 
@@ -477,6 +480,9 @@ Ohne KI funktioniert alles andere unverändert.
 - **Feste Sprache:** Parakeet errät die Sprache. Ist sie bekannt, steht vor jeder Aufnahme ein kurzer gesprochener Satz in dieser Sprache (`lead-de.wav`, `lead-en.wav`, erzeugt mit den Stimmen Thorsten und LJSpeech), dessen Text wieder wegfällt. Im Test sanken die Wortfehler damit und mit der Wortliste um etwa ein Drittel
 - **Sprache der Antworten:** Die Oberfläche schickt nur Zahlen und Schlüssel, die Worte dazu stehen in `mind/words.py`
 - **Sprechen:** `espeak-ng` aus Debian liefert die Lautschrift, eine Piper-Stimme spricht Satz für Satz, während das Modell noch schreibt.
+- **Weitere Stimmen:** Supertonic 3 bringt zehn Stimmen in einer Datei mit, für beide Sprachen. Ziffern liest es unzuverlässig vor (19:05 wurde zu „hundertfünfundneunzig“), deshalb schreibt `spell.py` Zahlen, Uhrzeiten, Daten und Abkürzungen vorher aus. Mit fünf Rechenschritten war es so verständlich wie mit acht. Einzelne kurze Wörter spricht es undeutlicher als Thorsten.
+- **Lautstärke:** Die Modelle liefern im Mittel etwa -22 dB unter dem Maximum. `louder` in `voice.py` hebt das auf -21, -15 oder -11 dB: Tiefen weg, die kleine Lautsprecher nicht spielen, leise Silben näher an laute, Spitzen vorausschauend begrenzt. In der Rückprobe mit Parakeet blieb die Verständlichkeit gleich.
+- **Telefon-Modus:** Öffnet ein Bluetooth-Lautsprecher sein Mikrofon, wechselt er in ein Profil mit eigener Lautstärke, die nie jemand eingestellt hat. `keep_volume` überträgt nach dem Wechsel einmal die Lautstärke von vorher, bevor der Nutzer etwas sagt.
 - **Prüfung:** `tests/mind.py` testet Regeln und Ablauf in der Simulation. `.github/workflows/mind.yml` stellt auf einem ARM-Rechner allen drei Modellen 18 deutsche Fragen zum Deck und 14 allgemeine und spricht über einen echten PipeWire-Server mit dem Deck (`tests/voice.sh`).
 
 ## Quellen

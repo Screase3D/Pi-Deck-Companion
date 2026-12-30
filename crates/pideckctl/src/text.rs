@@ -108,6 +108,15 @@ pub fn describe(setting: &Setting) -> String {
                 say("wieder zu sehen", "shown again")
             }
         ),
+        Setting::Dismiss(dismissal) => format!(
+            "{} {}",
+            dismissal.id,
+            if dismissal.gone.is_some() {
+                say("gelöscht", "deleted")
+            } else {
+                say("wieder zu sehen", "shown again")
+            }
+        ),
         Setting::Hostname(name) => format!("{} {name}", say("Rechnername", "Host name")),
         Setting::Timezone(zone) => format!("{} {zone}", say("Zeitzone", "Time zone")),
         Setting::Language(name) => format!("{} {name}", say("Sprache", "Language")),

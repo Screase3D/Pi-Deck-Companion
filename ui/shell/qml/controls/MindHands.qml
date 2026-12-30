@@ -28,6 +28,8 @@ Item {
     Binding { target: Mind; property: "looksUp"; value: Prefs.mindLooksUp }
     Binding { target: Mind; property: "keep"; value: Prefs.mindKeep }
     Binding { target: Mind; property: "aloud"; value: Prefs.mindAloud }
+    Binding { target: Mind; property: "singer"; value: Prefs.mindSinger }
+    Binding { target: Mind; property: "strength"; value: Prefs.mindStrength }
 
     // Only numbers and keys: it speaks the language it has been told to, not
     // the one of the interface.
@@ -46,7 +48,7 @@ Item {
             load: whole(now.cpu?.usage),
             mhz: now.cpu?.mhz,
             memory: now.memory ? Fmt.gigabytes(now.memory.used_mb) + " / " + Fmt.gigabytes(now.memory.total_mb) : undefined,
-            disk: now.disk ? Fmt.gigabytes(now.disk.used_mb) + " / " + Fmt.gigabytes(now.disk.total_mb) : undefined,
+            disk: now.disk ? Fmt.number(now.disk.total_gb - now.disk.free_gb, 0) + " / " + Fmt.unit(now.disk.total_gb, 0, "GB") : undefined,
             profile: now.profile ?? undefined,
             network: Network.kind === "wifi" ? "Wi-Fi " + Network.name : Network.kind,
             program: deck.active ? "" : Programs.of(Desk.windows[0]?.program ?? "", Desk.windows[0]?.app ?? "").name ?? "",
@@ -83,6 +85,8 @@ Item {
             if (what === "model") {
                 Prefs.mindModel = model;
                 hands.deck.tell(qsTr("%1 is there. You can talk to it now.").arg(Mind.models.find(m => m.id === model)?.name ?? ""), false);
+            } else if (what === "choir") {
+                hands.deck.tell(qsTr("Ten more voices are there, touch one to hear it"), false);
             } else {
                 hands.deck.tell(qsTr("The deck can hear and speak now"), false);
             }
@@ -95,10 +99,10 @@ Item {
                 : kind === "disk" ? qsTr("There is not enough room on the SSD")
                 : kind === "damaged" ? qsTr("The download was damaged, try it again")
                 : kind === "microphone" ? qsTr("No microphone could be opened")
-                : kind === "no-model" ? qsTr("The assistant needs a language model first")
+                : kind === "no-model" ? qsTr("The local AI needs a language model first")
                 : kind === "parts" ? qsTr("The package espeak-ng is missing for speaking")
                 : kind === "no-voice" ? qsTr("Hearing and speaking have to be downloaded first")
-                : qsTr("The assistant on the deck has stopped: %1").arg(text || qsTr("no reason given")), true);
+                : qsTr("The local AI has stopped: %1").arg(text || qsTr("no reason given")), true);
             if (["no-model", "no-voice", "parts"].includes(kind))
                 hands.missing(kind === "no-model" ? "models" : "voice");
         }
@@ -112,7 +116,7 @@ Item {
         repeat: true
         triggeredOnStart: true
         running: hands.outside && ["opening", "listening", "understanding", "thinking", "loading"].includes(Mind.phase)
-        onTriggered: Desk.showLevel(Mind.phase === "listening" ? "microphone" : "assistant", Mind.phase === "listening" ? Mind.level : 1, Mind.phase === "listening" ? qsTr("Listening") : "…")
+        onTriggered: Desk.showLevel(Mind.phase === "listening" ? "microphone" : "assistant", Mind.phase === "listening" ? Mind.level : 1, Fmt.mindPhase(Mind.phase, "").title)
     }
     Connections {
         target: Mind

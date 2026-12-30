@@ -117,6 +117,32 @@ pub struct StartTime {
     pub enabled: bool,
 }
 
+/// Something the kernel has said.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct KernelLine {
+    /// Milliseconds since the Unix epoch, 0 if it is not known.
+    pub time: u64,
+    pub text: String,
+}
+
+impl KernelLine {
+    /// `1767110000.123456 name kernel: text`, as journalctl writes it.
+    fn parse(line: &str) -> Self {
+        let mut parts = line.splitn(4, ' ');
+        let time = parts.next().and_then(|t| t.parse::<f64>().ok());
+        match (time, parts.nth(2)) {
+            (Some(time), Some(text)) => Self {
+                time: (time * 1000.0) as u64,
+                text: text.to_owned(),
+            },
+            _ => Self {
+                time: 0,
+                text: line.to_owned(),
+            },
+        }
+    }
+}
+
 /// Collected for the health check. Takes a moment.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct SystemFacts {
@@ -125,7 +151,7 @@ pub struct SystemFacts {
     /// Seconds from the kernel to a finished start.
     pub startup_s: Option<f32>,
     /// Warnings and errors of the kernel since the start.
-    pub kernel: Vec<String>,
+    pub kernel: Vec<KernelLine>,
     pub clock_synced: Option<bool>,
     /// Whether anything here asks the internet for the time.
     pub clock_asks: Option<bool>,
@@ -339,7 +365,7 @@ impl Services for Systemd {
                 "--dmesg",
                 "--boot",
                 "--priority=warning",
-                "--output=cat",
+                "--output=short-unix",
                 "--no-pager",
                 "--lines=500",
             ],
@@ -371,7 +397,7 @@ impl Services for Systemd {
             .filter(|us| *us > 0.0)
             .map(|us| us / 1e6),
             kernel: kernel
-                .map(|text| text.lines().map(str::to_owned).collect())
+                .map(|text| text.lines().map(KernelLine::parse).collect())
                 .unwrap_or_default(),
             clock_synced: clock("NTPSynchronized"),
             clock_asks: clock("NTP"),
@@ -740,5 +766,14 @@ mod tests {
         assert_eq!(units[1].seconds, 1.5);
         assert_eq!(units[1].memory, 0);
         assert!(!units[1].enabled);
+    }
+
+    #[test]
+    fn the_kernel_says_when() {
+        let line = KernelLine::parse("1767110000.123456 deck kernel: nvme nvme0: I/O timeout");
+        assert_eq!(line.time, 1_767_110_000_123);
+        assert_eq!(line.text, "nvme nvme0: I/O timeout");
+        let odd = KernelLine::parse("something else");
+        assert_eq!((odd.time, odd.text.as_str()), (0, "something else"));
     }
 }

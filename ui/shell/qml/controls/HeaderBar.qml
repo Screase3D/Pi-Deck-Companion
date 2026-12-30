@@ -65,6 +65,7 @@ Rectangle {
                     font.weight: Font.Medium
                     font.pixelSize: 15
                 }
+                Rectangle { anchors { left: label.right; leftMargin: 2; top: parent.top; topMargin: 17 } width: 7; height: 7; radius: 3.5; color: header.ink.accent; visible: tab.modelData.mark ?? false }
                 Tap { onHit: header.opened(tab.modelData.id) }
             }
         }

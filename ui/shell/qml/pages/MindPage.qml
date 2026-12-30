@@ -1,8 +1,8 @@
 import QtQuick
 import PiDeck
 
-// The assistant that runs on the deck itself: a conversation, and behind it
-// the models and the voice.
+// The AI that runs on the deck itself: a conversation, and behind it the models,
+// the voice, its memory and what it may do.
 Item {
     id: page
 
@@ -15,7 +15,8 @@ Item {
     readonly property bool off: Daemon.assistant.level === "off"
     readonly property bool ready: Mind.state === "ready" && !off
     property bool arranging: false
-    /// What is shown while arranging: `models`, `voice`, `memory` or `commands`.
+    /// What is shown while arranging: `models`, `voice`, `memory`, `commands` or
+    /// `rights`.
     property string part: "models"
     readonly property bool talking: ready && !arranging
     readonly property bool complete: Mind.voice.parts ?? true
@@ -43,23 +44,8 @@ Item {
         input.clear();
     }
     readonly property string activity: {
-        switch (Mind.phase) {
-        case "loading": return qsTr("waking up, that takes a few seconds …");
-        case "opening": return qsTr("opens the microphone …");
-        case "listening": return qsTr("listening …");
-        case "understanding": return qsTr("understanding …");
-        }
-        switch (Mind.tool) {
-        case "check_health": return qsTr("checks the deck …");
-        case "top_processes": return qsTr("looks at the processes …");
-        case "storage": return qsTr("looks at the drives …");
-        case "network": return qsTr("looks at the network …");
-        case "look_up": return qsTr("looks it up in the Wikipedia …");
-        case "remember": return qsTr("remembers it …");
-        case "read_errors": return qsTr("reads the logs …");
-        case "list_updates": return qsTr("looks for updates …");
-        }
-        return Mind.tool ? qsTr("looks at the deck …") : qsTr("thinking …");
+        const state = Fmt.mindPhase(Mind.phase, Mind.tool);
+        return (state.detail && Mind.tool ? state.detail : state.title) + " …";
     }
 
     // ------------------------------------------------------- not possible
@@ -75,7 +61,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 24
-                text: page.off ? qsTr("The assistant is switched off") : Mind.state === "missing" ? qsTr("This does not work here") : qsTr("Looking …")
+                text: page.off ? qsTr("The AI is switched off") : Mind.state === "missing" ? qsTr("This does not work here") : qsTr("Looking …")
             }
             DeckText {
                 width: parent.width
@@ -84,15 +70,16 @@ Item {
                 elide: Text.ElideNone
                 lineHeight: 1.25
                 color: Theme.quiet
-                text: page.off ? qsTr("Under \"Findings\" you choose what it may do.") : Mind.state === "missing" ? qsTr("The assistant on the deck needs Python 3.12 or 3.13 and a 64 bit system, as Debian 13 has them.") : ""
+                text: page.off ? qsTr("It may not even look. Switched on, it asks before every change.") : Mind.state === "missing" ? qsTr("The local AI needs Python 3.12 or 3.13 and a 64 bit system, as Debian 13 has them.") : ""
             }
             DeckButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: page.off
                 height: 52
                 primary: true
-                text: qsTr("Show")
-                onClicked: page.openRequested("check")
+                text: qsTr("Switch on")
+                enabled: Daemon.connected
+                onClicked: Daemon.change("assistant", "ask")
             }
         }
     }
@@ -109,7 +96,7 @@ Item {
             height: 44
             buttonHeight: 44
             padding: 16
-            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Its memory") }, { value: "commands", label: qsTr("Commands") }]
+            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Its memory") }, { value: "commands", label: qsTr("Commands") }, { value: "rights", label: qsTr("Rights") }]
             current: page.part
             onPicked: value => page.part = value
         }
@@ -125,6 +112,7 @@ Item {
             text: page.part === "models" ? qsTr("Without an account, without the internet, without anybody listening.")
                 : page.part === "voice" ? qsTr("Hears and speaks without the internet as well.")
                 : page.part === "memory" ? qsTr("What you have told it. It stays on the deck.")
+                : page.part === "rights" ? qsTr("Counts for the local AI and for Claude.")
                 : qsTr("This works at once, also spoken. Touch one to try it.")
         }
         DeckButton {
@@ -324,6 +312,49 @@ Item {
                 }
             }
         }
+        Column {
+            objectName: "rights"
+            anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 12 }
+            visible: page.part === "rights"
+            spacing: 8
+            Repeater {
+                model: [
+                    { value: "read", icon: "eye", label: qsTr("Only look and explain"), detail: qsTr("Reads readings, settings and logs, and changes nothing.") },
+                    { value: "ask", icon: "check", label: qsTr("Ask before changes"), detail: qsTr("Suggests something, and you decide each time.") },
+                    { value: "auto", icon: "bolt", label: qsTr("Fix small things itself"), detail: qsTr("Small means: can be taken back, needs no restart, never raises the clock.") },
+                    { value: "off", icon: "close", label: qsTr("Nothing"), detail: qsTr("Switches the local AI and Claude off. The diagnostics go on without them.") }
+                ]
+                Rectangle {
+                    id: right
+                    required property var modelData
+                    readonly property bool on: Daemon.assistant.level === modelData.value
+                    objectName: "right-" + modelData.value
+                    width: parent.width
+                    height: 66
+                    radius: Theme.buttonRadius
+                    color: press.down ? Theme.raised : Theme.surface
+                    border { width: on ? 2 : 1; color: on ? Theme.accent : Theme.line }
+                    opacity: Daemon.connected ? 1 : 0.45
+                    activeFocusOnTab: true
+                    function choose(): void { if (Daemon.connected) Daemon.change("assistant", modelData.value); }
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData.label
+                    Accessible.checked: on
+                    Accessible.onPressAction: choose()
+                    Keys.onReturnPressed: choose()
+                    Keys.onEnterPressed: choose()
+                    Keys.onSpacePressed: choose()
+                    Glyph { id: mark; x: 16; anchors.verticalCenter: parent.verticalCenter; name: right.modelData.icon; size: 24; tone: right.on ? Theme.accent : Theme.quiet }
+                    Column {
+                        anchors { left: mark.right; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        spacing: 2
+                        DeckText { width: parent.width; text: right.modelData.label; font.pixelSize: 16; font.weight: Font.DemiBold }
+                        DeckText { width: parent.width; text: right.modelData.detail; color: Theme.quiet; font.pixelSize: 14 }
+                    }
+                    Tap { id: press; onHit: right.choose() }
+                }
+            }
+        }
         Flickable {
             id: voice
             readonly property bool loading: Mind.progress.what === "voice"
@@ -367,6 +398,10 @@ Item {
                         text: voice.loading ? qsTr("Stop") : page.complete ? qsTr("Download") : qsTr("Install")
                         onClicked: voice.loading ? Mind.stopFetching() : page.complete ? Mind.fetchVoice() : Daemon.carryOut({ do: "add-parts" })
                     }
+                }
+                VoicePicker {
+                    width: parent.width
+                    visible: page.hears
                 }
                 ChoiceRow {
                     objectName: "hears"
@@ -435,7 +470,7 @@ Item {
     // -------------------------------------------------------- conversation
     ListView {
         id: list
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 66; bottom: bar.top; bottomMargin: 10 }
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 66; bottom: status.top; bottomMargin: 10 }
         visible: page.talking
         clip: true
         spacing: 10
@@ -468,13 +503,19 @@ Item {
             }
         }
     }
+    MindStatus {
+        id: status
+        objectName: "status"
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; bottom: bar.top; bottomMargin: 8 }
+        visible: page.talking
+    }
     Column {
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: bar.top; bottomMargin: 34 }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: status.top; bottomMargin: 14 }
         visible: page.talking && Mind.messages.length === 0 && !(Mind.busy && !Mind.spoken)
         spacing: 14
         VoiceOrb {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 118; height: 118
+            width: 104; height: 104
             phase: Mind.phase
             level: Mind.level
             Tap { enabled: page.hears; onHit: Mind.listen() }
@@ -482,7 +523,7 @@ Item {
         Heading {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 24
-            text: Mind.phase === "listening" ? qsTr("I am listening …") : Mind.phase === "opening" ? qsTr("One moment …") : Mind.phase === "loading" ? qsTr("Just waking up …") : qsTr("What shall I do?")
+            text: Mind.phase === "idle" || Mind.phase === "loading" ? qsTr("What shall I do?") : Fmt.mindPhase(Mind.phase, "").title
         }
         Grid {
             columns: 2

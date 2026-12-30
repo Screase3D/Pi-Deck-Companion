@@ -99,6 +99,9 @@ bool Mind::start()
     if (m_keep != 10) {
         order(u"keep"_s, {{u"seconds"_s, m_keep * 60}});
     }
+    if (!m_singer.isEmpty() || m_strength != "normal"_L1) {
+        tellSinger();
+    }
     if (!m_facts.isEmpty()) {
         order(u"context"_s, {{u"facts"_s, QJsonObject::fromVariantMap(m_facts)}});
     }
@@ -340,6 +343,50 @@ void Mind::setHears(const QString &hears)
     if (hears != m_hears) {
         m_hears = hears;
         tellLanguage();
+    }
+}
+
+void Mind::tellSinger()
+{
+    order(u"singer"_s, {{u"id"_s, m_singer}, {u"strength"_s, m_strength}});
+}
+
+void Mind::setSinger(const QString &singer)
+{
+    if (singer != m_singer) {
+        m_singer = singer;
+        Q_EMIT modelChanged();
+        if (m_process.state() != QProcess::NotRunning) {
+            tellSinger();
+        }
+    }
+}
+
+void Mind::setStrength(const QString &strength)
+{
+    if (strength != m_strength) {
+        m_strength = strength;
+        Q_EMIT modelChanged();
+        if (m_process.state() != QProcess::NotRunning) {
+            tellSinger();
+        }
+    }
+}
+
+void Mind::tryOut(const QString &singer)
+{
+    if (!start()) {
+        return;
+    }
+    // The one before does not have to finish.
+    order(u"stop"_s);
+    order(u"try"_s, {{u"id"_s, singer}});
+}
+
+void Mind::fetchChoir()
+{
+    if (m_progress.isEmpty() && start()) {
+        order(u"fetch"_s, {{u"what"_s, u"choir"_s}});
     }
 }
 

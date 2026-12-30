@@ -46,18 +46,29 @@ Item {
             id: words
             anchors { left: orb.right; leftMargin: 22; right: close.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
             spacing: 6
+            // What it does is always the first line.
+            DeckText {
+                readonly property var state: Fmt.mindPhase(Mind.phase === "thinking" && Mind.answer !== "" && Mind.tool === "" ? "answering" : Mind.phase, Mind.tool)
+                width: parent.width
+                visible: Mind.busy
+                text: state.title + (state.detail ? " · " + state.detail : "")
+                color: Mind.phase === "loading" ? Theme.cool : Theme.accent
+                font.pixelSize: Mind.question ? 14 : 19
+                font.weight: Font.DemiBold
+            }
             DeckText {
                 width: parent.width
-                text: Mind.question || (Mind.phase === "listening" ? qsTr("I am listening …") : Mind.phase === "loading" ? qsTr("Waking up, that takes a few seconds …") : qsTr("One moment …"))
-                color: Mind.question ? Theme.quiet : Theme.text
-                font.pixelSize: Mind.question ? 15 : 19
+                visible: text !== ""
+                text: Mind.question
+                color: Theme.quiet
+                font.pixelSize: 15
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
             }
             DeckText {
                 width: parent.width
                 visible: text !== ""
-                text: Mind.answer || (Mind.question && Mind.busy ? "…" : "")
+                text: Mind.answer
                 font.pixelSize: 18
                 lineHeight: 1.2
                 wrapMode: Text.Wrap

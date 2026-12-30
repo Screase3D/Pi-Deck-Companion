@@ -17,7 +17,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use pideck_core::assistant::{Level, Request, Rubbish};
 use pideck_core::boot::BootConfig;
-use pideck_core::health::Hidden;
+use pideck_core::health::{Dismissal, Gone, Hidden};
 use pideck_core::journal::Status;
 use pideck_core::services::ServiceState;
 use pideck_core::snapshot::Snapshot;
@@ -100,6 +100,9 @@ enum Command {
         /// Mention a hidden entry again
         #[arg(long, value_name = "NUMBER", conflicts_with_all = ["fix", "hide"])]
         show: Option<usize>,
+        /// Delete the entry with this number until it happens again
+        #[arg(long, value_name = "NUMBER", conflicts_with_all = ["fix", "hide", "show"])]
+        delete: Option<usize>,
     },
     /// The assistant: its level, its suggestions, its connection
     Ai {
@@ -455,7 +458,12 @@ fn run(args: Args) -> Result<()> {
         Command::Warn { limit } => warn(&client, limit)?,
         Command::System { action } => system(&client, action)?,
         Command::Share { action } => share(&client, action)?,
-        Command::Check { fix, hide, show } => check(&client, fix, hide, show)?,
+        Command::Check {
+            fix,
+            hide,
+            show,
+            delete,
+        } => check(&client, fix, hide, show, delete)?,
         Command::Mcp => mcp::serve(&client, args.simulate)?,
         // Done above.
         Command::Steam { .. } => {}
@@ -507,8 +515,25 @@ fn check(
     fix: Option<usize>,
     hide: Option<usize>,
     show: Option<usize>,
+    delete: Option<usize>,
 ) -> Result<()> {
     let report = client.check()?;
+    if let Some(number) = delete {
+        let finding = number
+            .checked_sub(1)
+            .and_then(|i| report.findings.get(i))
+            .context(say("diese Nummer gibt es nicht", "there is no such number"))?;
+        return change(
+            client,
+            &Setting::Dismiss(Dismissal {
+                id: finding.id.clone(),
+                gone: Some(Gone {
+                    time: report.time,
+                    severity: finding.severity,
+                }),
+            }),
+        );
+    }
     if let Some(number) = hide.or(show) {
         let finding = number
             .checked_sub(1)

@@ -717,10 +717,6 @@
         <translation>sieht sich das Deck an …</translation>
     </message>
     <message>
-        <source>The assistant is switched off</source>
-        <translation>Der Assistent ist ausgeschaltet</translation>
-    </message>
-    <message>
         <source>Claude can help on this deck</source>
         <translation>Claude kann auf diesem Deck helfen</translation>
     </message>
@@ -733,20 +729,12 @@
         <translation>Ich sehe nach …</translation>
     </message>
     <message>
-        <source>Under &quot;Findings&quot; you choose what it may do.</source>
-        <translation>Unter „Befunde“ legst du fest, was er darf.</translation>
-    </message>
-    <message>
         <source>Claude Code comes from Anthropic and needs an account with Claude. It gets no shell here, only the tools of the deck, and asks before every change.</source>
         <translation>Claude Code kommt von Anthropic und braucht ein Konto bei Claude. Es bekommt hier keine Shell, nur die Werkzeuge des Decks, und ändert nichts ohne deine Freigabe.</translation>
     </message>
     <message>
         <source>Claude Code opens in a terminal and shows how to sign in with your account. Pi-Deck never sees your password.</source>
         <translation>Claude Code öffnet sich in einem Terminal und zeigt, wie du dich mit deinem Konto anmeldest. Pi-Deck sieht dein Passwort nie.</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>Anzeigen</translation>
     </message>
     <message>
         <source>Install Claude Code</source>
@@ -800,120 +788,40 @@
         <source>looks for updates …</source>
         <translation>sucht nach Updates …</translation>
     </message>
+    <message>
+        <source>The AI is switched off</source>
+        <translation>Die KI ist ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>It may not even look. Switched on, it asks before every change.</source>
+        <translation>Sie darf nicht einmal nachsehen. Eingeschaltet fragt sie vor jeder Änderung.</translation>
+    </message>
+    <message>
+        <source>Switch on</source>
+        <translation>Einschalten</translation>
+    </message>
 </context>
 <context>
     <name>CheckPage</name>
     <message>
-        <source>Choose</source>
-        <translation>Auswählen</translation>
+        <source>Findings (%1)</source>
+        <translation>Befunde (%1)</translation>
     </message>
     <message>
-        <source>Back</source>
-        <translation>Zurück</translation>
+        <source>Findings</source>
+        <translation>Befunde</translation>
     </message>
     <message>
-        <source>Checked at %1</source>
-        <translation>Geprüft um %1</translation>
+        <source>Self test</source>
+        <translation>Selbsttest</translation>
     </message>
     <message>
-        <source>Restart with %1?</source>
-        <translation>Mit %1 neu starten?</translation>
+        <source>Tries out every part of the deck once.</source>
+        <translation>Probiert jeden Teil des Decks einmal aus.</translation>
     </message>
     <message>
-        <source>The new values only count for one start. Afterwards you decide whether they stay.</source>
-        <translation>Die neuen Werte gelten nur für einen Start. Danach entscheidest du, ob sie bleiben.</translation>
-    </message>
-    <message>
-        <source>Trial start</source>
-        <translation>Probestart</translation>
-    </message>
-    <message>
-        <source>The history takes it back.</source>
-        <translation>Im Verlauf kannst du es zurücknehmen.</translation>
-    </message>
-    <message>
-        <source>Fix it</source>
-        <translation>Beheben</translation>
-    </message>
-    <message>
-        <source>Looking …</source>
-        <translation>Ich sehe nach …</translation>
-    </message>
-    <message>
-        <source>Everything is fine</source>
-        <translation>Alles in Ordnung</translation>
-    </message>
-    <message>
-        <source>One thing found</source>
-        <translation>1 Punkt gefunden</translation>
-    </message>
-    <message>
-        <source>%1 things found</source>
-        <translation>%1 Punkte gefunden</translation>
-    </message>
-    <message>
-        <source>Try it</source>
-        <translation>Ausprobieren</translation>
-    </message>
-    <message>
-        <source>The deck was ready %1 s after switching on.</source>
-        <translation>Das Deck war %1 s nach dem Einschalten bereit.</translation>
-    </message>
-    <message>
-        <source>Nothing to fix.</source>
-        <translation>Nichts zu beheben.</translation>
-    </message>
-    <message>
-        <source>The AI may</source>
-        <translation>Die KI darf</translation>
-    </message>
-    <message>
-        <source>Only look and explain</source>
-        <translation>Nur lesen und erklären</translation>
-    </message>
-    <message>
-        <source>Ask before changes</source>
-        <translation>Vor Änderungen fragen</translation>
-    </message>
-    <message>
-        <source>Fix small things itself</source>
-        <translation>Kleines selbst beheben</translation>
-    </message>
-    <message>
-        <source>Nothing</source>
-        <translation>Nichts</translation>
-    </message>
-    <message>
-        <source>Small means: can be taken back, needs no restart, never raises the clock.</source>
-        <translation>Klein heißt: umkehrbar, ohne Neustart und ohne Übertakten.</translation>
-    </message>
-    <message>
-        <source>The check itself runs on the deck, without any AI.</source>
-        <translation>Die Prüfung selbst läuft auf dem Deck, ganz ohne KI.</translation>
-    </message>
-    <message>
-        <source>Check everything</source>
-        <translation>Alles prüfen</translation>
-    </message>
-    <message>
-        <source>Hidden</source>
-        <translation>Ausgeblendet</translation>
-    </message>
-    <message>
-        <source>%1 hidden</source>
-        <translation>%1 ausgeblendet</translation>
-    </message>
-    <message>
-        <source>Show again</source>
-        <translation>Wieder zeigen</translation>
-    </message>
-    <message>
-        <source>Hide %1</source>
-        <translation>%1 ausblenden</translation>
-    </message>
-    <message>
-        <source>The eye hides what you know already. It comes back if it gets worse.</source>
-        <translation>Das Auge blendet aus, was du schon weißt. Es kommt zurück, wenn es schlimmer wird.</translation>
+        <source>The deck checks itself with fixed rules. No AI is involved.</source>
+        <translation>Das Deck prüft sich selbst nach festen Regeln, ganz ohne KI.</translation>
     </message>
 </context>
 <context>
@@ -2429,6 +2337,113 @@
     </message>
 </context>
 <context>
+    <name>Findings</name>
+    <message>
+        <source>Choose</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Checked at %1</source>
+        <translation>Geprüft um %1</translation>
+    </message>
+    <message>
+        <source>Restart with %1?</source>
+        <translation>Mit %1 neu starten?</translation>
+    </message>
+    <message>
+        <source>The new values only count for one start. Afterwards you decide whether they stay.</source>
+        <translation>Die neuen Werte gelten nur für einen Start. Danach entscheidest du, ob sie bleiben.</translation>
+    </message>
+    <message>
+        <source>Trial start</source>
+        <translation>Probestart</translation>
+    </message>
+    <message>
+        <source>The history takes it back.</source>
+        <translation>Im Verlauf kannst du es zurücknehmen.</translation>
+    </message>
+    <message>
+        <source>Fix it</source>
+        <translation>Beheben</translation>
+    </message>
+    <message>
+        <source>Looking …</source>
+        <translation>Ich sehe nach …</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Ausgeblendet</translation>
+    </message>
+    <message>
+        <source>Everything is fine</source>
+        <translation>Alles in Ordnung</translation>
+    </message>
+    <message>
+        <source>One thing found</source>
+        <translation>1 Punkt gefunden</translation>
+    </message>
+    <message>
+        <source>%1 things found</source>
+        <translation>%1 Punkte gefunden</translation>
+    </message>
+    <message>
+        <source>%1 hidden</source>
+        <translation>%1 ausgeblendet</translation>
+    </message>
+    <message>
+        <source>Try it</source>
+        <translation>Ausprobieren</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>%1 löschen</translation>
+    </message>
+    <message>
+        <source>Show again</source>
+        <translation>Wieder zeigen</translation>
+    </message>
+    <message>
+        <source>Hide %1</source>
+        <translation>%1 ausblenden</translation>
+    </message>
+    <message>
+        <source>The deck was ready %1 s after switching on.</source>
+        <translation>Das Deck war %1 s nach dem Einschalten bereit.</translation>
+    </message>
+    <message>
+        <source>Nothing to fix.</source>
+        <translation>Nichts zu beheben.</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>So funktioniert es</translation>
+    </message>
+    <message>
+        <source>Readings, logs and settings are compared with what a healthy deck shows.</source>
+        <translation>Messwerte, Protokolle und Einstellungen werden mit denen eines gesunden Decks verglichen.</translation>
+    </message>
+    <message>
+        <source>Delete: gone until it happens again.</source>
+        <translation>Löschen: weg, bis es wieder passiert.</translation>
+    </message>
+    <message>
+        <source>Hide: you know about it. Only comes back if it gets worse.</source>
+        <translation>Ausblenden: Du weißt Bescheid. Kommt nur wieder, wenn es schlimmer wird.</translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation>Alle löschen</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Jetzt nachsehen</translation>
+    </message>
+</context>
+<context>
     <name>Fmt</name>
     <message>
         <source>%1 days</source>
@@ -2509,10 +2524,6 @@
     <message>
         <source>command line</source>
         <translation>Kommandozeile</translation>
-    </message>
-    <message>
-        <source>assistant</source>
-        <translation>Assistent</translation>
     </message>
     <message>
         <source>system</source>
@@ -2637,10 +2648,6 @@
     <message>
         <source>The Pi slows down</source>
         <translation>Der Pi bremst sich</translation>
-    </message>
-    <message>
-        <source>Assistant</source>
-        <translation>Assistent</translation>
     </message>
     <message>
         <source>Service</source>
@@ -3601,10 +3608,6 @@
         <translation>Nicht alle antworten.</translation>
     </message>
     <message>
-        <source>See the page next to this one:</source>
-        <translation>Siehe die Seite nebenan:</translation>
-    </message>
-    <message>
         <source>The check did not work.</source>
         <translation>Die Prüfung hat nicht geklappt.</translation>
     </message>
@@ -3877,10 +3880,6 @@
         <translation>Controller</translation>
     </message>
     <message>
-        <source>Assistant on the deck</source>
-        <translation>Assistent auf dem Deck</translation>
-    </message>
-    <message>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
@@ -3983,6 +3982,146 @@
     <message>
         <source>Once a week the system should tell it what is not needed any more. It stays fast that way.</source>
         <translation>Einmal pro Woche sollte das System ihr sagen, was nicht mehr gebraucht wird. So bleibt sie schnell.</translation>
+    </message>
+    <message>
+        <source>Rights of the AI</source>
+        <translation>Rechte der KI</translation>
+    </message>
+    <message>
+        <source>deleted</source>
+        <translation>gelöscht</translation>
+    </message>
+    <message>
+        <source>by the AI</source>
+        <translation>von der KI</translation>
+    </message>
+    <message>
+        <source>Local AI</source>
+        <translation>Lokale KI</translation>
+    </message>
+    <message>
+        <source>See Findings:</source>
+        <translation>Siehe Befunde:</translation>
+    </message>
+    <message>
+        <source>It was too hot, the Pi slowed down</source>
+        <translation>Es war zu heiß, der Pi hat gedrosselt</translation>
+    </message>
+    <message>
+        <source>The deck was hot</source>
+        <translation>Das Deck war heiß</translation>
+    </message>
+    <message>
+        <source>%1 in the last day, now %2 again.</source>
+        <translation>%1 am letzten Tag, jetzt wieder %2.</translation>
+    </message>
+    <message>
+        <source>If that happens often, a cooler fan curve helps.</source>
+        <translation>Passiert das oft, hilft eine kühlere Lüfterkurve.</translation>
+    </message>
+    <message>
+        <source>Loading the model</source>
+        <translation>Lädt das Modell</translation>
+    </message>
+    <message>
+        <source>It is being put into memory</source>
+        <translation>Es kommt in den Arbeitsspeicher</translation>
+    </message>
+    <message>
+        <source>Opening the microphone</source>
+        <translation>Öffnet das Mikrofon</translation>
+    </message>
+    <message>
+        <source>Please wait a moment before you speak</source>
+        <translation>Bitte noch kurz warten mit dem Sprechen</translation>
+    </message>
+    <message>
+        <source>Listening</source>
+        <translation>Ich höre</translation>
+    </message>
+    <message>
+        <source>Speak now</source>
+        <translation>Sprich jetzt</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Zuhören</translation>
+    </message>
+    <message>
+        <source>Understanding</source>
+        <translation>Versteht</translation>
+    </message>
+    <message>
+        <source>Your words become text</source>
+        <translation>Macht aus deinen Worten Text</translation>
+    </message>
+    <message>
+        <source>Understand</source>
+        <translation>Verstehen</translation>
+    </message>
+    <message>
+        <source>Answering</source>
+        <translation>Antwortet</translation>
+    </message>
+    <message>
+        <source>Answer</source>
+        <translation>Antworten</translation>
+    </message>
+    <message>
+        <source>Speaking</source>
+        <translation>Spricht</translation>
+    </message>
+    <message>
+        <source>Speak</source>
+        <translation>Sprechen</translation>
+    </message>
+    <message>
+        <source>checks the deck</source>
+        <translation>prüft das Deck</translation>
+    </message>
+    <message>
+        <source>looks at the processes</source>
+        <translation>sieht sich die Prozesse an</translation>
+    </message>
+    <message>
+        <source>looks at the drives</source>
+        <translation>sieht sich die Laufwerke an</translation>
+    </message>
+    <message>
+        <source>looks at the network</source>
+        <translation>sieht sich das Netzwerk an</translation>
+    </message>
+    <message>
+        <source>looks it up in the Wikipedia</source>
+        <translation>schlägt in der Wikipedia nach</translation>
+    </message>
+    <message>
+        <source>remembers it</source>
+        <translation>merkt es sich</translation>
+    </message>
+    <message>
+        <source>reads the logs</source>
+        <translation>liest die Protokolle</translation>
+    </message>
+    <message>
+        <source>looks for updates</source>
+        <translation>sucht nach Updates</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation>Denkt nach</translation>
+    </message>
+    <message>
+        <source>looks at the deck</source>
+        <translation>sieht auf dem Deck nach</translation>
+    </message>
+    <message>
+        <source>Think</source>
+        <translation>Nachdenken</translation>
+    </message>
+    <message>
+        <source>Wake up</source>
+        <translation>Aufwachen</translation>
     </message>
 </context>
 <context>
@@ -4800,12 +4939,12 @@
         <translation>Schließen</translation>
     </message>
     <message>
-        <source>The assistant on the deck. Its language models come from Google and Liquid AI, LiteRT-LM runs them. They are only downloaded if you choose one. Companies with a revenue of 10 million dollars or more need a licence of their own for LFM.</source>
-        <translation>Der Assistent auf dem Deck. Die Sprachmodelle kommen von Google und Liquid AI, LiteRT-LM führt sie aus. Geladen wird erst etwas, wenn du ein Modell wählst. Firmen ab 10 Millionen Dollar Umsatz brauchen für LFM eine eigene Lizenz.</translation>
+        <source>The local AI. Its language models come from Google and Liquid AI, LiteRT-LM runs them. They are only downloaded if you choose one. Companies with a revenue of 10 million dollars or more need a licence of their own for LFM.</source>
+        <translation>Die lokale KI. Ihre Sprachmodelle kommen von Google und Liquid AI, LiteRT-LM führt sie aus. Sie werden nur geladen, wenn du eins auswählst. Firmen ab 10 Millionen Dollar Umsatz brauchen für LFM eine eigene Lizenz.</translation>
     </message>
     <message>
-        <source>Hearing and speaking, also downloaded only if you want it: Parakeet by NVIDIA (CC BY 4.0) writes down what you say, the German voice is by Thorsten Müller (CC0), the English one learned from LJ Speech (public domain), Silero (MIT) notices when somebody speaks.</source>
-        <translation>Hören und Sprechen, wird auch nur auf Wunsch geladen: Parakeet von NVIDIA (CC BY 4.0) schreibt mit, was du sagst, die deutsche Stimme ist von Thorsten Müller (CC0), die englische hat mit LJ Speech gelernt (gemeinfrei), Silero (MIT) merkt, wann jemand spricht.</translation>
+        <source>Hearing and speaking, also downloaded only if you want it: Parakeet by NVIDIA (CC BY 4.0) writes down what you say, the German voice is by Thorsten Müller (CC0), the English one learned from LJ Speech (public domain), the ten others are Supertonic 3 by Supertone (OpenRAIL-M), Silero (MIT) notices when somebody speaks.</source>
+        <translation>Hören und Sprechen, ebenfalls nur auf Wunsch geladen: Parakeet von NVIDIA (CC BY 4.0) schreibt mit, was du sagst, die deutsche Stimme ist von Thorsten Müller (CC0), die englische hat von LJ Speech gelernt (gemeinfrei), die zehn weiteren sind Supertonic 3 von Supertone (OpenRAIL-M), Silero (MIT) merkt, wann jemand spricht.</translation>
     </message>
 </context>
 <context>
@@ -4923,20 +5062,8 @@
         <translation>%1 ist entfernt</translation>
     </message>
     <message>
-        <source>Assistant</source>
-        <translation>Assistent</translation>
-    </message>
-    <message>
-        <source>Findings</source>
-        <translation>Befunde</translation>
-    </message>
-    <message>
         <source>Done</source>
         <translation>Erledigt</translation>
-    </message>
-    <message>
-        <source>The assistant has a suggestion</source>
-        <translation>Der Assistent hat einen Vorschlag</translation>
     </message>
     <message>
         <source>Network</source>
@@ -5357,10 +5484,6 @@
         <translation>Die Programme sind entfernt</translation>
     </message>
     <message>
-        <source>Self test</source>
-        <translation>Selbsttest</translation>
-    </message>
-    <message>
         <source>%1 more</source>
         <translation>noch %1</translation>
     </message>
@@ -5661,16 +5784,28 @@
         <translation>Leistung</translation>
     </message>
     <message>
-        <source>On the deck</source>
-        <translation>Auf dem Deck</translation>
-    </message>
-    <message>
-        <source>The assistant is switched off</source>
-        <translation>Der Assistent ist ausgeschaltet</translation>
-    </message>
-    <message>
         <source>What can you do for me?</source>
         <translation>Was kannst du für mich tun?</translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation>KI</translation>
+    </message>
+    <message>
+        <source>Local AI</source>
+        <translation>Lokale KI</translation>
+    </message>
+    <message>
+        <source>The AI is switched off</source>
+        <translation>Die KI ist ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>The AI has a suggestion</source>
+        <translation>Die KI hat einen Vorschlag</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnose</translation>
     </message>
 </context>
 <context>
@@ -5739,12 +5874,12 @@
         <translation>Es funktioniert, ist aber sehr leise: %1 dB. Stell es lauter, dann sag noch einmal etwas.</translation>
     </message>
     <message>
-        <source>Very quiet, %1 dB, although it is turned up all the way. Go closer. The assistant evens out the rest.</source>
-        <translation>Sehr leise, %1 dB, obwohl es am Anschlag ist. Geh näher heran, den Rest gleicht der Assistent aus.</translation>
-    </message>
-    <message>
         <source>Turn up</source>
         <translation>Lauter stellen</translation>
+    </message>
+    <message>
+        <source>Very quiet, %1 dB, although it is turned up all the way. Go closer. The local AI evens out the rest.</source>
+        <translation>Sehr leise, %1 dB, obwohl es ganz aufgedreht ist. Geh näher heran. Den Rest gleicht die lokale KI aus.</translation>
     </message>
 </context>
 <context>
@@ -5781,24 +5916,12 @@
         <translation>Es ließ sich kein Mikrofon öffnen</translation>
     </message>
     <message>
-        <source>The assistant needs a language model first</source>
-        <translation>Der Assistent braucht zuerst ein Sprachmodell</translation>
-    </message>
-    <message>
         <source>Hearing and speaking have to be downloaded first</source>
         <translation>Hören und Sprechen muss erst geladen werden</translation>
     </message>
     <message>
-        <source>The assistant on the deck has stopped: %1</source>
-        <translation>Der Assistent auf dem Deck ist ausgefallen: %1</translation>
-    </message>
-    <message>
         <source>no reason given</source>
         <translation>ohne Angabe von Gründen</translation>
-    </message>
-    <message>
-        <source>Listening</source>
-        <translation>Ich höre</translation>
     </message>
     <message>
         <source>The package espeak-ng is missing for speaking</source>
@@ -5815,6 +5938,18 @@
     <message>
         <source>That was not remembered</source>
         <translation>Das wurde nicht gemerkt</translation>
+    </message>
+    <message>
+        <source>Ten more voices are there, touch one to hear it</source>
+        <translation>Zehn weitere Stimmen sind da, tippe eine an, um sie zu hören</translation>
+    </message>
+    <message>
+        <source>The local AI needs a language model first</source>
+        <translation>Die lokale KI braucht zuerst ein Sprachmodell</translation>
+    </message>
+    <message>
+        <source>The local AI has stopped: %1</source>
+        <translation>Die lokale KI ist stehen geblieben: %1</translation>
     </message>
 </context>
 <context>
@@ -5840,72 +5975,12 @@
         <translation>Nichts verlässt das Deck</translation>
     </message>
     <message>
-        <source>waking up, that takes a few seconds …</source>
-        <translation>wacht auf, das dauert ein paar Sekunden …</translation>
-    </message>
-    <message>
-        <source>listening …</source>
-        <translation>hört zu …</translation>
-    </message>
-    <message>
-        <source>understanding …</source>
-        <translation>versteht …</translation>
-    </message>
-    <message>
-        <source>checks the deck …</source>
-        <translation>prüft das Deck …</translation>
-    </message>
-    <message>
-        <source>looks at the processes …</source>
-        <translation>sieht sich die Prozesse an …</translation>
-    </message>
-    <message>
-        <source>looks at the drives …</source>
-        <translation>sieht sich die Laufwerke an …</translation>
-    </message>
-    <message>
-        <source>looks at the network …</source>
-        <translation>sieht sich das Netzwerk an …</translation>
-    </message>
-    <message>
-        <source>reads the logs …</source>
-        <translation>liest die Protokolle …</translation>
-    </message>
-    <message>
-        <source>looks for updates …</source>
-        <translation>sucht nach Updates …</translation>
-    </message>
-    <message>
-        <source>looks at the deck …</source>
-        <translation>sieht sich das Deck an …</translation>
-    </message>
-    <message>
-        <source>thinking …</source>
-        <translation>denkt nach …</translation>
-    </message>
-    <message>
-        <source>The assistant is switched off</source>
-        <translation>Der Assistent ist ausgeschaltet</translation>
-    </message>
-    <message>
         <source>This does not work here</source>
         <translation>Das geht hier nicht</translation>
     </message>
     <message>
         <source>Looking …</source>
         <translation>Ich sehe nach …</translation>
-    </message>
-    <message>
-        <source>Under &quot;Findings&quot; you choose what it may do.</source>
-        <translation>Unter „Befunde“ legst du fest, was er darf.</translation>
-    </message>
-    <message>
-        <source>The assistant on the deck needs Python 3.12 or 3.13 and a 64 bit system, as Debian 13 has them.</source>
-        <translation>Der Assistent auf dem Deck braucht Python 3.12 oder 3.13 und ein 64-Bit-System, wie Debian 13 sie mitbringt.</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>Anzeigen</translation>
     </message>
     <message>
         <source>Conversation</source>
@@ -5952,14 +6027,6 @@
         <translation>Du kannst es jederzeit wieder laden.</translation>
     </message>
     <message>
-        <source>I am listening …</source>
-        <translation>Ich höre zu …</translation>
-    </message>
-    <message>
-        <source>Just waking up …</source>
-        <translation>Ich wache gerade auf …</translation>
-    </message>
-    <message>
         <source>What shall I do?</source>
         <translation>Was soll ich tun?</translation>
     </message>
@@ -6002,10 +6069,6 @@
     <message>
         <source>Install</source>
         <translation>Installieren</translation>
-    </message>
-    <message>
-        <source>opens the microphone …</source>
-        <translation>öffnet das Mikrofon …</translation>
     </message>
     <message>
         <source>Models</source>
@@ -6084,20 +6147,8 @@
         <translation>Belegt etwa 800 MB auf der SSD</translation>
     </message>
     <message>
-        <source>One moment …</source>
-        <translation>Einen Moment …</translation>
-    </message>
-    <message>
         <source>Only search terms leave the deck</source>
         <translation>Nur Suchbegriffe verlassen das Deck</translation>
-    </message>
-    <message>
-        <source>looks it up in the Wikipedia …</source>
-        <translation>schlägt in der Wikipedia nach …</translation>
-    </message>
-    <message>
-        <source>remembers it …</source>
-        <translation>merkt es sich …</translation>
     </message>
     <message>
         <source>Commands</source>
@@ -6373,6 +6424,93 @@
     <message>
         <source>Timer, alarm</source>
         <translation>Timer, Wecker</translation>
+    </message>
+    <message>
+        <source>The AI is switched off</source>
+        <translation>Die KI ist ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>It may not even look. Switched on, it asks before every change.</source>
+        <translation>Sie darf nicht einmal nachsehen. Eingeschaltet fragt sie vor jeder Änderung.</translation>
+    </message>
+    <message>
+        <source>The local AI needs Python 3.12 or 3.13 and a 64 bit system, as Debian 13 has them.</source>
+        <translation>Die lokale KI braucht Python 3.12 oder 3.13 und ein System mit 64 Bit, wie Debian 13 sie hat.</translation>
+    </message>
+    <message>
+        <source>Switch on</source>
+        <translation>Einschalten</translation>
+    </message>
+    <message>
+        <source>Rights</source>
+        <translation>Rechte</translation>
+    </message>
+    <message>
+        <source>Counts for the local AI and for Claude.</source>
+        <translation>Gilt für die lokale KI und für Claude.</translation>
+    </message>
+    <message>
+        <source>Only look and explain</source>
+        <translation>Nur lesen und erklären</translation>
+    </message>
+    <message>
+        <source>Reads readings, settings and logs, and changes nothing.</source>
+        <translation>Liest Messwerte, Einstellungen und Protokolle und ändert nichts.</translation>
+    </message>
+    <message>
+        <source>Ask before changes</source>
+        <translation>Vor Änderungen fragen</translation>
+    </message>
+    <message>
+        <source>Suggests something, and you decide each time.</source>
+        <translation>Schlägt etwas vor, und du entscheidest jedes Mal.</translation>
+    </message>
+    <message>
+        <source>Fix small things itself</source>
+        <translation>Kleines selbst beheben</translation>
+    </message>
+    <message>
+        <source>Small means: can be taken back, needs no restart, never raises the clock.</source>
+        <translation>Klein heißt: umkehrbar, ohne Neustart und ohne Übertakten.</translation>
+    </message>
+    <message>
+        <source>Nothing</source>
+        <translation>Nichts</translation>
+    </message>
+    <message>
+        <source>Switches the local AI and Claude off. The diagnostics go on without them.</source>
+        <translation>Schaltet die lokale KI und Claude aus. Die Diagnose läuft ohne sie weiter.</translation>
+    </message>
+</context>
+<context>
+    <name>MindStatus</name>
+    <message>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Asleep</source>
+        <translation>Schläft</translation>
+    </message>
+    <message>
+        <source>about %1 s left</source>
+        <translation>noch etwa %1 s</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Hears „%1“</source>
+        <translation>Hört auf „%1“</translation>
+    </message>
+    <message>
+        <source>%1 is awake and answers at once</source>
+        <translation>%1 ist wach und antwortet sofort</translation>
+    </message>
+    <message>
+        <source>The next question wakes %1 up</source>
+        <translation>Die nächste Frage weckt %1 auf</translation>
     </message>
 </context>
 <context>
@@ -7218,20 +7356,20 @@
 <context>
     <name>ProposalBanner</name>
     <message>
-        <source>Assistant: %1</source>
-        <translation>Assistent: %1</translation>
-    </message>
-    <message>
-        <source>Suggested by the assistant</source>
-        <translation>Vorschlag des Assistenten</translation>
-    </message>
-    <message>
         <source>Refuse</source>
         <translation>Ablehnen</translation>
     </message>
     <message>
         <source>Allow</source>
         <translation>Erlauben</translation>
+    </message>
+    <message>
+        <source>AI: %1</source>
+        <translation>KI: %1</translation>
+    </message>
+    <message>
+        <source>Suggested by the AI</source>
+        <translation>Vorschlag der KI</translation>
     </message>
 </context>
 <context>
@@ -7941,14 +8079,6 @@
         <translation>temperatur hitze spannung</translation>
     </message>
     <message>
-        <source>Assistant</source>
-        <translation>Assistent</translation>
-    </message>
-    <message>
-        <source>claude model rights</source>
-        <translation>claude modell rechte ki</translation>
-    </message>
-    <message>
         <source>Deck</source>
         <translation>Gerät</translation>
     </message>
@@ -8011,10 +8141,6 @@
     <message>
         <source>code git github</source>
         <translation>code git github programmieren</translation>
-    </message>
-    <message>
-        <source>problem diagnosis</source>
-        <translation>problem diagnose prüfen</translation>
     </message>
     <message>
         <source>ai claude ask</source>
@@ -8169,10 +8295,6 @@
         <translation>dienste systemd autostart hintergrund docker abschalten</translation>
     </message>
     <message>
-        <source>test hardware report works broken</source>
-        <translation>test hardware bericht prüfen funktioniert kaputt</translation>
-    </message>
-    <message>
         <source>Timer of %1</source>
         <translation>Timer über %1</translation>
     </message>
@@ -8317,12 +8439,24 @@
         <translation>stimme sprechen zuhören assistent alexa sprachsteuerung</translation>
     </message>
     <message>
-        <source>local language model voice offline ai gemma</source>
-        <translation>lokal sprachmodell stimme offline ki gemma</translation>
+        <source>AI</source>
+        <translation>KI</translation>
+    </message>
+    <message>
+        <source>claude model rights assistant</source>
+        <translation>claude modell rechte assistent</translation>
+    </message>
+    <message>
+        <source>problem findings self test hardware report works broken</source>
+        <translation>problem befunde fehler selbsttest hardware bericht geht kaputt</translation>
+    </message>
+    <message>
+        <source>local language model voice offline ai gemma assistant alexa</source>
+        <translation>lokal sprachmodell stimme offline ki gemma assistent alexa</translation>
     </message>
 </context>
 <context>
-    <name>SelfTestPage</name>
+    <name>SelfTest</name>
     <message>
         <source>Stop</source>
         <translation>Stopp</translation>
@@ -8338,6 +8472,18 @@
     <message>
         <source>The fan and the profile change for a moment</source>
         <translation>Lüfter und Profil ändern sich kurz</translation>
+    </message>
+    <message>
+        <source>with voice</source>
+        <translation>mit Stimme</translation>
+    </message>
+    <message>
+        <source>Ready to say something?</source>
+        <translation>Bereit, etwas zu sagen?</translation>
+    </message>
+    <message>
+        <source>After &quot;Yes&quot; the deck listens for five seconds, then you hear yourself.</source>
+        <translation>Nach „Ja“ hört das Deck fünf Sekunden zu, dann hörst du dich selbst.</translation>
     </message>
     <message>
         <source>Touch the circles</source>
@@ -8388,6 +8534,10 @@
         <translation>Scharf, richtig herum und mit natürlichen Farben.</translation>
     </message>
     <message>
+        <source>set %1, counted %2</source>
+        <translation>eingestellt %1, gezählt %2</translation>
+    </message>
+    <message>
         <source>The report is in the clipboard</source>
         <translation>Der Bericht ist in der Zwischenablage</translation>
     </message>
@@ -8416,12 +8566,24 @@
         <translation>Funktioniert alles?</translation>
     </message>
     <message>
+        <source>One thing does not work</source>
+        <translation>Ein Punkt klappt nicht</translation>
+    </message>
+    <message>
+        <source>%1 things do not work</source>
+        <translation>%1 Punkte klappen nicht</translation>
+    </message>
+    <message>
         <source>Nothing is broken</source>
         <translation>Nichts ist kaputt</translation>
     </message>
     <message>
         <source>Everything works</source>
         <translation>Alles funktioniert</translation>
+    </message>
+    <message>
+        <source>Takes about three minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound, microphone and camera. Nothing is changed for good.</source>
+        <translation>Dauert etwa drei Minuten. Das meiste prüft das Deck allein, am Ende fragt es dich nach Bildschirm, Tasten, Ton, Mikrofon und Kamera. Es wird nichts dauerhaft geändert.</translation>
     </message>
     <message>
         <source>%1 fine, %2 unclear, %3 failed, %4 left out</source>
@@ -8444,40 +8606,12 @@
         <translation>Ergebnisse und Hardware, ohne Namen, Adressen oder Passwörter. Tippe auf eine Zeile, um sie zu wiederholen.</translation>
     </message>
     <message>
-        <source>To the phone</source>
-        <translation>Aufs Handy</translation>
+        <source>Phone</source>
+        <translation>Handy</translation>
     </message>
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
-    </message>
-    <message>
-        <source>One thing does not work</source>
-        <translation>Ein Punkt klappt nicht</translation>
-    </message>
-    <message>
-        <source>%1 things do not work</source>
-        <translation>%1 Punkte klappen nicht</translation>
-    </message>
-    <message>
-        <source>with voice</source>
-        <translation>mit Stimme</translation>
-    </message>
-    <message>
-        <source>Ready to say something?</source>
-        <translation>Bereit, etwas zu sagen?</translation>
-    </message>
-    <message>
-        <source>After &quot;Yes&quot; the deck listens for five seconds, then you hear yourself.</source>
-        <translation>Nach „Ja“ hört das Deck fünf Sekunden zu, dann hörst du dich selbst.</translation>
-    </message>
-    <message>
-        <source>set %1, counted %2</source>
-        <translation>eingestellt %1, gezählt %2</translation>
-    </message>
-    <message>
-        <source>Takes about three minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound, microphone and camera. Nothing is changed for good.</source>
-        <translation>Dauert etwa drei Minuten. Das meiste prüft das Deck allein, am Ende fragt es dich nach Bildschirm, Tasten, Ton, Mikrofon und Kamera. Es wird nichts dauerhaft geändert.</translation>
     </message>
 </context>
 <context>
@@ -8751,10 +8885,6 @@
     <message>
         <source>Source code</source>
         <translation>Quelltext</translation>
-    </message>
-    <message>
-        <source>Assistant</source>
-        <translation>Assistent</translation>
     </message>
     <message>
         <source>The AI may</source>
@@ -9381,10 +9511,6 @@
         <translation>Modell von Claude</translation>
     </message>
     <message>
-        <source>Assistant on the deck</source>
-        <translation>Assistent auf dem Deck</translation>
-    </message>
-    <message>
         <source>Its own language model and voice, without the internet</source>
         <translation>Eigenes Sprachmodell und eigene Stimme, ohne Internet</translation>
     </message>
@@ -9419,6 +9545,14 @@
     <message>
         <source>The first %1 that have something to say. A touch leads there.</source>
         <translation>Die ersten %1, die etwas zu melden haben. Antippen führt hin.</translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation>KI</translation>
+    </message>
+    <message>
+        <source>Local AI</source>
+        <translation>Lokale KI</translation>
     </message>
 </context>
 <context>
@@ -9998,10 +10132,6 @@
 <context>
     <name>StartLines</name>
     <message>
-        <source>AI on the deck</source>
-        <translation>KI auf dem Deck</translation>
-    </message>
-    <message>
         <source>What is playing</source>
         <translation>Was gerade läuft</translation>
     </message>
@@ -10061,18 +10191,6 @@
         <translation>Kein Netzwerk</translation>
     </message>
     <message>
-        <source>listens</source>
-        <translation>hört zu</translation>
-    </message>
-    <message>
-        <source>speaks</source>
-        <translation>spricht</translation>
-    </message>
-    <message>
-        <source>thinks</source>
-        <translation>denkt nach</translation>
-    </message>
-    <message>
         <source>awake · %1</source>
         <translation>wach · %1</translation>
     </message>
@@ -10103,6 +10221,10 @@
     <message>
         <source>Findings</source>
         <translation>Befunde</translation>
+    </message>
+    <message>
+        <source>Local AI</source>
+        <translation>Lokale KI</translation>
     </message>
 </context>
 <context>
@@ -11583,19 +11705,46 @@
     </message>
 </context>
 <context>
+    <name>VoicePicker</name>
+    <message>
+        <source>Its voice</source>
+        <translation>Ihre Stimme</translation>
+    </message>
+    <message>
+        <source>Touch one to hear it. On the right is how loud it speaks.</source>
+        <translation>Tippe eine an, um sie zu hören. Rechts stellst du ein, wie laut sie spricht.</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Leise</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Loud</source>
+        <translation>Laut</translation>
+    </message>
+    <message>
+        <source>Woman</source>
+        <translation>Frau</translation>
+    </message>
+    <message>
+        <source>Man</source>
+        <translation>Mann</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>Ten more voices, %1</source>
+        <translation>Zehn weitere Stimmen, %1</translation>
+    </message>
+</context>
+<context>
     <name>VoiceSheet</name>
-    <message>
-        <source>I am listening …</source>
-        <translation>Ich höre zu …</translation>
-    </message>
-    <message>
-        <source>Waking up, that takes a few seconds …</source>
-        <translation>Ich wache auf, das dauert ein paar Sekunden …</translation>
-    </message>
-    <message>
-        <source>One moment …</source>
-        <translation>Einen Moment …</translation>
-    </message>
     <message>
         <source>Stop</source>
         <translation>Stopp</translation>
