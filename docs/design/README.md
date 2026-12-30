@@ -32,6 +32,20 @@ Alle Bereiche sind gebaut. Die Reiter heißen anders als im Entwurf: Aus „Werk
 | Code | Projekte |
 | Tuning | Leistung, Lüfter, Strom, Optimieren |
 | System | Monitor, Prozesse, Netzwerk, VPN, Speicher, Verlauf, Updates |
-| Symbole | Suche, Assistent (Befunde, Gespräch), Einstellungen |
+| Symbole | Suche, Assistent (Befunde, Selbsttest, Claude, Auf dem Deck), Einstellungen |
 
 Die Ersteinrichtung läuft vor dem ersten Start ohne Reiter.
+
+## Bewegung
+
+Drei Stufen (`Prefs.motion`, `Prefs.lively`): aus, ruhig, lebendig. Dauer und Kurve kommen immer aus `Theme`, nie aus einer Seite.
+
+| Was | Ruhig | Lebendig |
+|---|---|---|
+| Seitenwechsel | schieben und blenden | dazu steigen die Karten in Leserichtung nacheinander auf (`PageHost.raise`) |
+| Programm startet | einblenden | Kreis öffnet sich an der Stelle der Berührung (`LaunchCover`) |
+| Dialoge, Knöpfe, Kacheln | kurz und gerade | gehen etwas zu weit und kommen zurück (`Theme.pop`, `Theme.spring`) |
+| Hell und Dunkel | sofort | das alte Bild blendet über dem neuen aus |
+| Start | | die beiden Striche aus dem Logo ziehen den Bildschirm auf (`Curtain`) |
+
+Nichts bewegt sich, wenn niemand etwas tut. Das spart Strom.
