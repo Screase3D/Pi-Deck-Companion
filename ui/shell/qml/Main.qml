@@ -13,6 +13,17 @@ Window {
     color: Theme.ground
     title: "Pi-Deck"
 
+    // In its own session it is what everything else stands on. The compositor
+    // makes a window of it when the screen underneath goes away, for example
+    // because a browser shows the deck on a whole monitor.
+    property bool wantsWindow: false
+    onVisibilityChanged: if (Desk.alone && visibility === Window.Windowed && !wantsWindow) fillAgain.restart()
+    Timer {
+        id: fillAgain
+        interval: 250
+        onTriggered: if (window.visibility === Window.Windowed && !window.wantsWindow) window.visibility = Window.FullScreen
+    }
+
     readonly property var areas: [
         { id: "start", label: qsTr("Start"), pages: [{ id: "start", label: qsTr("Start") }] },
         { id: "games", label: qsTr("Games"), pages: [{ id: "games", label: qsTr("Library") }, { id: "stream", label: qsTr("Streaming") }, { id: "layouts", label: qsTr("Touch buttons") }] },
@@ -907,7 +918,8 @@ Window {
                 window.openSearch();
                 break;
             case Qt.Key_F11:
-                window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen;
+                window.wantsWindow = window.visibility === Window.FullScreen;
+                window.visibility = window.wantsWindow ? Window.Windowed : Window.FullScreen;
                 break;
             default:
                 return;

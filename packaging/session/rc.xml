@@ -44,6 +44,10 @@
     <keybind key="XF86PowerOff" onRelease="yes">
       <action name="Execute" command="pideck-session power"/>
     </keybind>
+    <!-- The finer picture for the remote access, see remote/fine.rs. No keyboard
+         has these. -->
+    <keybind key="C-A-XF86Launch8"><action name="VirtualOutputAdd" output_name="PIDECK-REMOTE"/></keybind>
+    <keybind key="C-A-XF86Launch9"><action name="VirtualOutputRemove" output_name="PIDECK-REMOTE"/></keybind>
     <keybind key="A-Tab"><action name="NextWindow"/></keybind>
     <keybind key="A-F4"><action name="Close"/></keybind>
     <keybind key="XF86AudioRaiseVolume">

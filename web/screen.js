@@ -13,6 +13,13 @@ export function openScreen(root, line, ask) {
   let timer = 0;
   let tries = 0;
   let known = "";
+  const button = root.querySelector("#size");
+  const sizes = document.getElementById("sizes");
+  // Another picture than the one on the deck, "2048x1200" or with "&whole".
+  let wish = remembered();
+  // Just chosen, so it counts more than what others are looking at.
+  let now = false;
+  let brief = 0;
 
   const say = text => {
     hint.hidden = !text;
@@ -22,7 +29,8 @@ export function openScreen(root, line, ask) {
   function open() {
     say(words.looking);
     // noVNC does not pass on why the other side has closed.
-    const socket = new WebSocket(`wss://${location.host}/ws/screen`, ["binary"]);
+    const query = [wish && `size=${wish}`, now && "now"].filter(Boolean).join("&");
+    const socket = new WebSocket(`wss://${location.host}/ws/screen?${query}`, ["binary"]);
     let why = 0;
     socket.addEventListener("close", event => { why = event.code; });
     rfb = new RFB(view, socket, { shared: true });
@@ -36,6 +44,7 @@ export function openScreen(root, line, ask) {
       say("");
       rfb.focus();
       offer();
+      look();
     });
     rfb.addEventListener("disconnect", () => {
       rfb = null;
@@ -47,6 +56,90 @@ export function openScreen(root, line, ask) {
       timer = setTimeout(open, Math.min(6000, 700 * 2 ** tries++));
     });
   }
+
+  const seen = () => {
+    const canvas = view.querySelector("canvas");
+    return canvas ? `${canvas.width}x${canvas.height}` : "";
+  };
+  function remembered() {
+    // The one that switches off the deck only until this tab is closed.
+    try {
+      return sessionStorage.getItem("size") ?? localStorage.getItem("size") ?? "";
+    } catch {
+      return "";
+    }
+  }
+  function remember() {
+    try {
+      const whole = wish.includes("whole");
+      sessionStorage.setItem("size", wish);
+      if (!whole)
+        localStorage.setItem("size", wish);
+    } catch { /* Only for now. */ }
+  }
+  // What came of the choice.
+  function look() {
+    button.classList.toggle("lit", !!wish && wish.split("&")[0] === seen());
+    if (now && wish && wish.split("&")[0] !== seen()) {
+      say(words.sizeNot);
+      clearTimeout(brief);
+      brief = setTimeout(() => say(""), 2600);
+    }
+    now = false;
+  }
+  function choose(size) {
+    sizes.close();
+    rfb?.focus();
+    if (size.includes("whole"))
+      fill();
+    wish = size;
+    now = true;
+    remember();
+    // Comes back by itself, with the new one.
+    tries = 0;
+    rfb?.disconnect();
+  }
+  // In pixels, not more than the deck can make.
+  function monitor() {
+    const ratio = window.devicePixelRatio || 1;
+    const w = screen.width * ratio;
+    const h = screen.height * ratio;
+    const less = Math.min(1, 3840 / w, 2160 / h);
+    const even = n => Math.round(n * less / 2) * 2;
+    return matchMedia("(pointer: fine)").matches && w >= 1200 && h >= 700 ? [even(w), even(h)] : null;
+  }
+  on(button, "click", async () => {
+    const list = sizes.querySelector("#size-list");
+    const answer = await fetch("/api/sizes").then(r => r.ok ? r.json() : null).catch(() => null);
+    const own = answer?.sizes ?? [];
+    const called = lines => lines < 1080 ? "HD" : lines < 1440 ? "Full HD" : "QHD";
+    const rows = own.map((size, i) => [i ? size.join("x") : "", i ? called(Math.min(...size)) : words.sizePlain, size]);
+    const whole = monitor();
+    if (whole)
+      rows.push([`${whole.join("x")}&whole`, words.sizeWhole, whole, words.sizeWholeText]);
+    list.replaceChildren(...rows.map(([value, name, size, more]) => {
+      const row = document.createElement("button");
+      const here = size.join("x") === seen();
+      row.setAttribute("role", "radio");
+      row.setAttribute("aria-checked", here);
+      row.classList.toggle("on", here);
+      const title = document.createElement("b");
+      title.textContent = name;
+      const pixels = document.createElement("span");
+      pixels.textContent = size.join(" × ");
+      row.append(title, pixels);
+      if (more) {
+        const text = document.createElement("small");
+        text.textContent = more;
+        row.append(text);
+      }
+      row.addEventListener("click", () => choose(value));
+      return row;
+    }));
+    if (!sizes.open)
+      sizes.showModal();
+  });
+  on(sizes.querySelector("#sizes-close"), "click", () => sizes.close());
 
   // What was copied here goes over, if the browser allows it.
   async function offer() {
@@ -69,12 +162,13 @@ export function openScreen(root, line, ask) {
       rfb?.focus();
     });
   }
-  on(root.querySelector("#full"), "click", async () => {
+  on(root.querySelector("#full"), "click", fill);
+  async function fill() {
     await (document.documentElement.requestFullscreen?.() ?? Promise.resolve()).catch(() => {});
     // Otherwise Esc and the Super key stay with this computer.
     navigator.keyboard?.lock?.(["Escape", "MetaLeft", "MetaRight", "AltLeft", "Tab"]).catch(() => {});
     rfb?.focus();
-  });
+  }
   const top = document.getElementById("top");
   on(document, "fullscreenchange", () => {
     const full = !!document.fullscreenElement;
@@ -108,9 +202,12 @@ export function openScreen(root, line, ask) {
     close() {
       over = true;
       clearTimeout(timer);
+      clearTimeout(brief);
       stop.abort();
-      if (clip.open)
-        clip.close();
+      for (const box of [clip, sizes]) {
+        if (box.open)
+          box.close();
+      }
       if (document.fullscreenElement)
         document.exitFullscreen().catch(() => {});
       top.hidden = false;

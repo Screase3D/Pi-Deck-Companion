@@ -7,8 +7,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QQmlEngine>
+#include <QScreen>
 #include <QStandardPaths>
+#include <algorithm>
 #include <csignal>
 
 using namespace Qt::StringLiterals;
@@ -69,6 +72,13 @@ QStringList Recorder::arguments(const QString &path, bool sound)
     // The Pi 5 has no hardware for this, so everything that costs time is off.
     QStringList arguments{u"--file"_s, path, u"--framerate"_s, u"30"_s, u"--codec"_s, u"libx264"_s, u"--pixel-format"_s, u"yuv420p"_s,
                           u"--codec-param"_s, u"preset=ultrafast"_s, u"--codec-param"_s, u"crf=24"_s};
+    // With several it would ask which one. The last one is what a browser sees,
+    // it lies over the screen of the deck.
+    const auto screens = QGuiApplication::screens();
+    if (screens.size() > 1) {
+        const auto real = std::ranges::find_if(screens, [](const QScreen *screen) { return screen->name() != "PIDECK-REMOTE"_L1; });
+        arguments << u"--output"_s << (real == screens.end() ? screens.first() : *real)->name();
+    }
     if (sound) {
         arguments << u"--audio=@DEFAULT_MONITOR@"_s;
     }

@@ -65,7 +65,7 @@ use crate::keys::{self, Keys};
 use crate::levels::{Colours, Level, Values};
 use crate::link::{Means, News, Window, tell};
 use crate::notices::Notices;
-use crate::outputs::Outputs;
+use crate::outputs::{Outputs, SHARP};
 use crate::pad::Pad;
 use crate::paint::{Canvas, Tone};
 use crate::spaces::{Pair, Spaces};
@@ -94,6 +94,9 @@ pub enum Role {
     Shade,
     /// Along the edge, below everything else here.
     Bar,
+    /// Nothing to see. Windows that open on the finer picture over the screen
+    /// make room for the bar there as well.
+    Room,
 }
 
 /// Where something lies.
@@ -785,6 +788,12 @@ impl State {
             .unwrap_or(1.0)
     }
 
+    /// What a browser sees instead, if it lies over the screen.
+    fn finer(&self) -> Option<&WlOutput> {
+        let over = self.monitors.iter().skip(1);
+        over.filter(|m| m.name == SHARP).map(|m| &m.output).next()
+    }
+
     /// Pixels of the design for one step of the pointer.
     fn pace(&self) -> f64 {
         f64::from(self.scale() / self.zoom())
@@ -799,6 +808,7 @@ impl State {
             Role::Values,
             Role::Keys,
             Role::Bar,
+            Role::Room,
         ] {
             self.take_away(role);
         }
@@ -822,7 +832,12 @@ impl State {
             return;
         };
         let q = &self.q;
-        let output = self.monitors.first().map(|m| &m.output);
+        let output = match role {
+            Role::Room => self.finer(),
+            _ => self.monitors.first().map(|m| &m.output),
+        }
+        .cloned();
+        let output = output.as_ref();
         let views = self
             .tools
             .views
@@ -1028,6 +1043,7 @@ impl State {
         // Another edge needs another sheet.
         if self.bar.as_ref().map(|b| b.bottom) != bar.as_ref().map(|b| b.bottom) {
             self.take_away(Role::Bar);
+            self.take_away(Role::Room);
             self.scene = None;
         }
         self.bar = bar;
@@ -1067,7 +1083,16 @@ impl State {
             return;
         }
         let (canvas, spots) = scene.draw();
+        let (w, h) = (canvas.pixels.width(), canvas.pixels.height());
         self.put(Role::Bar, scene.bar.place(), canvas);
+        if self.finer().is_some() && !self.sheets.contains_key(&Role::Room) {
+            let nothing = Canvas::new(w as f32, h as f32, 1.0);
+            let place = Place {
+                touch: false,
+                ..scene.bar.place()
+            };
+            self.put(Role::Room, place, nothing);
+        }
         // It keeps its room, so that nothing moves when it comes back.
         if let Some(sheet) = self.sheets.get(&Role::Bar) {
             let nothing = hidden.then(|| self.tools.compositor.create_region(&self.q, ()));
@@ -1477,7 +1502,14 @@ impl Dispatch<WlOutput, ()> for State {
                         | wl_output::Transform::Flipped270
                 );
             }
-            wl_output::Event::Done => state.keys.stale = true,
+            wl_output::Event::Done => {
+                state.keys.stale = true;
+                if one.name == SHARP {
+                    state.take_away(Role::Room);
+                    state.scene = None;
+                    state.draw_bar();
+                }
+            }
             _ => {}
         }
     }

@@ -50,7 +50,7 @@ SESSION = "export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0;"
 with sync_playwright() as play:
     chrome = play.chromium.launch(channel="chrome", args=["--no-proxy-server"])
     computer = chrome.new_context(ignore_https_errors=True, viewport={"width": 1100, "height": 760}, locale="de-DE",
-                                  permissions=["clipboard-read", "clipboard-write"])
+                                  screen={"width": 1920, "height": 1080}, permissions=["clipboard-read", "clipboard-write"])
     page = computer.new_page()
     problems = []
     page.on("pageerror", lambda e: problems.append(str(e)))
@@ -149,6 +149,65 @@ with sync_playwright() as play:
     page.keyboard.press("Enter")
     check("and it moves", until(lambda: picture() != before))
     on_deck("pkill -x chromium; sleep 3")
+
+    # Another picture than the one on the screen of the deck.
+    def size():
+        return page.evaluate("(() => { const c = document.querySelector('#view canvas'); return c && [c.width, c.height]; })()")
+
+    def screens():
+        """Those that are on, and their size."""
+        text = on_deck(f"{SESSION} wlr-randr")
+        found = {}
+        for part in re.split(r"\n(?=\S)", text):
+            now = re.search(r"(\d+)x(\d+) px[^\n]*current", part)
+            if "Enabled: yes" in part and now:
+                found[part.split(" ")[0]] = [int(now[1]), int(now[2])]
+        return found
+
+    def choose(row):
+        """The one at this place of the list, and its size."""
+        page.evaluate("document.fullscreenElement && document.exitFullscreen()")
+        page.wait_for_selector("#tools", state="visible")
+        page.click("#size")
+        page.wait_for_selector("#size-list button")
+        rows = page.locator("#size-list button")
+        wanted = [int(n) for n in rows.nth(row).locator("span").text_content().split(" × ")]
+        page.screenshot(path=f"{pictures}/browser-sizes.png")
+        rows.nth(row).click()
+        return wanted
+
+    own = size()
+    alone = screens()
+    check("the browser shows the screen as it is", list(alone.values()) == [own], f"{alone} {own}")
+    finer = choose(-2)
+    check("sharper", finer[0] > own[0] and until(lambda: size() == finer), f"{finer} {size()}")
+    both = screens()
+    check("the screen of the deck keeps its size", both == alone | {"PIDECK-REMOTE": finer}, both)
+    time.sleep(2)
+    page.screenshot(path=f"{pictures}/browser-sharp.png")
+    monitor = choose(-1)
+    check("a whole monitor", monitor == [1920, 1080] and until(lambda: size() == monitor), f"{monitor} {size()}")
+    check("instead of the screen of the deck", screens() == {"PIDECK-REMOTE": monitor}, screens())
+    time.sleep(3)
+    page.screenshot(path=f"{pictures}/browser-monitor.png")
+    choose(0)
+    check("and back", until(lambda: size() == own) and until(lambda: screens() == alone), f"{size()} {screens()}")
+    choose(-1)
+    until(lambda: size() == monitor)
+    page.goto("about:blank")
+    check("the screen comes back when the browser has gone", until(lambda: screens() == alone), screens())
+    page.goto(address)
+    page.wait_for_selector("#screen:not([hidden]) canvas", timeout=20000)
+    check("this tab still wants the monitor", until(lambda: size() == monitor), size())
+    on_deck("pkill -KILL -f 'pideck-session remot[e]'")
+    page.goto("about:blank")
+    check("and it comes back when the service has died", until(lambda: screens() == alone, 30), screens())
+    page.evaluate("0")
+    page.goto(address)
+    page.wait_for_selector("#screen:not([hidden]) canvas", timeout=20000)
+    choose(0)
+    check("everything as before", until(lambda: size() == own) and until(lambda: screens() == alone), f"{size()} {screens()}")
+    until(seen, 30)
 
     # What sends the picture stops answering, without ending.
     on_deck("pkill -STOP -x wayvnc")

@@ -2,6 +2,21 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 2.2.0
+
+Der Fernzugriff im Browser bekommt mehr Auflösungen.
+
+**Fernzugriff**
+
+- Der Knopf **HD** unter dem Bild öffnet die Auswahl: 1536 × 900, 2048 × 1200 und 2458 × 1440 zeichnen Schrift und Symbole schärfer. Der Touchscreen des Decks zeigt dasselbe Bild in seiner Auflösung
+- **Ganzer Monitor** füllt deinen Bildschirm in voller Auflösung, zum Beispiel 3440 × 1440, mit mehr Platz für Fenster. Der Touchscreen ist solange aus und geht wieder an, wenn du die Seite schließt
+- Der Browser merkt sich die Auflösung. „Ganzer Monitor“ gilt nur, bis du den Tab schließt
+
+**Behoben**
+
+- Die Bildschirmaufnahme startete nicht, wenn ein zweiter Bildschirm angeschlossen war
+- Pi-Deck füllt den Bildschirm wieder ganz, wenn ein Fernseher oder Monitor abgezogen wurde
+
 ## 2.1.0
 
 Die KI auf dem Deck lernt dazu: Gedächtnis, viele neue Befehle und eine Startseite, die mehr erzählt.

@@ -23,7 +23,9 @@ use tokio::time::{Instant, timeout};
 use futures_util::{SinkExt, StreamExt};
 use tokio_tungstenite::tungstenite::Message;
 
+use super::fine::{self, Before, Picture};
 use super::web::Socket;
+use crate::outputs::SHARP;
 
 /// The first words of the protocol come at once.
 const GREETING: Duration = Duration::from_secs(4);
@@ -41,6 +43,14 @@ const FIRST_PICTURE: Duration = Duration::from_secs(12);
 struct Inner {
     child: Option<Child>,
     users: u32,
+    /// Another picture than the one on the screen, and what was there before.
+    fine: Option<(Picture, Before)>,
+}
+
+impl Inner {
+    fn picture(&self) -> Option<Picture> {
+        self.fine.as_ref().map(|(picture, _)| *picture)
+    }
 }
 
 #[derive(Clone)]
@@ -75,6 +85,7 @@ impl Screens {
             inner: Arc::new(Mutex::new(Inner {
                 child: None,
                 users: 0,
+                fine: None,
             })),
         })
     }
@@ -85,7 +96,7 @@ impl Screens {
         }
     }
 
-    fn begin(&self) -> Result<Child> {
+    fn begin(&self, fine: bool) -> Result<Child> {
         let socket = self.place.join("screen");
         let _ = std::fs::remove_file(&socket);
         // Otherwise it would read what somebody has set up for a VNC program,
@@ -99,6 +110,9 @@ impl Screens {
             .arg("--socket")
             .arg(self.place.join("control"))
             .args(["--max-fps", "30", "--unix-socket"]);
+        if fine {
+            command.args(["--output", SHARP]);
+        }
         let layout = self.layout.lock().map(|l| l.clone()).unwrap_or_default();
         if !layout.is_empty() {
             command.arg("--keyboard").arg(layout);
@@ -115,9 +129,15 @@ impl Screens {
         }
     }
 
-    /// The connection, and what has already been read from it.
-    async fn enter(&self) -> Result<(UnixStream, Vec<u8>)> {
+    /// The connection, and what has already been read from it. Who has just
+    /// chosen another picture gets it `now`, and with him everybody who is
+    /// already there. Otherwise two browsers with different wishes would take
+    /// it away from each other forever.
+    async fn enter(&self, wish: Option<Picture>, now: bool) -> Result<(UnixStream, Vec<u8>)> {
         let mut inner = self.inner.lock().await;
+        if inner.child.is_some() && wish != inner.picture() && (now || inner.users == 0) {
+            end(&mut inner).await;
+        }
         let running = match &mut inner.child {
             None => false,
             Some(child) => child.try_wait()?.is_none(),
@@ -130,24 +150,31 @@ impl Screens {
             eprintln!("wayvnc runs but does not answer, it begins anew");
             replace(&mut inner).await;
         }
-        inner.child = Some(self.begin()?);
+        if let (Some(picture), None) = (wish, inner.picture()) {
+            match tokio::task::spawn_blocking(move || fine::begin(picture)).await? {
+                Ok(before) => inner.fine = Some((picture, before)),
+                Err(e) => eprintln!("only the picture of the screen: {e:#}"),
+            }
+        }
+        inner.child = Some(self.begin(inner.fine.is_some())?);
         let begun = Instant::now();
         while begun.elapsed() < START {
             if let Ok(come) = self.knock().await {
                 inner.users += 1;
                 return Ok(come);
             }
-            let end = match &mut inner.child {
+            let end_of = match &mut inner.child {
                 Some(child) => child.try_wait()?,
                 None => None,
             };
-            if let Some(end) = end {
-                inner.child = None;
-                bail!("wayvnc: {end}");
+            if let Some(code) = end_of {
+                end(&mut inner).await;
+                bail!("wayvnc: {code}");
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
         replace(&mut inner).await;
+        end(&mut inner).await;
         bail!("wayvnc does not answer")
     }
 
@@ -212,13 +239,28 @@ impl Screens {
         }
     }
 
+    /// What somebody can choose from.
+    pub async fn choices(&self) -> Result<Vec<(i32, i32)>> {
+        let known = {
+            let inner = self.inner.lock().await;
+            inner.fine.as_ref().and_then(|(_, before)| before.size())
+        };
+        let size = match known {
+            Some(size) => size,
+            None => tokio::task::spawn_blocking(fine::size).await??,
+        };
+        Ok(fine::choices(size))
+    }
+
     pub async fn close(&self) {
         end(&mut *self.inner.lock().await).await;
     }
 
-    /// Until one side has had enough.
-    pub async fn show(&self, socket: &mut Socket) -> Result<()> {
-        let (stream, words) = self.enter().await?;
+    /// Until one side has had enough. The `query` of the address says which
+    /// picture it should be.
+    pub async fn show(&self, socket: &mut Socket, query: &str) -> Result<()> {
+        let now = query.split('&').any(|p| p == "now");
+        let (stream, words) = self.enter(Picture::wanted(query), now).await?;
         let _seat = Seat(self.clone());
         let child = self.child().await;
         let result = tokio::select! {
@@ -263,8 +305,18 @@ async fn replace(inner: &mut Inner) {
     }
 }
 
-/// Politely first, it takes its virtual keyboard along.
+/// The deck draws only what somebody looks at.
 async fn end(inner: &mut Inner) {
+    end_child(inner).await;
+    if let Some((_, before)) = inner.fine.take() {
+        if let Ok(Err(e)) = tokio::task::spawn_blocking(move || fine::end(&before)).await {
+            eprintln!("the other picture: {e:#}");
+        }
+    }
+}
+
+/// Politely first, it takes its virtual keyboard along.
+async fn end_child(inner: &mut Inner) {
     let Some(mut child) = inner.child.take() else {
         return;
     };
