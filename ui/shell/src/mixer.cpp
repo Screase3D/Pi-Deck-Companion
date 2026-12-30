@@ -248,7 +248,8 @@ void Mixer::choose(int id)
 
 void Mixer::setVolume(int id, qreal volume)
 {
-    run({u"set-volume"_s, QString::number(id), QString::number(qBound(0.0, volume, 1.0), 'f', 2)});
+    const bool input = std::ranges::any_of(m_inputs, [id](const QVariant &v) { return v.toMap().value(u"id"_s) == id; });
+    run({u"set-volume"_s, QString::number(id), QString::number(qBound(0.0, volume, input ? loudestInput : 1.0), 'f', 2)});
 }
 
 void Mixer::setMuted(int id, bool muted)

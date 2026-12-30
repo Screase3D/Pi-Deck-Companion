@@ -19,6 +19,7 @@ import brain
 import quick
 import store
 import voice
+import words
 
 # So long after the last word, the memory is given back.
 FORGET = 600
@@ -28,15 +29,22 @@ FACTS = (r"warm|heiß|heiss|kalt|kühl|temperatur|lüfter|\blast\b|takt|[gm]hz|s
 TIMES = r"uhr\b|spät|zeit|datum|heute|morgen|gestern|\btag\b|jahr|monat|woche|wetter|regn?en?|schnee|sonne|draußen|time|date|today|tomorrow|yesterday|day|year|month|week|weather|rain|snow|sun|outside"
 
 
+PROFILES = {"quiet": ("Leise", "Quiet"), "balanced": ("Balance", "Balanced"), "turbo": ("Turbo", "Turbo")}
+
+
 class Mind:
     def __init__(self, options):
         self.simulated = options.simulate
         self.pretended_deck = options.simulate_deck
+        # What it speaks and what it hears. Nothing for the second one means
+        # that it finds out by itself.
         self.language = options.language
+        self.hears = options.hears
         self.german = options.language == "de"
         self.out = threading.Lock()
         self.jobs = queue.Queue()
         self.context = {}
+        self.told = {}
         self.model = ""
         self.brain = None
         self.voice = None
@@ -76,6 +84,17 @@ class Mind:
             print(repr(error), file=sys.stderr)
             self.tell("trouble", kind="broken", text=f"{type(error).__name__}: {error}"[:200])
 
+    def settle(self):
+        """The facts of the interface, in the language of the answers."""
+        self.context = {k: v for k, v in self.told.items() if k not in ("now", "weather")} | {"pretend": self.context.get("pretend", [])}
+        now = dict(self.told.get("now", {}))
+        if now.get("date"):
+            now["date"] = words.date(now["date"], self.german)
+        if now.get("profile") in PROFILES:
+            now["profile"] = PROFILES[now["profile"]][0 if self.german else 1]
+        self.context["now"] = now
+        self.context["weather"] = {day: text for day, facts in self.told.get("weather", {}).items() if (text := words.weather(facts, day == "tomorrow", self.german))}
+
     # ------------------------------------------------- what only the interface can do
     def act(self, action, value="", args=None):
         """Asks the interface and waits for what has become of it."""
@@ -84,13 +103,18 @@ class Mind:
             if isinstance(args, str):
                 return args
             action, args = args
+        done = self._ask_interface(action, args)
+        # A model gets it in English.
+        return words.REASONS[done][2] if args.get("model") and done in words.REASONS else done
+
+    def _ask_interface(self, action, args):
         with self.answered:
             self.number += 1
             number = self.number
         self.tell("act", id=number, action=action, args=args)
         with self.answered:
             self.answered.wait_for(lambda: number in self.answers or self.stop.is_set(), timeout=8)
-            return self.answers.pop(number, "No answer from the interface.")
+            return self.answers.pop(number, "no-answer")
 
     def _arguments(self, action, value):
         """From the few words of a model to an order of the interface, which is
@@ -158,12 +182,12 @@ class Mind:
         """The answer in pieces, from the rules or from the model."""
         known = quick.understand(text, self.context, self.german)
         if known:
-            actions, words = known
+            actions, said = known
             for action, args in actions:
                 done = self.act(action, args=args)
                 if done != "ok":
-                    words = done
-            yield words
+                    said = words.reason(done, self.german)
+            yield said
             return
         if aloud and not self.simulated and not store.has_model(self.model):
             # Whoever speaks may not be looking at the screen.
@@ -220,7 +244,8 @@ class Mind:
             if not self.simulated and not shutil.which("espeak-ng"):
                 raise store.Trouble("parts")
             make = voice.PretendedVoice if self.simulated else voice.Voice
-            self.voice = make(self.language, self.tell)
+            self.voice = make(self.language, self.hears, self.tell)
+        self.voice.names = self.context.get("programs", [])[:60]
         return self.voice
 
     def _microphone(self):
@@ -228,15 +253,18 @@ class Mind:
             return voice.PretendedMicrophone()
         return voice.Microphone(self._voice().numpy)
 
+    def heard(self, text):
+        return text if self.hears == "en" else quick.heard(text)
+
     def listen(self, aloud):
         """One order, after a touch."""
         self.stop.clear()
         ears = self._voice()
         ear = self._microphone()
-        self.tell("phase", name="listening")
+        self.tell("phase", name="opening")
         try:
             ear.open()
-            text = quick.heard(ears.one_order(ear, self.stop.is_set))
+            text = self.heard(ears.one_order(ear, self.stop.is_set))
             self.tell("heard", text=text)
             if text and not self.stop.is_set():
                 ear.hold()
@@ -259,17 +287,14 @@ class Mind:
                         time.sleep(0.1)
                     continue
                 self.stop.clear()
-                self.tell("phase", name="listening")
                 ears.chime()
-                while text := quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())):
+                while text := self.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())):
                     self.tell("heard", text=text)
                     ear.hold()
                     self.answer(text, True)
                     ear.resume()
                     if self.stop.is_set() or over.is_set():
                         break
-                    # The conversation may go on without the name.
-                    self.tell("phase", name="listening")
                 self.tell("phase", name="idle")
             except store.Trouble as error:
                 self.tell("phase", name="idle")
@@ -314,6 +339,22 @@ class Mind:
             self.calls = (thread, over)
             thread.start()
         self.tell_state()
+
+    def speak_like(self, language, hears):
+        """Another language, which means other rules and another voice."""
+        if (language, hears) == (self.language, self.hears):
+            return
+        name = self.name
+        self.call_me("")
+        if language != self.language:
+            self.forget()
+        self.language, self.hears, self.german = language, hears, language == "de"
+        self.voice = None
+        self.settle()
+        if name and (self.simulated or store.has_voice(language)):
+            self.call_me(name)
+        else:
+            self.tell_state()
 
     # ------------------------------------------------------------- download
     def fetch(self, what, model):
@@ -368,7 +409,8 @@ class Mind:
             if self.voice:
                 self.voice.hush()
         elif kind == "context":
-            self.context.update(order.get("facts", {}))
+            self.told.update(order.get("facts", {}))
+            self.settle()
         elif kind == "did":
             with self.answered:
                 self.answers[order.get("id")] = order.get("text", "ok")
@@ -388,6 +430,8 @@ class Mind:
             self.model = order.get("id", "")
             if self.brain and self.brain.model != self.model:
                 self.forget()
+        elif kind == "language":
+            self.speak_like(order.get("answers", "de"), order.get("hears", ""))
         elif kind == "ask":
             self.answer(order.get("text", ""), order.get("aloud", False))
         elif kind == "listen":
@@ -464,7 +508,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--simulate", action="store_true")
     parser.add_argument("--simulate-deck", action="store_true", help="a real model on a deck that does not exist")
-    parser.add_argument("--language", choices=["de", "en"], default="de")
+    parser.add_argument("--language", choices=["de", "en"], default="de", help="of the answers")
+    parser.add_argument("--hears", choices=["", "de", "en"], default="", help="what is spoken to it, if that is known")
     mind = Mind(parser.parse_args())
     # The interface ends it by closing the line.
     signal.signal(signal.SIGINT, signal.SIG_IGN)

@@ -7,6 +7,7 @@ import re
 import subprocess
 import threading
 import time
+import wave
 
 import store
 
@@ -15,14 +16,81 @@ RATE = 16000
 BLOCK = 512
 # Nobody has said a word after the call.
 PATIENCE = 6.0
+# A Bluetooth speaker needs a moment until its microphone is open. Until then
+# exactly nothing arrives, but some are that quiet afterwards as well.
+OPENING = 1.5
+SLOW = 9.0
 # Longer orders than this are none.
 LONGEST = 20.0
-# What the name sounds like to a model that only knows English. Tried out with
-# German and English voices.
+# What the name sounds like to a model that only knows English, and how sure it
+# has to be. Tried out with German voices: it misses one of ten calls and feels
+# addressed three times in ten minutes of somebody talking about the deck.
 NAMES = {
-    "deck": ["▁HE Y ▁DE CK", "▁HI ▁DE CK", "▁HE Y ▁DE K", "▁HE Y ▁DE C", "▁HIGH ▁DE CK", "▁HI ▁DE AD"],
-    "computer": ["▁COMP U TER"],
+    "deck": (0.03, ["▁HE Y ▁DE CK", "▁HI ▁DE CK", "▁HE Y ▁DE K", "▁HIGH ▁DE CK", "▁HE Y ▁DI CK", "▁HI ▁DI CK", "▁HE Y ▁DE AD", "▁HI ▁DE AD"]),
+    "computer": (0.06, ["▁COMP U TER"]),
 }
+
+
+# How loud the loudest moment of a voice should be, and the noise of a room
+# before anybody has said a word.
+VOICE = 0.6
+ROOM = 0.004
+# Beyond that there is nothing left but noise.
+MOST = 60.0
+
+
+# What is said to a deck all the time, but rarely to anybody else.
+WORDS = ["Deck", "Hey Deck", "Computer", "WLAN", "Bluetooth", "Timer", "Browser", "Starte", "Öffne", "Lüfter", "Lautstärke", "Bildschirm", "heller", "dunkler",
+         "Updates", "Screenshot", "Turbo", "Merk dir", "Wi-Fi", "Volume", "Brightness", "Remember", "PPSSPP", "Steam", "RetroArch", "Chromium", "Firefox", "Moonlight",
+         "YouTube"]
+
+
+class Loudness:
+    """Makes a quiet microphone as loud as the models know it from learning.
+    The one in a Bluetooth speaker often arrives with a hundredth of that, and
+    then nobody seems to speak at all."""
+
+    def __init__(self, numpy):
+        self.numpy = numpy
+        # Lets through what is above 100 Hz: no hum of a power supply and no
+        # offset of a cheap sound card, both are louder than a quiet voice.
+        size, cut = 255, 100 / RATE
+        at = numpy.arange(size) - size // 2
+        low = 2 * cut * numpy.sinc(2 * cut * at) * numpy.hamming(size)
+        self.filter = -low / low.sum()
+        self.filter[size // 2] += 1
+        self.before = numpy.zeros(size - 1, dtype=numpy.float32)
+        self.rooms = collections.deque(maxlen=300)
+        self.voice = 0.0
+        self.gain = 1.0
+
+    def hear(self, block):
+        """The block without hum, and the same as loud as it should be."""
+        numpy = self.numpy
+        whole = numpy.concatenate([self.before, block])
+        self.before = whole[-len(self.before):]
+        clean = numpy.convolve(whole, self.filter, "valid").astype(numpy.float32)
+        power = float(numpy.sqrt(numpy.mean(clean * clean)))
+        if power < 1e-6:
+            return clean, clean
+        peak = float(numpy.abs(clean).max())
+        self.rooms.append(power)
+        room = float(numpy.percentile(numpy.array(self.rooms), 15))
+        speaks = len(self.rooms) > 4 and power > 3 * room
+        # Half of it is forgotten after three seconds, in case that was a door.
+        self.voice = max(self.voice * 0.9926, peak if speaks else 0.0)
+        wanted = max(1.0, min(MOST, VOICE / self.voice if speaks else ROOM / room))
+        if wanted < self.gain:
+            # At once, so that nothing gets distorted.
+            self.gain = wanted if speaks else max(wanted, self.gain * 0.98)
+        else:
+            self.gain = min(wanted, self.gain * (1.5 if speaks else 1.2))
+        return clean, clean * min(self.gain, 1.0 / peak)
+
+    def even(self, samples):
+        """A whole sentence, louder by the same amount from beginning to end."""
+        peak = float(self.numpy.abs(samples).max()) if len(samples) else 0.0
+        return samples * min(MOST, VOICE / peak) if peak > 0 else samples
 
 
 def _record():
@@ -125,7 +193,9 @@ def phones(text, language):
 class Voice:
     """`tell(kind, **facts)` hears about everything."""
 
-    def __init__(self, language, tell):
+    def __init__(self, language, hears, tell):
+        """It speaks `language`. If it knows what language it `hears`, it
+        understands more, but it works without."""
         store.use("voice")
         import numpy  # pylint: disable=import-outside-toplevel
         import sherpa_onnx  # pylint: disable=import-outside-toplevel
@@ -137,24 +207,49 @@ class Voice:
         self.ears = None
         self.spotter = None
         self.player = None
+        self.loudness = Loudness(numpy)
+        self.lead = self._lead(hears) if hears else None
+        # Names nobody would guess, such as those of the programs.
+        self.names = []
         self.voice_dir = store.part_dir(store.VOICES["de" if self.german else "en"])
         self.lock = threading.Lock()
 
     # ------------------------------------------------------------ hearing
+    def _lead(self, language):
+        """Somebody says a sentence in this language. Put in front of an order,
+        the model expects it to go on like that and guesses less: German
+        commands no longer turn into English nonsense."""
+        with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"lead-{language}.wav")) as file:
+            samples = self.numpy.frombuffer(file.readframes(file.getnframes()), dtype=self.numpy.int16)
+        return samples.astype(self.numpy.float32) / 32768
+
     def _hearing(self):
         if self.ears is None:
             folder = store.part_dir(store.EARS[0])
+            words = os.path.join(store.base(), "voice", "words.txt")
+            with open(words, "w", encoding="utf-8") as file:
+                file.writelines(f"{word}\n" for word in WORDS)
             self.ears = self.sherpa.OfflineRecognizer.from_transducer(
                 encoder=f"{folder}/encoder.int8.onnx", decoder=f"{folder}/decoder.int8.onnx", joiner=f"{folder}/joiner.int8.onnx",
-                tokens=f"{folder}/tokens.txt", model_type="nemo_transducer", num_threads=4)
+                tokens=f"{folder}/tokens.txt", model_type="nemo_transducer", num_threads=4,
+                decoding_method="modified_beam_search", max_active_paths=4, hotwords_file=words, hotwords_score=2.0,
+                modeling_unit="bpe", bpe_vocab=f"{folder}/bpe.vocab")
         return self.ears
 
     def understand(self, samples):
         ears = self._hearing()
-        stream = ears.create_stream()
-        stream.accept_waveform(RATE, samples)
+        names = "/".join(n for n in self.names if re.fullmatch(r"[\w .+-]{3,30}", n))
+        stream = ears.create_stream(hotwords=names) if names else ears.create_stream()
+        if self.lead is None:
+            stream.accept_waveform(RATE, samples)
+            ears.decode_stream(stream)
+            return stream.result.text.strip()
+        stream.accept_waveform(RATE, self.numpy.concatenate([self.lead, samples]))
         ears.decode_stream(stream)
-        return stream.result.text.strip()
+        # The sentence in front ends with a third of a second of silence.
+        begin = len(self.lead) / RATE - 0.3
+        said = "".join(token for token, at in zip(stream.result.tokens, stream.result.timestamps) if at >= begin)
+        return said.lstrip(" .,!?").strip()
 
     def _detector(self):
         config = self.sherpa.VadModelConfig()
@@ -170,33 +265,50 @@ class Voice:
         folder = store.part_dir(store.EARS[2])
         words = os.path.join(store.base(), "voice", "names.txt")
         with open(words, "w", encoding="utf-8") as file:
-            file.writelines(f"{line} :1.5 #0.06 @{name}\n" for line in NAMES[name])
+            sure, sounds = NAMES[name]
+            file.writelines(f"{line} :1.5 #{sure} @{name}\n" for line in sounds)
         part = f"{folder}/{{}}-epoch-12-avg-2-chunk-16-left-64{{}}.onnx"
         return self.sherpa.KeywordSpotter(tokens=f"{folder}/tokens.txt", encoder=part.format("encoder", ".int8"), decoder=part.format("decoder", ""),
-                                          joiner=part.format("joiner", ".int8"), num_threads=1, keywords_file=words, provider="cpu")
+                                          joiner=part.format("joiner", ".int8"), num_threads=1, max_active_paths=8, keywords_file=words, provider="cpu")
 
     def one_order(self, microphone, stopped, before=()):
-        """Listens until somebody has finished a sentence. The text, or nothing."""
+        """Listens until somebody has finished a sentence. The text, or nothing.
+        `before` is what `wait_for_name` has heard last."""
+        numpy = self.numpy
         detector = self._detector()
-        begin = time.monotonic()
+        opened = time.monotonic()
+        begin = None
+        silent = not before
         spoken = False
         shown = 0.0
-        for block in before:
-            detector.accept_waveform(block)
+        # As it has arrived, the detector only gets it louder.
+        whole = [clean for clean, _ in before]
+        for _, loud in before:
+            detector.accept_waveform(loud)
         while not stopped():
             block = microphone.read()
             if block is None:
                 raise store.Trouble("microphone")
-            detector.accept_waveform(block)
-            shown = max(float(self.numpy.abs(block).max()), shown * 0.8)
-            self.tell("level", value=round(min(1.0, shown * 2.2), 2))
+            clean, loud = self.loudness.hear(block)
+            silent = silent and not block.any()
+            if begin is None:
+                if silent and time.monotonic() - opened < OPENING:
+                    continue
+                begin = time.monotonic()
+                self.tell("phase", name="listening")
+            whole.append(clean)
+            detector.accept_waveform(loud)
+            shown = max(float(numpy.abs(loud).max()), shown * 0.8)
+            self.tell("level", value=round(min(1.0, shown * 1.6), 2))
             spoken = spoken or detector.is_speech_detected()
             if not detector.empty():
-                samples = self.numpy.array(detector.front.samples, dtype=self.numpy.float32)
+                first, length = detector.front.start, len(detector.front.samples)
                 self.tell("phase", name="understanding")
-                return self.understand(samples)
+                # A bit more on both sides, it is late with a soft «sch».
+                sentence = numpy.concatenate(whole)[max(0, first - RATE // 4):first + length + RATE // 10]
+                return self.understand(self.loudness.even(sentence))
             waited = time.monotonic() - begin
-            if (not spoken and waited > PATIENCE) or waited > LONGEST + PATIENCE:
+            if (not spoken and waited > (SLOW if silent else PATIENCE)) or waited > LONGEST + PATIENCE:
                 return ""
         return ""
 
@@ -209,8 +321,9 @@ class Voice:
             block = microphone.read()
             if block is None:
                 raise store.Trouble("microphone")
-            last.append(block)
-            stream.accept_waveform(RATE, block)
+            clean, loud = self.loudness.hear(block)
+            last.append((clean, loud))
+            stream.accept_waveform(RATE, loud)
             while spotter.is_ready(stream):
                 spotter.decode_stream(stream)
                 if spotter.get_result(stream):
@@ -322,11 +435,13 @@ class Voice:
 class PretendedVoice:
     """For the simulation."""
 
-    def __init__(self, language, tell):
+    def __init__(self, language, hears, tell):
         self.tell = tell
-        self.german = language == "de"
+        self.german = (hears or language) == "de"
+        self.names = []
 
     def one_order(self, _microphone, stopped, before=()):
+        self.tell("phase", name="listening")
         for level in (0.1, 0.4, 0.8, 0.6, 0.9, 0.3, 0.1):
             if stopped():
                 return ""

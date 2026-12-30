@@ -457,7 +457,15 @@ Window {
     // and who is chosen is only known a moment later.
     function refocus(): void { Qt.callLater(refocusNow); }
     function refocusNow(): void {
-        if (setup.active || Desk.leaving || dialog || quickMenu.shown)
+        if (setup.active || Desk.leaving)
+            return;
+        // A question on top of it is over, the box below goes on.
+        if (dialog) {
+            if (!Navigator.contains(dialog, activeFocusItem))
+                Navigator.enter(dialog);
+            return;
+        }
+        if (quickMenu.shown)
             return;
         // Something on the page has taken it since, such as the search.
         if (active && !focusLost && Navigator.contains(host.page, activeFocusItem))
@@ -492,7 +500,15 @@ Window {
     onFocusLostChanged: Qt.callLater(settleFocus)
 
     // The one in front that wants an answer.
-    readonly property Item dialog: ring.shown ? ring : timeBox.shown ? timeBox : clipBox.shown ? clipBox : signsBox.shown ? signsBox : sketchBox.shown ? sketchBox : keysBox.shown ? keysBox : exam.shown ? exam : powerMenu.shown ? powerMenu : news.shown ? news : licenceBox.shown ? licenceBox : cover.shown ? cover : search.shown ? search : password.shown ? password : input.shown ? input : form.shown ? form : menuBox.shown ? menuBox : pictures.shown ? pictures : picker.shown ? picker : confirm.shown ? confirm : controllerBox.shown ? controllerBox : today.shown ? today : spacesBox.shown ? spacesBox : null
+    // From the top to the bottom, in the order in which they lie on each other.
+    // Who is on top gets the finger and the keys.
+    readonly property list<Item> layers: [exam, powerMenu, ring, timeBox, cover, licenceBox, keysBox, spacesBox, signsBox, sketchBox, clipBox, search, password, input, pictures, picker, form, menuBox, confirm, controllerBox, today, news]
+    readonly property Item dialog: {
+        for (let i = 0; i < layers.length; ++i)
+            if (layers[i].shown)
+                return layers[i];
+        return null;
+    }
 
     // The small window of another program would lie on top.
     readonly property bool crowded: Desk.windows.some(w => w.small) && (dialog !== null && dialog !== cover || quickMenu.shown)
@@ -611,8 +627,14 @@ Window {
         "box-rest-words": () => { Prefs.restStyle = "words"; },
         "box-rest-values": () => { Prefs.restStyle = "values"; },
         "box-keys": () => keysBox.open(),
+        "box-mind-voice": () => {
+            open("mind");
+            host.page.part = "voice";
+            host.page.arranging = true;
+        },
         "box-mind-models": () => {
             open("mind");
+            host.page.part = "models";
             host.page.arranging = true;
         },
         "box-mind-talk": () => {
@@ -703,10 +725,11 @@ Window {
     MindHands {
         id: hands
         deck: window
-        onMissing: {
+        onMissing: part => {
             if (!window.active || window.dialog)
                 return;
             window.open("mind");
+            host.page.part = part;
             host.page.arranging = true;
         }
     }

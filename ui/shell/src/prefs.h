@@ -221,6 +221,9 @@ class Prefs : public QObject
     Q_PROPERTY(QString mindModel MEMBER m_mindModel NOTIFY changed)
     /// What it listens for all the time: `deck`, `computer` or nothing.
     Q_PROPERTY(QString mindName MEMBER m_mindName NOTIFY changed)
+    /// What it answers in and what is spoken to it, see Mind.
+    Q_PROPERTY(QString mindLanguage MEMBER m_mindLanguage NOTIFY changed)
+    Q_PROPERTY(QString mindHears MEMBER m_mindHears NOTIFY changed)
     /// It also reads the answers to written questions.
     Q_PROPERTY(bool mindAloud MEMBER m_mindAloud NOTIFY changed)
     /// Warnings also show up over other programs.
@@ -375,6 +378,8 @@ private:
     QString m_assistantModel;
     QString m_mindModel;
     QString m_mindName;
+    QString m_mindLanguage;
+    QString m_mindHears;
     bool m_mindAloud = false;
     bool m_autostart = false;
     bool m_setupDone = false;

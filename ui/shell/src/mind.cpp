@@ -80,7 +80,7 @@ bool Mind::start()
         Q_EMIT stateChanged();
         return false;
     }
-    QStringList arguments{u"-B"_s, script(), u"--language"_s, QLocale().language() == QLocale::German ? u"de"_s : u"en"_s};
+    QStringList arguments{u"-B"_s, script(), u"--language"_s, spokenLanguage(), u"--hears"_s, m_hears};
     if (Session::isSimulated()) {
         arguments << u"--simulate"_s;
     }
@@ -157,7 +157,7 @@ void Mind::listen()
         m_question.clear();
         m_answer.clear();
         Q_EMIT answerChanged();
-        setPhase(u"listening"_s);
+        setPhase(u"opening"_s);
         order(u"listen"_s, {{u"aloud"_s, true}});
     }
 }
@@ -254,6 +254,35 @@ void Mind::setName(const QString &name)
     }
 }
 
+QString Mind::spokenLanguage() const
+{
+    return !m_language.isEmpty() ? m_language : QLocale().language() == QLocale::German ? u"de"_s : u"en"_s;
+}
+
+void Mind::tellLanguage()
+{
+    Q_EMIT modelChanged();
+    if (m_process.state() != QProcess::NotRunning) {
+        order(u"language"_s, {{u"answers"_s, spokenLanguage()}, {u"hears"_s, m_hears}});
+    }
+}
+
+void Mind::setLanguage(const QString &language)
+{
+    if (language != m_language) {
+        m_language = language;
+        tellLanguage();
+    }
+}
+
+void Mind::setHears(const QString &hears)
+{
+    if (hears != m_hears) {
+        m_hears = hears;
+        tellLanguage();
+    }
+}
+
 void Mind::setFacts(const QVariantMap &facts)
 {
     if (facts != m_facts) {
@@ -313,7 +342,7 @@ void Mind::take(const QJsonObject &news)
     } else if (kind == "phase"_L1) {
         const auto name = news["name"_L1].toString();
         // Called by its name, nobody has touched anything.
-        if (name == "listening"_L1 && m_phase == "idle"_L1) {
+        if ((name == "listening"_L1 || name == "opening"_L1) && m_phase == "idle"_L1) {
             m_spoken = true;
             m_question.clear();
             m_answer.clear();

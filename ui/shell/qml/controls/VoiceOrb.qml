@@ -29,7 +29,7 @@ Item {
             readonly property real reach: orb.phase === "listening" ? 0.52 + orb.shown * (0.46 - index * 0.1)
                 : orb.phase === "speaking" ? 0.56 + 0.32 * beat * (1 - index * 0.2)
                 : orb.phase === "idle" ? 0.5 : 0.52 + 0.12 * beat
-            readonly property real aside: ["thinking", "understanding", "loading"].includes(orb.phase) ? orb.width * 0.1 : 0
+            readonly property real aside: ["opening", "thinking", "understanding", "loading"].includes(orb.phase) ? orb.width * 0.1 : 0
             width: orb.width * reach
             height: width
             radius: width / 2

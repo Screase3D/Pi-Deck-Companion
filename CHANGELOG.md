@@ -2,6 +2,28 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 2.0.1
+
+Die KI versteht dich auch mit einem sehr leisen Mikrofon.
+
+**Mikrofon und Sprechen**
+
+- Leise Mikrofone, vor allem in Bluetooth-Lautsprechern, verstärkt das Deck für die KI von selbst. Bisher bemerkte es dann oft gar nicht, dass jemand spricht
+- Der Mikrofon-Test zeigt, wie laut du ankommst. Zu leise? „Lauter stellen“ dreht das Mikrofon mit einem Tipp passend auf, der Regler geht dafür jetzt über 100 % hinaus
+- Beim Anhören ist die Aufnahme immer laut genug
+- „Hey Deck“ wird deutlich zuverlässiger erkannt
+- Die KI kennt Namen wie WLAN, Bluetooth und die deiner Programme und verhört sich seltener
+- „Ich höre zu“ erscheint erst, wenn das Mikrofon wirklich offen ist. Ein Bluetooth-Lautsprecher braucht dafür einen Moment
+
+**Sprache der KI**
+
+- Unabhängig von der Sprache von Pi-Deck: welche Sprache du sprichst und in welcher die KI antwortet. Zu finden unter Assistent, „Auf dem Deck“, Regler unten links, „Sprechen“
+- Legst du deine Sprache fest, versteht sie mehr
+
+**Behoben**
+
+- Fragt das Deck nach dem Passwort, während noch ein anderes Fenster offen ist, reagieren die Knöpfe wieder auf Berührung. Das betraf „Installieren“ nach einem Update
+
 ## 2.0.0
 
 Das Deck bekommt einen Assistenten, der auf ihm selbst läuft. Du kannst mit ihm sprechen.

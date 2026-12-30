@@ -141,6 +141,13 @@ private Q_SLOTS:
         QCOMPARE(Microphone::bar(0), 0.0);
         QCOMPARE(Microphone::bar(1), 1.0);
         QVERIFY(qAbs(Microphone::bar(0.0316) - 0.5) < 0.01);
+        // What is played afterwards can be heard, and nothing gets distorted.
+        QVERIFY(qAbs(Microphone::loudness(Microphone::raised(samples(200))) - Microphone::wanted) < 0.01);
+        QCOMPARE(Microphone::raised(samples(20000)), samples(20000));
+        // One crack in five seconds is no voice.
+        QByteArray crack(Microphone::rate * Microphone::seconds * 2, 1);
+        qToLittleEndian(qint16(30000), crack.data() + 40000);
+        QCOMPARE(Microphone::judge(crack), u"quiet"_s);
         const auto file = Microphone::wav(samples(9000), 16000, 1);
         QCOMPARE(file.size(), 444);
         QCOMPARE(qFromLittleEndian<quint32>(file.constData() + 24), 16000u);

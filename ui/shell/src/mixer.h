@@ -23,11 +23,15 @@ class Mixer : public QObject
     /// `chosen`.
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY changed)
     Q_PROPERTY(QVariantList inputs READ inputs NOTIFY changed)
+    /// A microphone may be made louder than 100 percent, many are too quiet.
+    Q_PROPERTY(qreal loudestInput READ loudest CONSTANT)
     /// Programs that make a sound, without `chosen`.
     Q_PROPERTY(QVariantList programs READ programs NOTIFY changed)
 
 public:
+    static constexpr qreal loudestInput = 3.0;
     static Mixer *create(QQmlEngine *, QJSEngine *);
+    qreal loudest() const { return loudestInput; }
     bool watching() const { return m_watching; }
     void setWatching(bool watching);
     bool available() const { return m_available; }

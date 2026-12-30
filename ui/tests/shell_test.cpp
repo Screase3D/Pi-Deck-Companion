@@ -2,7 +2,9 @@
 // as a simulation on the session bus, see tests/interface.sh.
 #include "audio.h"
 #include "chat.h"
+#include "microphone.h"
 #include "mind.h"
+#include "mixer.h"
 #include "daemon.h"
 #include "exam.h"
 #include "idle.h"
@@ -19,7 +21,9 @@
 #include <QJSValue>
 #include <QPainter>
 #include <QQmlApplicationEngine>
+#include <QQmlExpression>
 #include <QQmlComponent>
+#include <QQmlListReference>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
@@ -901,7 +905,7 @@ private Q_SLOTS:
         // Talking works everywhere, the answer comes up from below.
         open("monitor");
         QMetaObject::invokeMethod(m_window, "talk");
-        QCOMPARE(mind->phase(), u"listening"_s);
+        QCOMPARE(mind->phase(), u"opening"_s);
         QVERIFY(mind->spoken());
         QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
         // It speaks the language of the system.
@@ -920,6 +924,17 @@ private Q_SLOTS:
         key(Qt::Key_Escape);
         QVERIFY(!page()->property("arranging").toBool());
         QCOMPARE(route(), u"mind"_s);
+
+        // It speaks another language than the interface, if somebody wants that.
+        const bool english = !german;
+        prefs->setProperty("mindLanguage", english ? u"de"_s : u"en"_s);
+        prefs->setProperty("mindHears", u"de"_s);
+        QTRY_COMPARE(mind->language(), english ? u"de"_s : u"en"_s);
+        mind->send(u"Wie warm ist es?"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(!mind->busy() && last().value(u"who"_s) == u"assistant"_s, 15000);
+        QVERIFY2(last().value(u"text"_s).toString().contains(english ? u"Grad"_s : u"degrees"_s), qPrintable(last().value(u"text"_s).toString()));
+        prefs->setProperty("mindLanguage", QString());
+        prefs->setProperty("mindHears", QString());
 
         // Whoever does not want an assistant has none.
         auto *daemon = Daemon::instance();
@@ -1267,6 +1282,65 @@ private Q_SLOTS:
         key(Qt::Key_Escape);
         QTRY_VERIFY(!news->property("shown").toBool());
         QTRY_VERIFY(focusOnPage());
+    }
+
+    /// Installing what is missing asks for the password while the news are
+    /// still open. The box on top has to take the finger, not the one below.
+    void theBoxOnTopTakesTheFinger()
+    {
+        // The one that lies higher counts first, for every pair.
+        const QQmlListReference layers(m_window, "layers");
+        QVERIFY(layers.count() > 20);
+        for (qsizetype i = 1; i < layers.count(); ++i) {
+            auto *upper = qobject_cast<QQuickItem *>(layers.at(i - 1)), *lower = qobject_cast<QQuickItem *>(layers.at(i));
+            const auto all = upper->parentItem()->childItems();
+            QVERIFY2(upper->z() == lower->z() && all.indexOf(upper) > all.indexOf(lower), qPrintable(upper->objectName() + u" and "_s + lower->objectName()));
+        }
+
+        auto *news = below(m_window->contentItem(), "news");
+        QMetaObject::invokeMethod(news, "open", Q_ARG(QString, QString()));
+        QTRY_VERIFY(news->property("shown").toBool());
+        QQmlExpression ask(qmlContext(m_window), m_window, u"password.ask({ title: 'Password', action: 'Allow', secret: true }, () => {})"_s);
+        ask.evaluate();
+        QVERIFY2(!ask.hasError(), qPrintable(ask.error().toString()));
+        auto *password = qobject_cast<QQuickItem *>(item("password"));
+        QTRY_VERIFY(password->property("shown").toBool() && focusIn(password));
+        QTRY_COMPARE(password->opacity(), 1.0);
+        type("abc");
+        QQuickItem *allow = nullptr;
+        QTRY_VERIFY((allow = below(password, "inputSend")) && allow->isEnabled());
+        QTest::mouseClick(m_window, Qt::LeftButton, {}, allow->mapToScene(QPointF(allow->width() / 2, allow->height() / 2)).toPoint());
+        QTRY_VERIFY(!password->property("shown").toBool());
+        QVERIFY(news->property("shown").toBool());
+        QTRY_VERIFY(focusIn(news));
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!news->property("shown").toBool());
+        QTRY_VERIFY(focusOnPage());
+    }
+
+    void aQuietMicrophoneIsTurnedUpWithOneTouch()
+    {
+        QMetaObject::invokeMethod(m_window, "openSettings", Q_ARG(QString, u"sound"_s));
+        QTRY_VERIFY(below(page(), "record"));
+        auto *microphone = Microphone::create(nullptr, nullptr);
+        auto *mixer = Mixer::create(nullptr, nullptr);
+        const auto volume = [mixer] { return mixer->inputs().constFirst().toMap().value(u"volume"_s).toReal(); };
+        qputenv("PIDECK_QUIET_MICROPHONE", "1");
+        QMetaObject::invokeMethod(below(page(), "record"), "clicked");
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->verdict(), u"quiet"_s, 9000);
+        QCOMPARE(microphone->decibels(), -42);
+        auto *raise = below(page(), "raise");
+        QTRY_VERIFY(raise->isVisible());
+        m_window->grabWindow().save(QDir::tempPath() + u"/quiet.png"_s);
+        const auto before = volume();
+        QMetaObject::invokeMethod(raise, "clicked");
+        // As a volume counts, 36 dB are four times as much.
+        QVERIFY2(qAbs(volume() - qMin(3.0, before * 4.0)) < 0.1, qPrintable(QString::number(volume())));
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->verdict(), u"good"_s, 9000);
+        QTRY_VERIFY(!raise->isVisible());
+        qunsetenv("PIDECK_QUIET_MICROPHONE");
+        mixer->setVolume(mixer->inputs().constFirst().toMap().value(u"id"_s).toInt(), before);
+        open("start");
     }
 
     void showsTheLicences()

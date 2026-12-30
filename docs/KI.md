@@ -14,7 +14,11 @@ Unter „Befunde“ läuft die Prüfung auch ohne KI, und dort steht, was der As
 
 1. Modell laden. Empfohlen ist Gemma 4 E2B (2,6 GB). LFM2.5 1.2B ist schneller und kleiner, Gemma 4 E4B gründlicher und langsamer.
 2. Schreiben, was du wissen oder tun willst: „Gibt es Probleme mit dem Deck?“, „Installier VLC“, „Öffne Steam und sag mir in einer halben Stunde Bescheid“.
-3. Zum Sprechen auf derselben Seite unten „Laden“ (600 MB). Danach geht es mit dem Mikrofon-Knopf, mit Super und S oder über die Kachel „Sprechen“ im Schnellmenü. Wer mag, schaltet „Hey Deck“ oder „Computer“ ein, dann hört das Deck auf seinen Namen.
+3. Zum Sprechen auf derselben Seite unter „Sprechen“ auf „Laden“ tippen (600 MB). Danach geht es mit dem Mikrofon-Knopf, mit Super und S oder über die Kachel „Sprechen“ im Schnellmenü. Wer mag, schaltet „Hey Deck“ oder „Computer“ ein, dann hört das Deck auf seinen Namen.
+
+Welche Sprache du sprichst und in welcher das Deck antwortet, stellst du dort getrennt ein, unabhängig von der Sprache der Oberfläche. Mit fester Sprache versteht es mehr.
+
+Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein.
 
 Das Mikrofon eines Bluetooth-Lautsprechers funktioniert nur im Telefon-Modus. Solange das Deck zuhört, klingt Musik deshalb schlechter. Zum dauerhaften Zuhören ist ein USB-Mikrofon besser.
 

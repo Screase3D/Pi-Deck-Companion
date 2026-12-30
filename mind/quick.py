@@ -31,7 +31,14 @@ def number(word):
 # What the ears take for something else, in German.
 MISHEARD = [
     (r"\b([Ww]ie) (?:warnt?|wahn|wann|wan|wam|arm)(?= ist| bist| wird)", r"\1 warm"),
+    (r"^[Ww]ar[mn] (?=ist es|ist der|ist das|bist du)", "Wie warm "),
+    (r"^(?:[Hh]alte|[Aa]lte) (?=das Deck|den Bildschirm|dich)", "Schalte "),
+    (r"^(?:[Dd]azu|[Dd]at[ae]|[Ww]arte|[Dd]art[ae]?) (?=bitte (?:den|die|das|mal) )", "Starte "),
+    (r"^(?:[Ss]tell(?:en)?|[Dd]enn) (?=(?:die|den|das) (?:Lautstärke|Helligkeit|Ton|Lüfter))", "Stell "),
+    (r"^[Mm]er[kt](?:e|t)? ?(?:ihr|dir|dia|mir),? dass ihr ", "Merk dir, dass ich "),
+    (r"^[Mm]er[kt](?:e|t)? ?(?:ihr|dia),? ", "Merk dir, "),
     (r"\bW(?:äh|eh|e)ler(?: ?ein|in)\b|\b[Ww]e(?:he?|e)?[ -]?[Ll]a[hiy]?n\b", "WLAN"),
+    (r"\b(?:Melan|[VBW][ei]lan)\b", "WLAN"),
     (r"\b[Hh]ey,? (?:Dick|Deck|Dec|Tag|Jack)\b[,.!]?", "Hey Deck,"),
     (r"\bBluetooths?\b|\bBlue[ -]?[Tt]ooth\b|\bBlutu(?:th|s|f)\b", "Bluetooth"),
 ]

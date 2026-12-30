@@ -12,6 +12,8 @@ Rectangle {
     property bool chosen: false
     property bool muted: false
     property real volume: 0
+    // More than 1 makes it louder than the device itself can.
+    property real limit: 1
     signal picked
     signal muteToggled
     signal volumeMoved(real value)
@@ -74,15 +76,24 @@ Rectangle {
         onClicked: row.muteToggled()
     }
     DeckSlider {
+        id: slide
         anchors { left: mute.right; leftMargin: 2; right: number.left; verticalCenter: mute.verticalCenter }
         height: 40
         from: 0
-        to: 1
+        to: row.limit
         step: 0.05
         value: row.volume
         opacity: row.muted ? 0.45 : 1
         Accessible.name: row.label
         onMoved: value => row.volumeMoved(value)
+    }
+    // Where 100 percent are, if there is more.
+    Rectangle {
+        visible: row.limit > 1
+        x: slide.x + 9 + (slide.width - 18) / row.limit - 1
+        anchors { bottom: slide.bottom; bottomMargin: 6 }
+        width: 2; height: 6; radius: 1
+        color: Theme.quiet
     }
     DeckText {
         id: number
