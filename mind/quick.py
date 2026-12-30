@@ -483,7 +483,7 @@ def _one(text, context, german):
         return [("windows", {"do": "all"})], say("Das ist offen.", "This is open.")
     if re.fullmatch(r"(?:zum |geh zum )?(?:nächste[sn]?|anderen?) (?:fenster|programm)|(?:wechs(?:el|le)|wechseln)(?: das)? (?:fenster|programm)|(?:next|other|switch) (?:window|program|app)", t):
         return [("windows", {"do": "next"})], say("Bitte sehr.", "Here you are.")
-    if re.fullmatch(r"(?:zwei |beide |die |stell(?:e)? )*(?:fenster|programme|beide) nebeneinander|(?:windows |both )?side by side|split screen", t):
+    if re.fullmatch(r"(?:zwei |beide |die |stell(?:e)? )*(?:fenster |programme |beide )?nebeneinander|(?:windows |both )?side by side|split screen", t):
         return [("windows", {"do": "split"})], say("Nebeneinander.", "Side by side.")
     if re.fullmatch(r"(?:schalte? )?(?:das deck |dich |deck )?(?:aus(?:schalten)?|ab|herunterfahren|runterfahren|fahr(?: das deck)? (?:runter|herunter))|(?:shut|power) (?:down|off)", t):
         return [("power", {"do": "off"})], say("Bestätige es auf dem Bildschirm.", "Confirm it on the screen.")
@@ -491,7 +491,7 @@ def _one(text, context, german):
         return [("power", {"do": "restart"})], say("Bestätige es auf dem Bildschirm.", "Confirm it on the screen.")
 
     # ---------------------------------------------------------- profiles
-    found = re.fullmatch(r"(?:profil |modus |schalte? (?:auf|in den) |stell(?:e)? (?:das profil )?auf |mach |switch to |set (?:the )?profile to )?(leise|ruhig|balance|ausgewogen|normal|turbo|quiet|balanced)(?:[ -]?(?:profil|modus|mode))?(?: an| ein)?", t)
+    found = re.fullmatch(r"(?:profile? |modus |schalte? (?:auf|in den) |stell(?:e)? (?:das profil )?auf |mach |switch to |set (?:the )?profile to )?(leise|ruhig|balance|ausgewogen|normal|turbo|quiet|balanced)(?:[ -]?(?:profil|modus|mode))?(?: an| ein)?", t)
     if found and found.group(1) != "normal":
         profile = {"leise": "quiet", "ruhig": "quiet", "quiet": "quiet", "turbo": "turbo"}.get(found.group(1), "balanced")
         name = {"quiet": say("Leise", "Quiet"), "balanced": say("Balance", "Balanced"), "turbo": "Turbo"}[profile]

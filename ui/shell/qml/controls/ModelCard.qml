@@ -46,7 +46,7 @@ Panel {
             lineHeight: 1.2
             font.pixelSize: 14
             color: Theme.quiet
-            text: card.entry.fit === "best" ? qsTr("Good German, uses the tools of the deck reliably. About as fast as you read.")
+            text: card.entry.fit === "best" ? qsTr("Good German, uses the deck reliably and rather quickly.")
                 : card.entry.fit === "quick" ? qsTr("Answers sooner, but knows less and only understands plain orders.")
                 : qsTr("Knows and understands the most, but takes its time. Not next to a game.")
         }

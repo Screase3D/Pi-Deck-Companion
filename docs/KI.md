@@ -16,6 +16,12 @@ Unter „Befunde“ läuft die Prüfung auch ohne KI, und dort steht, was der As
 2. Schreiben, was du wissen oder tun willst: „Gibt es Probleme mit dem Deck?“, „Installier VLC“, „Öffne Steam und sag mir in einer halben Stunde Bescheid“.
 3. Zum Sprechen auf derselben Seite unter „Sprechen“ auf „Laden“ tippen (600 MB). Danach geht es mit dem Mikrofon-Knopf, mit Super und S oder über die Kachel „Sprechen“ im Schnellmenü. Wer mag, schaltet „Hey Deck“ oder „Computer“ ein, dann hört das Deck auf seinen Namen.
 
+Dort findest du auch:
+
+- **Gedächtnis:** „Merk dir, dass …“ und „Vergiss …“, dazu die Liste zum Löschen. Es bleibt auf dem Deck.
+- **Befehle:** alles, was ohne Nachdenken geht, zum Antippen.
+- **Nachschlagen:** Unter „Modelle“ erlaubst du die Suche in der Wikipedia. Dann weiß es mehr, und nur der Suchbegriff verlässt das Deck.
+
 Welche Sprache du sprichst und in welcher das Deck antwortet, stellst du dort getrennt ein, unabhängig von der Sprache der Oberfläche. Mit fester Sprache versteht es mehr.
 
 Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein.

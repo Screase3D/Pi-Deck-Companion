@@ -2,6 +2,30 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 2.1.0
+
+Die KI auf dem Deck lernt dazu: Gedächtnis, viele neue Befehle und eine Startseite, die mehr erzählt.
+
+**Assistent, Auf dem Deck**
+
+- **Gedächtnis:** „Merk dir, dass ich am Freitag zum Zahnarzt muss“, „Was weißt du über mich?“, „Vergiss das mit dem Zahnarzt“. Alles steht in einer Liste, in der du einzeln löschst. Es bleibt auf dem Deck, Passwörter und PINs merkt es sich nicht
+- **Allgemeine Fragen:** Wissen, Ideen, Texte und Rezepte, ohne immer auf das Deck zu kommen. Rechenaufgaben löst es exakt
+- **Nachschlagen:** Auf Wunsch schlägt es in der Wikipedia nach. Nur der Suchbegriff verlässt das Deck, ab Werk ist es aus
+- **Neue Befehle:** WLAN, Bluetooth, Nachtlicht, „Nicht stören“, Leiste, Tunnel und helles oder dunkles Design schalten, Lautsprecher verbinden, Wecker stellen, Timer abfragen und stoppen, Fenster wechseln und nebeneinander stellen, Bildschirm aufnehmen, Ordner öffnen, im Internet oder auf YouTube suchen, Mitteilungen vorlesen, Wetter an jedem Tag der Woche
+- Mehrere Aufträge auf einmal: „Mach lauter und öffne Steam“
+- „Was kann ich sagen?“ zeigt alle Befehle zum Antippen
+- „Danke“ oder „Stopp“ beendet das Gespräch, „Wie bitte?“ wiederholt die letzte Antwort
+- Du legst fest, wie lange das Modell im RAM bleibt: 10 Minuten, eine Stunde oder immer
+
+**Startseite**
+
+- Die Karte rechts zeigt bis zu drei Zeilen mehr: ob die KI wach ist und wie viel RAM sie belegt, Musik, Timer und Wecker, Controller mit Akku, Befunde und Updates, Netzwerk, Arbeitsspeicher, SSD, Verbrauch oder Bluetooth. Antippen führt direkt hin
+- Welche Zeilen das sind, wählst du unter Einstellungen, Startseite
+
+**Behoben**
+
+- Fragen mit „Temperatur“ beantwortete das Deck immer mit seinem eigenen Messwert
+
 ## 2.0.1
 
 Die KI versteht dich auch mit einem sehr leisen Mikrofon.

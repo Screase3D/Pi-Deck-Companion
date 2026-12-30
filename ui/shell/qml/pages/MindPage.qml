@@ -109,7 +109,7 @@ Item {
             height: 44
             buttonHeight: 44
             padding: 16
-            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Memory") }, { value: "commands", label: qsTr("Commands") }]
+            options: [{ value: "models", label: qsTr("Models") }, { value: "voice", label: qsTr("Talk") }, { value: "memory", label: qsTr("Its memory") }, { value: "commands", label: qsTr("Commands") }]
             current: page.part
             onPicked: value => page.part = value
         }
@@ -280,12 +280,12 @@ Item {
             readonly property var all: [
                 { icon: "deck", label: qsTr("Deck"), says: [qsTr("Louder"), qsTr("Volume 40 percent"), qsTr("Brightness 60 percent"), qsTr("Night light on"), qsTr("Do not disturb on"), qsTr("Connect the speaker"), qsTr("Dark mode"), qsTr("Fan quieter"), qsTr("Profile Turbo")] },
                 { icon: "grid", label: qsTr("Programs"), says: [qsTr("Open the browser"), qsTr("Show all windows"), qsTr("Next window"), qsTr("Side by side"), qsTr("Show my pictures"), qsTr("Take a screenshot")] },
-                { icon: "timer", label: qsTr("Time"), says: [qsTr("Set a timer for ten minutes"), qsTr("How long is left on the timer?"), qsTr("Wake me at 7:30"), qsTr("Alarm off"), qsTr("Turn the deck off in 30 minutes")] },
+                { icon: "timer", label: qsTr("Timer, alarm"), says: [qsTr("Set a timer for ten minutes"), qsTr("How long is left on the timer?"), qsTr("Wake me at 7:30"), qsTr("Alarm off"), qsTr("Turn the deck off in 30 minutes")] },
                 { icon: "sun", label: qsTr("Weather"), says: [qsTr("What is the weather tomorrow?"), qsTr("Do I need an umbrella today?"), qsTr("Weather on Saturday")] },
                 { icon: "search", label: qsTr("Knowledge"), says: [qsTr("Why is the sky blue?"), qsTr("What is 15 percent of 80?"), qsTr("Search the web for pancakes"), qsTr("Flip a coin")] },
                 { icon: "music", label: qsTr("Music"), says: [qsTr("Pause"), qsTr("Play"), qsTr("Next song")] },
                 { icon: "gauge", label: qsTr("How it is doing"), says: [qsTr("Are there any problems?"), qsTr("How warm is it?"), qsTr("What uses the most memory?"), qsTr("What is your IP address?"), qsTr("Any new notifications?")] },
-                { icon: "assistant", label: qsTr("Memory"), says: [qsTr("Remember that I like racing games"), qsTr("What do you know about me?")] }
+                { icon: "assistant", label: qsTr("Its memory"), says: [qsTr("Remember that I like racing games"), qsTr("What do you know about me?")] }
             ]
             Column {
                 id: groups

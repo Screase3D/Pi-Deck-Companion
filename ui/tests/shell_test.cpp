@@ -936,6 +936,58 @@ private Q_SLOTS:
         prefs->setProperty("mindLanguage", QString());
         prefs->setProperty("mindHears", QString());
 
+        // It remembers what it is told, and the list belongs to the user.
+        const auto remembered = [mind] { return mind->memory().value(u"all"_s).toList(); };
+        const auto had = remembered().size();
+        QVERIFY(had > 1);
+        mind->send(u"Remember that I like tea"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(remembered().size(), had + 1, 15000);
+        QTRY_VERIFY(!mind->busy());
+        QCOMPARE(remembered().constFirst().toMap().value(u"text"_s).toString(), u"I like tea"_s);
+        open("mind");
+        page()->setProperty("part", u"memory"_s);
+        page()->setProperty("arranging", true);
+        mind->drop(remembered().constFirst().toMap().value(u"id"_s).toInt());
+        QTRY_COMPARE(remembered().size(), had);
+        QMetaObject::invokeMethod(below(page(), "remembers"), "toggled");
+        QTRY_VERIFY(!mind->memory().value(u"on"_s).toBool());
+        QMetaObject::invokeMethod(below(page(), "remembers"), "toggled");
+        QTRY_VERIFY(mind->memory().value(u"on"_s).toBool());
+        key(Qt::Key_Escape);
+
+        // What the quick menu can switch, it can switch as well.
+        prefs->setProperty("nightLight", u"off"_s);
+        mind->send(u"night light on"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(prefs->property("nightLight").toString(), u"evening"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        mind->send(u"wake me at 7:30"_s);
+        auto *timers = Timers::create(nullptr, nullptr);
+        QTRY_COMPARE_WITH_TIMEOUT(timers->alarm().value(u"time"_s).toString(), u"07:30"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        mind->send(u"alarm off"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(!timers->alarm().value(u"on"_s).toBool(), 15000);
+        QTRY_VERIFY(!mind->busy());
+        // Letting others in still takes a finger.
+        mind->send(u"remote access on"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(route(), u"remote"_s, 15000);
+        QVERIFY(!prefs->property("remote").toBool());
+        QTRY_VERIFY(!mind->busy());
+        prefs->setProperty("nightLight", u"off"_s);
+
+        // The start page says whether it is awake, and leads to it.
+        open("start");
+        prefs->setProperty("mindModel", u"gemma-4-e2b"_s);
+        QTRY_VERIFY(below(page(), "line-assistant"));
+        auto *line = below(page(), "line-assistant");
+        mind->send(u"hm"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(!mind->busy() && !mind->loaded().isEmpty(), 15000);
+        QTRY_VERIFY2(line->property("value").toString().contains(u"1"_s) && line->property("lively").toBool(), qPrintable(line->property("value").toString()));
+        mind->rest();
+        QTRY_VERIFY(mind->loaded().isEmpty());
+        QTRY_VERIFY(!line->property("lively").toBool());
+        QMetaObject::invokeMethod(line, "opened");
+        QTRY_COMPARE(route(), u"mind"_s);
+
         // Whoever does not want an assistant has none.
         auto *daemon = Daemon::instance();
         daemon->change(u"assistant"_s, u"off"_s);

@@ -16,7 +16,7 @@ QtObject {
         media: { icon: "music", label: qsTr("What is playing") },
         timers: { icon: "timer", label: qsTr("Timer and alarm") },
         controller: { icon: "joystick", label: qsTr("Controller") },
-        findings: { icon: "warning", label: qsTr("Findings and updates") },
+        findings: { icon: "warning", label: qsTr("Findings") },
         network: { icon: "wifi", label: qsTr("Network") },
         memory: { icon: "chip", label: qsTr("Memory") },
         storage: { icon: "drive", label: qsTr("SSD") },
