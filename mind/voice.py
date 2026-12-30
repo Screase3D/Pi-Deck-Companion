@@ -62,7 +62,10 @@ class Microphone:
 
     def close(self):
         if self.process:
-            self.process.terminate()
+            # Nobody has read for a while, so it waits for room in the pipe and
+            # hears nothing else.
+            self.process.stdout.close()
+            self.process.kill()
             self.process.wait()
             self.process = None
 

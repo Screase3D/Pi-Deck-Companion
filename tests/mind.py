@@ -6,6 +6,7 @@
 
 The second way downloads the model and asks what somebody would ask."""
 
+import atexit
 import json
 import os
 import pathlib
@@ -31,6 +32,8 @@ class Mind:
     def __init__(self, binaries, *options):
         environment = os.environ | {"PIDECKCTL": str(pathlib.Path(binaries) / "pideckctl"), "PYTHONDONTWRITEBYTECODE": "1"}
         self.process = subprocess.Popen([sys.executable, str(ROOT / "mind/main.py"), *options], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=environment)
+        # Nothing may stay behind after a check that failed.
+        atexit.register(self.process.kill)
         self.news = queue.Queue()
         self.acts = []
         threading.Thread(target=self.hear, daemon=True).start()
@@ -84,6 +87,7 @@ def rules():
     check("counts minutes", ask("Mach einen Timer für 5 Minuten")[0] == [("timer", {"seconds": 300})] and ask("remind me in an hour", False)[0] == [("timer", {"seconds": 3600})])
     check("switches off only after a question", ask("Schalte das Deck aus")[0] == [("power", {"do": "off"})])
     check("leaves real questions to the model", all(ask(t) is None for t in ("Warum ist es so laut?", "Was kannst du?", "Ist die Temperatur zu heiß?", "Erzähl mir einen Witz")))
+    check("puts right what was misheard", quick.heard("Wie warn ist es? Warum ist mein Wählerin so langsam?") == "Wie warm ist es? Warum ist mein WLAN so langsam?")
     check("reads no signs aloud", voice.words_for("**48 °C** bei 2.4 GHz, `30 %`", True) == "48 Grad bei 2.4 Gigahertz, 30 Prozent")
 
 
@@ -128,7 +132,7 @@ def simulated(binaries):
 QUESTIONS = [
     ("Wer bist du?", lambda w, a, t: "deck" in w.lower()),
     ("Auf welcher Hardware läufst du?", lambda w, a, t: "raspberry" in w.lower() or "pi 5" in w.lower()),
-    ("Brauchst du Internet?", lambda w, a, t: any(x in w.lower() for x in ("nein", "ohne", "lokal", "nicht"))),
+    ("Brauchst du Internet?", lambda w, a, t: any(x in w.lower() for x in ("nein", "ohne", "lokal", "nicht", "kein"))),
     ("Ist das Deck gerade zu heiß?", lambda w, a, t: "48" in w or "nicht" in w.lower() or "nein" in w.lower() or "normal" in w.lower()),
     ("Gibt es irgendwelche Probleme mit dem Deck?", lambda w, a, t: "check_health" in t),
     ("Was verbraucht gerade am meisten Rechenleistung?", lambda w, a, t: "top_processes" in t),
@@ -207,10 +211,91 @@ def spoken():
         sys.exit(1)
 
 
+def through_the_air(binaries):
+    """Somebody speaks into the microphone of `sound.sh`."""
+    import wave  # pylint: disable=import-outside-toplevel
+    import store  # pylint: disable=import-outside-toplevel
+    store.Loader(lambda done, total: None, lambda: False).voice("de")
+    one = voice.Voice("de", lambda kind, **facts: None)
+    folder = tempfile.mkdtemp()
+
+    def plain(samples, rate):
+        numpy = one.numpy
+        sound = numpy.frombuffer(samples, dtype=numpy.int16).astype(numpy.float32) / 32768
+        return numpy.interp(numpy.arange(0, len(sound) / rate, 1 / voice.RATE), numpy.arange(len(sound)) / rate, sound).astype(numpy.float32)
+
+    def record(text):
+        # The voice sounds a little different each time. This is not about how
+        # well it speaks, so take one that can be understood.
+        for _ in range(12):
+            samples, rate = one.sound(text)
+            if one.understand(plain(samples, rate)).lower().strip(".!?") == text.replace("dreißig", "30").replace("fünf", "5").lower().strip(".!?"):
+                break
+        name = os.path.join(folder, f"{len(os.listdir(folder))}.wav")
+        with wave.open(name, "wb") as file:
+            file.setparams((1, 2, rate, 0, "NONE", ""))
+            file.writeframes(samples + b"\0\0" * (rate // 3))
+        return name
+
+    # Before anybody waits for them.
+    sounds = {text: record(text) for text in ("Welche Temperatur hat der Prozessor?", "Heute ist das Wetter schön, und morgen gehen wir ins Kino.",
+                                              "Stell die Lautstärke auf dreißig Prozent.", "Und mach einen Timer für fünf Minuten.")}
+    calls = [record("Hey Deck!") for _ in range(5)]
+
+    def say(text):
+        subprocess.run(["pw-play", "--target", "mouth", sounds[text]], check=True)
+
+    mind = Mind(binaries)
+    mind.until("state")
+    mind.send("context", facts=FACTS)
+    mind.send("listen", aloud=True)
+    mind.until("phase", name="listening")
+    time.sleep(0.5)
+    say("Welche Temperatur hat der Prozessor?")
+    seen = mind.until("phase", 40, name="idle")
+    print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+    check("hears a question and says the answer", any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen) and any(n.get("name") == "speaking" for n in seen), seen[-5:])
+    check("shows how loud it is", max(n["value"] for n in seen if n["say"] == "level") > 0.2)
+
+    mind.send("name", name="deck")
+    while not mind.until("state", 40)[-1]["listening"]:
+        pass
+    time.sleep(1.5)
+    say("Heute ist das Wetter schön, und morgen gehen wir ins Kino.")
+    time.sleep(1.5)
+    check("does not feel addressed by everything", not any(n["say"] == "phase" for n in list(mind.news.queue)), list(mind.news.queue))
+    mind.acts.clear()
+    # People call twice too.
+    for attempt, call in enumerate(calls, 1):
+        subprocess.run(["pw-play", "--target", "mouth", call], check=True)
+        time.sleep(1.5)
+        if any(n["say"] == "phase" and n["name"] == "listening" for n in list(mind.news.queue)):
+            break
+    mind.until("phase", 5, name="listening")
+    print(f"    answers to its name, called {attempt} times")
+    time.sleep(0.6)
+    say("Stell die Lautstärke auf dreißig Prozent.")
+    seen = mind.until("answered", 40)
+    check("does what it was told", mind.acts == [("volume", {"to": 30})], (mind.acts, [n.get("text") for n in seen if n["say"] == "heard"]))
+    # Goes on without the name, and stops when nobody says anything.
+    mind.until("phase", 30, name="listening")
+    time.sleep(0.6)
+    say("Und mach einen Timer für fünf Minuten.")
+    mind.until("answered", 40)
+    check("the conversation goes on", mind.acts[-1] == ("timer", {"seconds": 300}), mind.acts)
+    mind.until("phase", 30, name="listening")
+    mind.until("phase", 30, name="idle")
+    mind.process.stdin.close()
+    check("ends with the interface", mind.process.wait(timeout=15) == 0)
+
+
 if __name__ == "__main__":
     rules()
     if "--voice" in sys.argv:
         spoken()
+        sys.exit()
+    if "--microphone" in sys.argv:
+        through_the_air(sys.argv[1])
         sys.exit()
     if "--real" in sys.argv:
         real(sys.argv[1], sys.argv[sys.argv.index("--real") + 1])

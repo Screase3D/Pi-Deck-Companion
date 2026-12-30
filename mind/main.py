@@ -22,8 +22,6 @@ import voice
 
 # So long after the last word, the memory is given back.
 FORGET = 600
-# After an answer somebody may go on without calling the name again.
-FOLLOW = 5.0
 # Questions that have to do with the readings, or with time and weather.
 FACTS = (r"warm|heiß|heiss|kalt|kühl|temperatur|lüfter|\blast\b|takt|[gm]hz|speicher|\bram\b|ssd|platz|watt|strom|profil|netz|wlan|grad|langsam|schnell|leistung"
          r"|geht es dir|geht’s|geht's|läuft|\bdeck\b|hot|cool|cold|temperature|fan\b|load|clock|memory|space|power|profile|network|wi-?fi|slow|fast|how are you|deck doing")
@@ -233,7 +231,7 @@ class Mind:
         self.tell("phase", name="listening")
         try:
             ear.open()
-            text = ears.one_order(ear, self.stop.is_set)
+            text = quick.heard(ears.one_order(ear, self.stop.is_set))
         finally:
             ear.close()
         self.tell("heard", text=text)
@@ -258,7 +256,7 @@ class Mind:
                 self.stop.clear()
                 self.tell("phase", name="listening")
                 ears.chime()
-                text = ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())
+                text = quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set()))
                 ear.close()
                 while text and not over.is_set():
                     self.tell("heard", text=text)
@@ -269,8 +267,7 @@ class Mind:
                     ear = self._microphone()
                     ear.open()
                     self.tell("phase", name="listening")
-                    began = time.monotonic()
-                    text = ears.one_order(ear, lambda began=began: over.is_set() or self.stop.is_set())
+                    text = quick.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set()))
                     ear.close()
                 self.tell("phase", name="idle")
             except Exception as error:  # pylint: disable=broad-exception-caught

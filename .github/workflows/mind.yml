@@ -8,6 +8,8 @@ on:
     paths:
       - mind/**
       - tests/mind.py
+      - tests/voice.sh
+      - tests/sound.sh
       - .github/workflows/mind.yml
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: What it needs
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends dbus-daemon espeak-ng python3 build-essential
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends dbus-daemon espeak-ng python3 build-essential pipewire wireplumber pipewire-bin
       - uses: actions/cache@v4
         with:
           path: |
@@ -50,4 +52,6 @@ jobs:
             tests/mind.py target/debug --real ${{ matrix.model }}'
       - name: Speak and listen
         if: matrix.model == 'gemma-4-e2b' && always()
-        run: tests/mind.py target/debug --voice
+        run: |
+          tests/mind.py target/debug --voice
+          tests/voice.sh target/debug
