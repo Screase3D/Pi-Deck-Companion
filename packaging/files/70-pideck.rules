@@ -1,3 +1,7 @@
 # Whoever sits at the deck may make a controller out of the touch buttons.
 # Without a session at the screen nobody gets this right.
 KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"
+
+# The Steam Controller of 2026 and its receivers. Kernels before 7.3 only know
+# the mouse in it, so the session reads it itself.
+KERNEL=="hidraw*", KERNELS=="*28DE:130[2345]*", TAG+="uaccess"

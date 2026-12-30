@@ -25,7 +25,8 @@ class Controllers : public QObject
     /// Those that are connected, without the touch buttons of Pi-Deck.
     Q_PROPERTY(QStringList names READ names NOTIFY namesChanged)
     /// The same as maps with `name` and `family`, which says what is written on
-    /// the buttons: `xbox`, `playstation` or `nintendo`.
+    /// the buttons: `xbox`, `playstation`, `nintendo` or
+    /// `steam`. `grips` says that it has buttons on its back.
     Q_PROPERTY(QVariantList devices READ devices NOTIFY namesChanged)
     /// Turns buttons into keys. Off while a game wants them.
     Q_PROPERTY(bool steering READ steering WRITE setSteering NOTIFY steeringChanged)
@@ -38,6 +39,9 @@ class Controllers : public QObject
     /// crates/pideck-session/src/gamepad.rs, `left` and `right` from -1 to 1,
     /// and `pull` with both triggers from 0 to 1.
     Q_PROPERTY(QVariantMap hands READ hands NOTIFY handsChanged)
+    /// Of a Steam Controller, in percent. -1 if nobody knows.
+    Q_PROPERTY(int charge READ charge NOTIFY chargeChanged)
+    Q_PROPERTY(bool charging READ charging NOTIFY chargeChanged)
 
 public:
     static Controllers *create(QQmlEngine *, QJSEngine *);
@@ -50,6 +54,9 @@ public:
     bool watching() const { return m_watching; }
     void setWatching(bool watching);
     QVariantMap hands() const;
+    int charge() const { return m_charge; }
+    bool charging() const { return m_charging; }
+    void setCharge(int percent, bool charging);
 
     /// How a controller numbers its buttons and axes.
     struct Shape
@@ -80,6 +87,9 @@ Q_SIGNALS:
     void pressed(const QString &place);
     /// The button in the middle that leads home everywhere.
     void homePressed();
+    /// The one with the dots on a Steam Controller.
+    void quickPressed();
+    void chargeChanged();
     /// Somebody plays, the screen should stay on.
     void used();
 
@@ -92,6 +102,7 @@ private:
         std::unique_ptr<QSocketNotifier> notifier;
         QHash<int, input_absinfo> axes;
         Shape shape;
+        bool grips = false;
         /// Made by Pi-Deck, only counts as a sign that somebody plays.
         bool hidden = false;
     };
@@ -106,6 +117,8 @@ private:
     QTimer m_soon;
     QTimer m_repeat;
     int m_held = 0;
+    int m_charge = -1;
+    bool m_charging = false;
     /// Direction of the horizontal and the vertical axis.
     int m_directions[2] = {0, 0};
     bool m_steering = false;

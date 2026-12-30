@@ -83,6 +83,9 @@ class Desk : public QObject
     /// What real controllers do in the program in front, see `Mapping` in
     /// crates/pideck-session/src/gamepad.rs. Empty to leave them as they are.
     Q_PROPERTY(QVariantMap mapping READ mapping WRITE setMapping NOTIFY mappingChanged)
+    /// How the pads of a Steam Controller feel, see `Feel` in
+    /// crates/pideck-session/src/steam.rs.
+    Q_PROPERTY(QVariantMap pads READ pads WRITE setPads NOTIFY mappingChanged)
     /// Seconds without input until the screen goes off, also over other
     /// programs. 0 for never. A video that plays or a controller keeps it on.
     Q_PROPERTY(int restAfter READ restAfter WRITE setRestAfter NOTIFY restAfterChanged)
@@ -134,6 +137,8 @@ public:
     void setPad(const QVariantMap &pad);
     QVariantMap mapping() const { return m_mapping; }
     void setMapping(const QVariantMap &mapping);
+    QVariantMap pads() const { return m_pads; }
+    void setPads(const QVariantMap &pads);
     int restAfter() const { return m_restAfter; }
     void setRestAfter(int seconds);
     /// Something the compositor does not see was used, such as a controller.
@@ -298,6 +303,7 @@ private:
     QVariantMap m_input;
     QVariantMap m_pad;
     QVariantMap m_mapping;
+    QVariantMap m_pads;
     int m_restAfter = 0;
     bool m_asleep = false;
     /// Runs out when nobody has used a controller for long enough either.

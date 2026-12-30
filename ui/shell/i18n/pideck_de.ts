@@ -1156,6 +1156,214 @@
         <source>SSD, PCIe</source>
         <translation>SSD, PCIe</translation>
     </message>
+    <message>
+        <source>Levels</source>
+        <translation>Stufen</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation>Schnell</translation>
+    </message>
+    <message>
+        <source>Very fast</source>
+        <translation>Sehr schnell</translation>
+    </message>
+    <message>
+        <source>Maximum</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>Back to the regular clock?</source>
+        <translation>Zurück zum Standardtakt?</translation>
+    </message>
+    <message>
+        <source>It could not be measured</source>
+        <translation>Die Messung hat nicht geklappt</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>as delivered</source>
+        <translation>wie ab Werk</translation>
+    </message>
+    <message>
+        <source>+%1 %</source>
+        <translation>+%1 %</translation>
+    </message>
+    <message>
+        <source>on trial</source>
+        <translation>auf Probe</translation>
+    </message>
+    <message>
+        <source>running</source>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>after a restart</source>
+        <translation>nach Neustart</translation>
+    </message>
+    <message>
+        <source>Your own</source>
+        <translation>Eigene</translation>
+    </message>
+    <message>
+        <source>The deck restarts in %1 s</source>
+        <translation>Das Deck startet in %1 s neu</translation>
+    </message>
+    <message>
+        <source>Pi-Deck is looking for the highest clock</source>
+        <translation>Pi-Deck sucht den höchsten Takt</translation>
+    </message>
+    <message>
+        <source>Checks every result under full load, %1 of %2 s. Programs may be slow meanwhile.</source>
+        <translation>Prüft unter Volllast jedes Ergebnis, %1 von %2 s. Programme können so lange langsam sein.</translation>
+    </message>
+    <message>
+        <source>Passed, at most %1. Keep it and it stays after every start.</source>
+        <translation>Bestanden, höchstens %1. Mit „Behalten“ gilt es bei jedem Start.</translation>
+    </message>
+    <message>
+        <source>Not passed: %1. A lower level is better for this deck.</source>
+        <translation>Nicht bestanden: %1. Für dieses Deck ist eine niedrigere Stufe besser.</translation>
+    </message>
+    <message>
+        <source>Runs on trial until the next start. Check it for two minutes, then keep it.</source>
+        <translation>Läuft auf Probe bis zum nächsten Start. Prüf es zwei Minuten, dann kannst du es behalten.</translation>
+    </message>
+    <message>
+        <source>Saved, but only a restart brings it.</source>
+        <translation>Gespeichert, gilt aber erst nach einem Neustart.</translation>
+    </message>
+    <message>
+        <source>Not every Pi 5 can do this. It is only a trial: if it hangs, switch the deck off and on and it is as before.</source>
+        <translation>Das schafft nicht jeder Pi 5. Es ist nur eine Probe: Hängt das Deck, schalte es aus und wieder ein, dann ist alles wie vorher.</translation>
+    </message>
+    <message>
+        <source>Needs a restart, the firmware sets the highest clock when it starts. If it hangs, switch the deck off and on and it is as before.</source>
+        <translation>Braucht einen Neustart, die Firmware legt den Höchsttakt beim Start fest. Hängt das Deck, schalte es aus und wieder ein, dann ist alles wie vorher.</translation>
+    </message>
+    <message>
+        <source>The last trial with %1 did not work: %2</source>
+        <translation>Der letzte Probestart mit %1 hat nicht geklappt: %2</translation>
+    </message>
+    <message>
+        <source>Runs with %1.</source>
+        <translation>Läuft mit %1.</translation>
+    </message>
+    <message>
+        <source>Check, 2 min</source>
+        <translation>Prüfen, 2 Min.</translation>
+    </message>
+    <message>
+        <source>Switch over</source>
+        <translation>Umschalten</translation>
+    </message>
+    <message>
+        <source>What it brings</source>
+        <translation>Was es bringt</translation>
+    </message>
+    <message>
+        <source>Takes about 20 seconds …</source>
+        <translation>Dauert etwa 20 Sekunden …</translation>
+    </message>
+    <message>
+        <source>Wrong results, this clock is too high</source>
+        <translation>Rechenfehler, dieser Takt ist zu hoch</translation>
+    </message>
+    <message>
+        <source>Not measured yet at this clock</source>
+        <translation>Mit diesem Takt noch nicht gemessen</translation>
+    </message>
+    <message>
+        <source>Really %1, only %2 under full load</source>
+        <translation>Wirklich %1, unter Volllast nur %2</translation>
+    </message>
+    <message>
+        <source>Counted: %1, also under full load</source>
+        <translation>Gezählt: %1, auch unter Volllast</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Messen</translation>
+    </message>
+    <message>
+        <source>One core</source>
+        <translation>Ein Kern</translation>
+    </message>
+    <message>
+        <source>All cores</source>
+        <translation>Alle Kerne</translation>
+    </message>
+    <message>
+        <source>of %1 GHz</source>
+        <translation>von %1 GHz</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Auslastung</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Temperatur</translation>
+    </message>
+    <message>
+        <source>Slowed down</source>
+        <translation>Gedrosselt</translation>
+    </message>
+    <message>
+        <source>too little power</source>
+        <translation>zu wenig Strom</translation>
+    </message>
+    <message>
+        <source>too hot</source>
+        <translation>zu heiß</translation>
+    </message>
+    <message>
+        <source>was too hot</source>
+        <translation>war zu heiß</translation>
+    </message>
+    <message>
+        <source>had too little power</source>
+        <translation>hatte zu wenig Strom</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nein</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>The clock follows the work. Games that keep only one or two cores busy stay cool, even at the highest level.</source>
+        <translation>Der Takt folgt der Arbeit. Spiele, die nur einen oder zwei Kerne beschäftigen, bleiben auch auf der höchsten Stufe kühl.</translation>
+    </message>
+    <message>
+        <source>How far does this Pi go?</source>
+        <translation>Wie weit kommt dieser Pi?</translation>
+    </message>
+    <message>
+        <source>Pi-Deck can find the highest clock by itself: it goes up in steps of 100 MHz, checks each one under full load and restarts in between. That takes about half an hour, and it goes on by itself after every start. What it finds is on trial until you keep it.</source>
+        <translation>Pi-Deck kann den höchsten Takt selbst finden: Es geht in Schritten von 100 MHz hoch, prüft jeden unter Volllast und startet dazwischen neu. Das dauert etwa eine halbe Stunde und geht nach jedem Start von allein weiter. Was es findet, läuft auf Probe, bis du es behältst.</translation>
+    </message>
+    <message>
+        <source>Set them</source>
+        <translation>Einstellen</translation>
+    </message>
+    <message>
+        <source>The regular clock. A faster level runs on trial first.</source>
+        <translation>Der Standardtakt. Eine schnellere Stufe läuft zuerst auf Probe.</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Jetzt</translation>
+    </message>
 </context>
 <context>
     <name>ColoursPage</name>
@@ -1598,6 +1806,22 @@
     <message>
         <source>Layout as on %1</source>
         <translation>Aufbau wie bei %1</translation>
+    </message>
+    <message>
+        <source>charging, %1</source>
+        <translation>lädt, %1</translation>
+    </message>
+    <message>
+        <source>battery %1</source>
+        <translation>Akku %1</translation>
+    </message>
+    <message>
+        <source>Pads are a mouse</source>
+        <translation>Pads sind eine Maus</translation>
+    </message>
+    <message>
+        <source>The right one moves the pointer, the left one scrolls, pressing them clicks. ••• shows the keyboard.</source>
+        <translation>Das rechte bewegt den Zeiger, das linke scrollt, Drücken klickt. ••• zeigt die Tastatur.</translation>
     </message>
 </context>
 <context>
@@ -4543,10 +4767,6 @@
         <translation>In Ruhe</translation>
     </message>
     <message>
-        <source>Clock</source>
-        <translation>Takt</translation>
-    </message>
-    <message>
         <source>Kept for every start from now on</source>
         <translation>Gilt ab jetzt bei jedem Start</translation>
     </message>
@@ -5311,6 +5531,10 @@
     <message>
         <source>The findings say what helps.</source>
         <translation>Unter Befunde steht, was hilft.</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>Leistung</translation>
     </message>
 </context>
 <context>

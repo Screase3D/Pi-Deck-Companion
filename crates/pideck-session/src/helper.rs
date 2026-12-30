@@ -21,6 +21,7 @@ use crate::power;
 use crate::range;
 use crate::screen::{Role, Screen, State};
 use crate::server::{self, Call, Calls, Ended};
+use crate::steam::Reader;
 
 pub fn run() -> Result<()> {
     let desk = Desk::default();
@@ -48,6 +49,9 @@ pub fn run() -> Result<()> {
     };
     let mapper = Mapper::start()
         .map_err(|e| eprintln!("controllers stay as they are: {e:#}"))
+        .ok();
+    let reader = Reader::start()
+        .map_err(|e| eprintln!("a Steam Controller stays a mouse: {e:#}"))
         .ok();
     screen.state.settle();
     tell_range();
@@ -120,7 +124,9 @@ pub fn run() -> Result<()> {
             while let Some(end) = text.iter().position(|b| *b == b'\n') {
                 let line: Vec<u8> = text.drain(..=end).collect();
                 match serde_json::from_slice(&line) {
-                    Ok(order) => obey(order, &mut screen, &desk, mapper.as_ref())?,
+                    Ok(order) => {
+                        obey(order, &mut screen, &desk, mapper.as_ref(), reader.as_ref())?;
+                    }
                     // Not printed, it may be a password.
                     Err(_) => eprintln!("an order was not understood"),
                 }
@@ -136,7 +142,13 @@ fn tell_range() {
     }
 }
 
-fn obey(order: Order, screen: &mut Screen, desk: &Desk, mapper: Option<&Mapper>) -> Result<()> {
+fn obey(
+    order: Order,
+    screen: &mut Screen,
+    desk: &Desk,
+    mapper: Option<&Mapper>,
+    reader: Option<&Reader>,
+) -> Result<()> {
     let state = &mut screen.state;
     match order {
         Order::Activate(id) => state.activate(id),
@@ -218,6 +230,11 @@ fn obey(order: Order, screen: &mut Screen, desk: &Desk, mapper: Option<&Mapper>)
         Order::Controller(mapping) => {
             if let Some(mapper) = mapper {
                 mapper.set(mapping);
+            }
+        }
+        Order::Pads(feel) => {
+            if let Some(reader) = reader {
+                reader.set(feel);
             }
         }
         Order::Warmth(kelvin) => state.set_warmth(kelvin),

@@ -19,7 +19,7 @@ Window {
         { id: "apps", label: qsTr("Programs"), pages: [{ id: "apps", label: qsTr("Installed") }, { id: "catalog", label: qsTr("Discover") }, { id: "tidy", label: qsTr("Tidy up") }].concat(Wine.installed ? [{ id: "windows", label: "Windows" }] : []) },
         { id: "files", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
         { id: "code", label: qsTr("Code"), pages: [{ id: "projects", label: qsTr("Projects") }] },
-        { id: "tuning", label: qsTr("Tuning"), pages: [{ id: "clock", label: qsTr("Clock") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }] },
+        { id: "tuning", label: qsTr("Tuning"), pages: [{ id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }] },
         { id: "system", label: qsTr("System"), pages: [{ id: "monitor", label: qsTr("Monitor") }, { id: "processes", label: qsTr("Processes") }, { id: "network", label: qsTr("Network") }, { id: "tunnel", label: "VPN" }, { id: "remote", label: qsTr("Remote") }, { id: "storage", label: qsTr("Storage") }, { id: "history", label: qsTr("History") }, { id: "updates", label: qsTr("Updates") }] },
         { id: "assistant", icon: "assistant", mark: Daemon.findings.length > 0, label: qsTr("Assistant"), pages: [{ id: "check", label: qsTr("Findings") }, { id: "selftest", label: qsTr("Self test") }, { id: "chat", label: qsTr("Conversation") }] },
         { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours of the screen") }] : []) }
@@ -605,6 +605,10 @@ Window {
         },
         "box-power": () => powerMenu.open(),
         "box-try": () => controllerBox.open("", qsTr("Try it out")),
+        "box-clock": () => {
+            window.open("clock");
+            host.page.own = true;
+        },
         "box-buttons": () => {
             ControllerMaps.set("games", ControllerMaps.presets.shooter);
             controllerBox.open("games", qsTr("Buttons in games"));
@@ -1606,6 +1610,11 @@ Window {
     }
     Binding {
         target: Desk
+        property: "pads"
+        value: ({ pads: Prefs.controllerPads, speed: Prefs.controllerSpeed, natural: Prefs.scrollNatural })
+    }
+    Binding {
+        target: Desk
         property: "restAfter"
         value: Prefs.offAfter * 60
     }
@@ -1927,6 +1936,11 @@ Window {
         function onUsed(): void {
             Idle.wake();
             Desk.used();
+        }
+        // Writing without a keyboard, wherever one is.
+        function onQuickPressed(): void {
+            if (Desk.alone)
+                Desk.keyboard = !Desk.keyboard;
         }
         // Like the handle at the edge.
         function onHomePressed(): void {

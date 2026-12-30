@@ -34,13 +34,13 @@ Column {
             Item {
                 x: 16; y: 12
                 width: 178; height: 108
-                ControllerPicture { still: true; family: pad.modelData.family; scale: 0.342; transformOrigin: Item.TopLeft }
+                ControllerPicture { still: true; family: pad.modelData.family; grips: pad.modelData.grips; scale: 0.342; transformOrigin: Item.TopLeft }
             }
             Column {
                 anchors { left: parent.left; leftMargin: 216; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 DeckText { width: parent.width; text: pad.modelData.name; font.weight: Font.DemiBold }
-                DeckText { width: parent.width; text: qsTr("Layout as on %1").arg(ControllerMaps.makers[pad.modelData.family] ?? "Xbox"); color: Theme.quiet; font.pixelSize: 14 }
+                DeckText { width: parent.width; text: qsTr("Layout as on %1").arg(ControllerMaps.makers[pad.modelData.family] ?? "Xbox") + (pad.modelData.family === "steam" && Controllers.charge >= 0 ? ", " + (Controllers.charging ? qsTr("charging, %1") : qsTr("battery %1")).arg(Fmt.percent(Controllers.charge)) : ""); color: Theme.quiet; font.pixelSize: 14 }
                 DeckButton { height: 44; text: qsTr("Try it out"); onClicked: pads.owner.controllerRequested("", pad.modelData.name) }
             }
         }
@@ -52,6 +52,15 @@ Column {
         detail: qsTr("Over USB it is there at once, without a cable it is paired first")
         action: qsTr("Bluetooth")
         onRequested: pads.owner.group = "bluetooth"
+    }
+
+    SwitchRow {
+        width: parent.width
+        visible: Controllers.devices.some(d => d.family === "steam")
+        label: qsTr("Pads are a mouse")
+        detail: qsTr("The right one moves the pointer, the left one scrolls, pressing them clicks. ••• shows the keyboard.")
+        on: Prefs.controllerPads
+        onToggled: Prefs.controllerPads = !on
     }
 
     Heading { visible: Desk.alone || Session.simulated; text: qsTr("In other programs"); height: 30 }

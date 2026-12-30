@@ -10,6 +10,7 @@ Item {
     property string subject
     property string title
     property string family: "xbox"
+    property bool grips: false
     property string selected
     // The next key of the keyboard belongs to the selected button.
     property bool catching: false
@@ -25,7 +26,9 @@ Item {
     function open(subject: string, title: string): void {
         box.subject = subject;
         box.title = title;
-        family = (Controllers.devices.find(d => d.name === title) ?? Controllers.devices[0])?.family ?? "xbox";
+        const one = Controllers.devices.find(d => d.name === title) ?? Controllers.devices[0];
+        family = one?.family ?? "xbox";
+        grips = one?.grips ?? false;
         selected = "";
         catching = false;
         Controllers.watching = true;
@@ -103,6 +106,7 @@ Item {
             id: picture
             x: 28; y: 72
             family: box.family
+            grips: box.grips
             selected: box.selected
             changed: box.subject ? Object.keys(box.map.buttons).concat((box.map.left ?? "same") !== "same" ? ["stick-left"] : [], (box.map.right ?? "same") !== "same" ? ["stick-right"] : []) : []
             onPicked: place => { if (box.subject) box.select(place); }

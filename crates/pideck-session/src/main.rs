@@ -29,6 +29,7 @@ mod remote;
 mod screen;
 mod server;
 mod spaces;
+mod steam;
 
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};

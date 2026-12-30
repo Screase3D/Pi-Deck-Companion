@@ -35,6 +35,8 @@ class Prefs : public QObject
     /// In programs that are no games the controller is a mouse.
     Q_PROPERTY(bool controllerMouse MEMBER m_controllerMouse NOTIFY changed)
     Q_PROPERTY(qreal controllerSpeed MEMBER m_controllerSpeed NOTIFY changed)
+    /// The pads of a Steam Controller are a mouse.
+    Q_PROPERTY(bool controllerPads MEMBER m_controllerPads NOTIFY changed)
     /// The lower and the right button change places in Pi-Deck.
     Q_PROPERTY(bool controllerSwap MEMBER m_controllerSwap NOTIFY changed)
     /// No mouse pointer while it is not moved.
@@ -354,6 +356,7 @@ private:
     QString m_controllerMaps;
     bool m_controllerMouse = true;
     qreal m_controllerSpeed = 1;
+    bool m_controllerPads = true;
     bool m_controllerSwap = false;
     bool m_startGames = true;
     QStringList m_recent;

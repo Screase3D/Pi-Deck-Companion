@@ -12,6 +12,8 @@ on:
       - tests/answers.py
       - tests/remote.py
       - tests/hands.py
+      - tests/steam.py
+      - tests/controller.py
       - web/**
       - tests/qmp.py
       - crates/pideck-session/**

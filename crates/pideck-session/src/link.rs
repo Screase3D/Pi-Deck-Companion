@@ -12,6 +12,7 @@ use crate::levels::Colours;
 use crate::outputs::{Output, Wish};
 use crate::pad::Layout;
 use crate::range::Range;
+use crate::steam::Feel;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Window {
@@ -54,6 +55,10 @@ pub enum News {
     Handle,
     /// The button in the middle of a controller that has a mapping.
     Guide,
+    /// The one with the dots of a Steam Controller that has a mapping.
+    Quick,
+    /// How much a Steam Controller has left.
+    PadBattery { percent: u8, charging: bool },
     /// Somebody needs a password.
     Ask {
         id: u32,
@@ -281,6 +286,8 @@ pub enum Order {
     Input(Input),
     /// Buttons for games, nothing to take them away.
     Pad(Option<Layout>),
+    /// How the pads of a Steam Controller feel.
+    Pads(Feel),
     /// What real controllers do, nothing to leave them as they are.
     Controller(Option<Mapping>),
     /// Warmer colours, in Kelvin. Nothing for the usual ones.
