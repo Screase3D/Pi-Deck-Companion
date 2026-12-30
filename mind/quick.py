@@ -31,7 +31,7 @@ def number(word):
 # What the ears take for something else, in German.
 MISHEARD = [
     (r"\b([Ww]ie) (?:warnt?|wahn|wann|wan|wam|arm)(?= ist| bist| wird)", r"\1 warm"),
-    (r"\bW(?:äh|eh|e)ler(?: ?ein|in)\b|\b[Ww]e(?:h|e)?[ -]?[Ll]ah?n\b", "WLAN"),
+    (r"\bW(?:äh|eh|e)ler(?: ?ein|in)\b|\b[Ww]e(?:he?|e)?[ -]?[Ll]a[hiy]?n\b", "WLAN"),
     (r"\b[Hh]ey,? (?:Dick|Deck|Dec|Tag|Jack)\b[,.!]?", "Hey Deck,"),
     (r"\bBluetooths?\b|\bBlue[ -]?[Tt]ooth\b|\bBlutu(?:th|s|f)\b", "Bluetooth"),
 ]

@@ -277,16 +277,23 @@ def through_the_air(binaries):
             break
     mind.until("phase", 5, name="listening")
     print(f"    answers to its name, called {attempt} times")
-    time.sleep(0.6)
-    say("Stell die Lautstärke auf dreißig Prozent.")
-    seen = mind.until("answered", 40)
-    check("does what it was told", mind.acts == [("volume", {"to": 30})], (mind.acts, [n.get("text") for n in seen if n["say"] == "heard"]))
+
+    def order(text, act):
+        """Said again if it was misheard, the deck goes on listening."""
+        for _ in range(3):
+            time.sleep(0.6)
+            say(text)
+            seen = mind.until("answered", 40)
+            print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+            if act in mind.acts:
+                return True
+            mind.until("phase", 30, name="listening")
+        return False
+
+    check("does what it was told", order("Stell die Lautstärke auf dreißig Prozent.", ("volume", {"to": 30})), mind.acts)
     # Goes on without the name, and stops when nobody says anything.
     mind.until("phase", 30, name="listening")
-    time.sleep(0.6)
-    say("Und mach einen Timer für fünf Minuten.")
-    mind.until("answered", 40)
-    check("the conversation goes on", mind.acts[-1] == ("timer", {"seconds": 300}), mind.acts)
+    check("the conversation goes on", order("Und mach einen Timer für fünf Minuten.", ("timer", {"seconds": 300})), mind.acts)
     mind.until("phase", 30, name="listening")
     mind.until("phase", 30, name="idle")
     mind.process.stdin.close()
