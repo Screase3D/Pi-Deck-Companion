@@ -182,7 +182,7 @@ def understand(text, context, german=True):
         return [], say(f"Heute ist {now['date']}.", f"Today is {now['date']}.")
 
     # ---------------------------------------------------------- readings
-    if re.search(r"wie (?:warm|heiß) (?:ist|bist|wird)|temperatur|how (?:hot|warm) (?:is|are)|\btemperature\b", t) and not many \
+    if re.search(r"wie (?:warm|heiß) (?:ist|bist|wird)|temperat|how (?:hot|warm) (?:is|are)|\btemperature\b", t) and not many \
             and not re.search(r"wetter|draußen|morgen|heute|weather|outside|warum|why|zu heiß", t) and now.get("temp"):
         fan = now.get("fan")
         return [], say(f"Der Prozessor hat {now['temp']} Grad" + (f", der Lüfter läuft mit {fan} Prozent." if fan is not None else "."),

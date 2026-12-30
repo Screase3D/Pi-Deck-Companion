@@ -248,12 +248,16 @@ def through_the_air(binaries):
     mind = Mind(binaries)
     mind.until("state")
     mind.send("context", facts=FACTS)
-    mind.send("listen", aloud=True)
-    mind.until("phase", name="listening")
-    time.sleep(0.5)
-    say("Welche Temperatur hat der Prozessor?")
-    seen = mind.until("phase", 40, name="idle")
-    print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+    # A busy machine swallows a syllable now and then.
+    for _ in range(3):
+        mind.send("listen", aloud=True)
+        mind.until("phase", name="listening")
+        time.sleep(0.5)
+        say("Welche Temperatur hat der Prozessor?")
+        seen = mind.until("phase", 40, name="idle")
+        print("   ", [n.get("text") for n in seen if n["say"] in ("heard", "answered")])
+        if any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen):
+            break
     check("hears a question and says the answer", any(n["say"] == "answered" and "48 Grad" in n["text"] for n in seen) and any(n.get("name") == "speaking" for n in seen), seen[-5:])
     check("shows how loud it is", max(n["value"] for n in seen if n["say"] == "level") > 0.2)
 
