@@ -45,9 +45,11 @@ WORDS = ["Deck", "Hey Deck", "Computer", "WLAN", "Bluetooth", "Timer", "Browser"
          "YouTube"]
 
 
-def expected(names):
-    """Those that can be said, the way the ears want them."""
-    return "/".join(name for name in names if re.fullmatch(r"[\w .+-]{3,30}", name))
+def expected(names, letters=None):
+    """Those that can be said, the way the ears want them. A single one with
+    letters they do not know would keep them from listening to the others."""
+    known = [name for name in names if re.fullmatch(r"[\w .'+-]{3,30}", name)]
+    return "/".join(name for name in known if letters is None or letters.issuperset(name.replace(" ", "")))
 
 
 class Loudness:
@@ -216,6 +218,7 @@ class Voice:
         self.lead = self._lead(hears) if hears else None
         # Names nobody would guess, such as those of the programs.
         self.names = []
+        self.letters = None
         self.voice_dir = store.part_dir(store.VOICES["de" if self.german else "en"])
         self.lock = threading.Lock()
 
@@ -234,6 +237,8 @@ class Voice:
             words = os.path.join(store.base(), "voice", "words.txt")
             with open(words, "w", encoding="utf-8") as file:
                 file.writelines(f"{word}\n" for word in WORDS)
+            with open(f"{folder}/tokens.txt", encoding="utf-8") as file:
+                self.letters = {line[0] for line in file if line[1:2] == " "}
             self.ears = self.sherpa.OfflineRecognizer.from_transducer(
                 encoder=f"{folder}/encoder.int8.onnx", decoder=f"{folder}/decoder.int8.onnx", joiner=f"{folder}/joiner.int8.onnx",
                 tokens=f"{folder}/tokens.txt", model_type="nemo_transducer", num_threads=4,
@@ -243,7 +248,7 @@ class Voice:
 
     def understand(self, samples):
         ears = self._hearing()
-        names = expected(self.names)
+        names = expected(self.names, self.letters)
         stream = ears.create_stream(hotwords=names) if names else ears.create_stream()
         if self.lead is None:
             stream.accept_waveform(RATE, samples)

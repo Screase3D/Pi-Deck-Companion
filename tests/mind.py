@@ -325,6 +325,8 @@ def spoken():
     good = 0
     sentences = ["Wie warm ist es gerade im Gehäuse?", "Starte bitte den Browser.", "Mach einen Timer für zwölf Minuten.", "Warum ist mein WLAN so langsam?",
                  "Öffne die Einstellungen für Bluetooth.", "Schalte das Deck in zehn Minuten aus."]
+    # As they come from a library, not all of them can be said.
+    one.names = ["PPSSPP", "Visual Studio Code", "Storm Fisher", "C++ IDE", "Tom & Jerry", "東京", "7-Zip"]
     one.sound("Hallo.")
     print(f"   voice loaded in {time.time() - begin:.1f} s")
     for sentence in sentences:
@@ -343,6 +345,7 @@ def spoken():
         print(f"{'ok' if fine else 'NO'}  {length:.1f} s of sound, spoken in {said:.2f} s, understood in {time.time() - begin:.2f} s\n        {sentence}\n        {text}")
     if good < len(sentences) - 1:
         sys.exit(1)
+    check("expects the names it can write", voice.expected(one.names, one.letters) == "PPSSPP/Visual Studio Code/Storm Fisher/7-Zip")
     quiet(one)
 
 
