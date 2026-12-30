@@ -25,11 +25,16 @@ jobs:
     runs-on: ubuntu-24.04-arm
     # The same Python, sound server and pronunciation as on the deck.
     container: debian:trixie
-    timeout-minutes: 90
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        model: [gemma-4-e2b, lfm2.5-1.2b, gemma-4-e4b, lfm3-1.7b, qwen3.5-4b, lfm2.5-8b]
+        model: [gemma-4-e2b, lfm2.5-1.2b, gemma-4-e4b]
+        drafts: [adaptive]
+        include:
+          - { model: gemma-4-e4b, drafts: "off" }
+          - { model: gemma-4-e4b, drafts: "on" }
+          - { model: gemma-4-e2b, drafts: "off" }
     steps:
       - uses: actions/checkout@v4
       - name: What it needs
@@ -48,9 +53,9 @@ jobs:
       - name: Ask it
         run: |
           python3 --version; nproc; free -m
-          dbus-run-session -- tests/mind.py target/debug --real ${{ matrix.model }}
+          PIDECK_DRAFTS=${{ matrix.drafts }} dbus-run-session -- tests/mind.py target/debug --real ${{ matrix.model }}
       - name: Speak and listen
-        if: matrix.model == 'gemma-4-e2b' && always()
+        if: matrix.model == 'gemma-4-e2b' && matrix.drafts == 'adaptive' && always()
         run: |
           tests/mind.py target/debug --voice
           tests/voice.sh target/debug

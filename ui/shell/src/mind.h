@@ -29,6 +29,9 @@ class Mind : public QObject
     Q_PROPERTY(QVariantList models READ models NOTIFY stateChanged)
     /// `installed`, `possible` and the `size` of what is missing.
     Q_PROPERTY(QVariantMap voice READ voice NOTIFY stateChanged)
+    /// What it has been asked to remember: `on`, and `all` with `id`, `text` and
+    /// `day`, the newest first.
+    Q_PROPERTY(QVariantMap memory READ memory NOTIFY stateChanged)
     /// The model in memory, or empty.
     Q_PROPERTY(QString loaded READ loaded NOTIFY stateChanged)
     /// `what` (`model` or `voice`), `model`, `done` and `total` while something
@@ -59,6 +62,11 @@ class Mind : public QObject
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY modelChanged)
     /// What is spoken to it, `de` or `en`. Empty if it should find out itself.
     Q_PROPERTY(QString hears READ hears WRITE setHears NOTIFY modelChanged)
+    /// Minutes after the last question until the model gives the memory back, 0
+    /// for never.
+    Q_PROPERTY(int keep READ keep WRITE setKeep NOTIFY modelChanged)
+    /// It may look things up in the Wikipedia.
+    Q_PROPERTY(bool looksUp READ looksUp WRITE setLooksUp NOTIFY modelChanged)
     /// Reads every answer aloud, not only those to spoken questions.
     Q_PROPERTY(bool aloud MEMBER m_aloud NOTIFY modelChanged)
     /// What it should know, see `quick.py` and `main.py`.
@@ -71,6 +79,7 @@ public:
     QString state() const { return m_state; }
     QVariantList models() const { return m_models; }
     QVariantMap voice() const { return m_voice; }
+    QVariantMap memory() const { return m_memory; }
     QString loaded() const { return m_loaded; }
     QVariantMap progress() const { return m_progress; }
     QString phase() const { return m_phase; }
@@ -89,6 +98,10 @@ public:
     void setLanguage(const QString &language);
     QString hears() const { return m_hears; }
     void setHears(const QString &hears);
+    int keep() const { return m_keep; }
+    void setKeep(int minutes);
+    bool looksUp() const { return m_looksUp; }
+    void setLooksUp(bool looksUp);
     QVariantMap facts() const { return m_facts; }
     void setFacts(const QVariantMap &facts);
 
@@ -97,6 +110,12 @@ public:
     /// Loads the chosen model already, somebody is about to ask.
     Q_INVOKABLE void warm();
     Q_INVOKABLE void send(const QString &text);
+    /// Gives the memory back right now.
+    Q_INVOKABLE void rest();
+    Q_INVOKABLE void remember(const QString &text);
+    /// Forgets one of `memory`, or everything with 0.
+    Q_INVOKABLE void drop(int id);
+    Q_INVOKABLE void setRemembers(bool on);
     /// Listens to one order.
     Q_INVOKABLE void listen();
     Q_INVOKABLE void stop();
@@ -148,6 +167,9 @@ private:
     QVariantList m_models;
     QVariantMap m_voice;
     QString m_loaded;
+    QVariantMap m_memory;
+    int m_keep = 10;
+    bool m_looksUp = false;
     QVariantMap m_progress;
     QString m_phase = QStringLiteral("idle");
     bool m_spoken = false;

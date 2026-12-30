@@ -27,7 +27,7 @@ Panel {
         DeckText {
             id: label
             anchors.centerIn: parent
-            text: card.entry.fit === "best" ? qsTr("Recommended") : card.entry.fit === "quick" ? qsTr("Quick") : qsTr("Thorough")
+            text: card.entry.fit === "best" ? qsTr("Recommended") : card.entry.fit === "quick" ? qsTr("Quick") : qsTr("Strongest")
             color: card.entry.fit === "best" ? Theme.accentText : Theme.quiet
             font.pixelSize: 13
             font.weight: Font.DemiBold
@@ -48,7 +48,7 @@ Panel {
             color: Theme.quiet
             text: card.entry.fit === "best" ? qsTr("Good German, uses the tools of the deck reliably. About as fast as you read.")
                 : card.entry.fit === "quick" ? qsTr("Answers sooner and needs less memory, but knows less. It only understands plain orders, like \"Open Steam\".")
-                : qsTr("Thinks further, but is slow and needs half of the memory. Not next to a game.")
+                : qsTr("Knows and understands the most, for a deck with 8 GB. Takes its time, and is too big next to a game.")
         }
     }
     DeckText {

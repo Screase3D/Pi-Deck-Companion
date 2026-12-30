@@ -184,6 +184,16 @@ GENERAL = [
 ]
 
 
+# With a look into the Wikipedia.
+LOOKED_UP = [
+    ("Wann wurde der Raspberry Pi 5 vorgestellt?", lambda w: "2023" in w),
+    ("Wie viele Einwohner hat Buxtehude?", lambda w: any(x in w for x in ("40", "39", "41"))),
+    ("Wer hat das Spiel Tetris erfunden?", lambda w: "paschitnow" in w.lower() or "pajitnov" in w.lower() or "paschit" in w.lower()),
+    ("Wie heißt der höchste Berg Österreichs?", lambda w: "glockner" in w.lower()),
+    ("Schreib mir einen Zweizeiler über Katzen.", lambda w: len(w) > 30),
+]
+
+
 def real(binaries, model):
     mind = Mind(binaries, "--simulate-deck")
     mind.until("state")
@@ -232,6 +242,12 @@ def real(binaries, model):
     for pid in [mind.process.pid, *subprocess.run(["pgrep", "llama-server"], capture_output=True, text=True, check=False).stdout.split()]:
         with open(f"/proc/{pid}/status", encoding="utf-8") as file:
             print("  ", pid, *(line.strip() for line in file if line.startswith(("VmHWM", "RssAnon", "RssFile"))))
+    if model.startswith("gemma"):
+        mind.send("look-up", on=True)
+        ask_all(LOOKED_UP, lambda test, w, a, t: test(w))
+        ask_all([("Merk dir, dass meine Katze Minka heißt.", ""), ("Wie heißt meine Katze?", "minka")], lambda test, w, a, t: test in w.lower())
+        mind.send("clear")
+        ask_all([("Wie heißt eigentlich meine Katze?", "minka")], lambda test, w, a, t: test in w.lower())
     mind.process.stdin.close()
     mind.process.wait(timeout=20)
     # The small one may not call functions, so it cannot do everything.

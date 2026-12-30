@@ -49,9 +49,9 @@ Mind::Mind(QObject *parent)
     });
     // It gives the memory of the model back by itself, this ends the rest too.
     m_rest.setSingleShot(true);
-    m_rest.setInterval(20 * 60 * 1000);
+    m_rest.setInterval(2 * m_keep * 60 * 1000);
     connect(&m_rest, &QTimer::timeout, this, [this] {
-        if (m_name.isEmpty() && !busy() && m_progress.isEmpty()) {
+        if (m_keep > 0 && m_name.isEmpty() && !busy() && m_progress.isEmpty()) {
             m_process.closeWriteChannel();
         }
     });
@@ -93,6 +93,12 @@ bool Mind::start()
     m_process.setProcessChannelMode(QProcess::ForwardedErrorChannel);
     m_buffer.clear();
     m_process.start(u"python3"_s, arguments);
+    if (m_looksUp) {
+        order(u"look-up"_s, {{u"on"_s, true}});
+    }
+    if (m_keep != 10) {
+        order(u"keep"_s, {{u"seconds"_s, m_keep * 60}});
+    }
     if (!m_facts.isEmpty()) {
         order(u"context"_s, {{u"facts"_s, QJsonObject::fromVariantMap(m_facts)}});
     }
@@ -178,6 +184,60 @@ void Mind::clear()
     Q_EMIT messagesChanged();
     if (m_process.state() != QProcess::NotRunning) {
         order(u"clear"_s);
+    }
+}
+
+void Mind::rest()
+{
+    if (!busy() && m_process.state() != QProcess::NotRunning) {
+        order(u"forget"_s);
+    }
+}
+
+void Mind::remember(const QString &text)
+{
+    if (!text.trimmed().isEmpty() && start()) {
+        order(u"remember"_s, {{u"text"_s, text.trimmed()}});
+    }
+}
+
+void Mind::drop(int id)
+{
+    if (start()) {
+        id > 0 ? order(u"drop"_s, {{u"id"_s, id}}) : order(u"drop-all"_s);
+    }
+}
+
+void Mind::setRemembers(bool on)
+{
+    if (start()) {
+        order(u"memory"_s, {{u"on"_s, on}});
+    }
+}
+
+void Mind::setLooksUp(bool looksUp)
+{
+    if (looksUp != m_looksUp) {
+        m_looksUp = looksUp;
+        Q_EMIT modelChanged();
+        if (m_process.state() != QProcess::NotRunning) {
+            order(u"look-up"_s, {{u"on"_s, looksUp}});
+        }
+    }
+}
+
+void Mind::setKeep(int minutes)
+{
+    if (minutes == m_keep) {
+        return;
+    }
+    m_keep = minutes;
+    if (minutes > 0) {
+        m_rest.setInterval(2 * minutes * 60 * 1000);
+    }
+    Q_EMIT modelChanged();
+    if (m_process.state() != QProcess::NotRunning) {
+        order(u"keep"_s, {{u"seconds"_s, minutes * 60}});
     }
 }
 
@@ -336,6 +396,7 @@ void Mind::take(const QJsonObject &news)
         m_models = news["models"_L1].toArray().toVariantList();
         m_voice = news["voice"_L1].toObject().toVariantMap();
         m_loaded = news["loaded"_L1].toString();
+        m_memory = news["memory"_L1].toObject().toVariantMap();
         const bool any = std::any_of(m_models.cbegin(), m_models.cend(), [](const QVariant &m) { return m.toMap().value(u"installed"_s).toBool(); });
         m_state = !news["possible"_L1].toBool() ? u"missing"_s : any ? u"ready"_s : u"empty"_s;
         Q_EMIT stateChanged();
