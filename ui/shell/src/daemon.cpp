@@ -531,6 +531,9 @@ void Daemon::onSettingChanged(const QString &key)
     if (key == "tweak"_L1 || key == "service"_L1) {
         loadTweaks();
     }
+    if (key == "assistant"_L1) {
+        loadAssistant();
+    }
     if (key == "service"_L1 && m_servicesAsked) {
         loadServices();
     }

@@ -29,7 +29,8 @@ QtObject {
         files: { icon: "folder", label: qsTr("Files") },
         terminal: { icon: "terminal", label: qsTr("Terminal") },
         send: { icon: "phone", label: qsTr("Phone") },
-        remote: { icon: "link", label: qsTr("Remote") }
+        remote: { icon: "link", label: qsTr("Remote") },
+        talk: { icon: "microphone", label: qsTr("Talk") }
     })
     readonly property var fan: Daemon.settings.config?.fan ?? {}
     readonly property var cool: (Daemon.settings.presets ?? {}).cool
@@ -69,6 +70,7 @@ QtObject {
         case "tunnel": return Tunnels.on;
         case "later": return Timers.offAt > 0;
         case "remote": return Prefs.remote;
+        case "talk": return Mind.phase === "listening";
         }
         return false;
     }

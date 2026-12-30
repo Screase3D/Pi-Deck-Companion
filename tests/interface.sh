@@ -30,6 +30,10 @@ export XDG_DATA_HOME=$programs XDG_DATA_DIRS=$programs
 PATH=$(realpath "$(dirname "$0")")/bin:$daemon_dir:$PATH
 export PATH
 
+# The assistant on the deck, without a model.
+PIDECK_MIND=$(realpath "$(dirname "$0")/../mind/main.py")
+export PIDECK_MIND
+
 "$daemon_dir/pideckd" --simulate --state-dir "$state" --cache-dir "$state/cache" &
 daemon=$!
 trap 'kill "$daemon"' EXIT

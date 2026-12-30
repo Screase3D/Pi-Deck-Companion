@@ -16,6 +16,8 @@
 #include <QVersionNumber>
 #include <QQmlEngine>
 
+#include <signal.h>
+
 using namespace Qt::StringLiterals;
 
 namespace {
@@ -56,6 +58,13 @@ Session::Session(QObject *parent)
 {
     QDBusConnection::sessionBus().connect(QString(), u"/org/freedesktop/Notifications"_s, u"org.freedesktop.Notifications"_s,
                                           u"ActionInvoked"_s, this, SLOT(actionInvoked(uint, QString)));
+    m_guard.setInterval(1000);
+    connect(&m_guard, &QTimer::timeout, this, [this] {
+        if (::kill(pid_t(m_guardian), 0) != 0) {
+            m_guard.stop();
+            Q_EMIT lockedChanged();
+        }
+    });
 }
 
 QString Session::version() const
@@ -172,7 +181,7 @@ QString Session::lockPicture()
 
 void Session::lock(const QColor &accent)
 {
-    if (isSimulated()) {
+    if (isSimulated() || locked()) {
         return;
     }
     // The compositor keeps the screen locked even if this program dies.
@@ -183,7 +192,7 @@ void Session::lock(const QColor &accent)
     if (const auto picture = lockPicture(); QFileInfo::exists(picture)) {
         arguments << u"--image"_s << picture << u"--scaling"_s << u"fill"_s;
     }
-    arguments << QStringList{u"--daemonize"_s, u"--ignore-empty-password"_s, u"--show-failed-attempts"_s, u"--indicator-idle-visible"_s,
+    arguments << QStringList{u"--ignore-empty-password"_s, u"--show-failed-attempts"_s, u"--indicator-idle-visible"_s,
                           u"--indicator-radius"_s, u"70"_s, u"--indicator-thickness"_s, u"8"_s, u"--font"_s, u"Inter"_s};
     const std::initializer_list<std::pair<QString, QString>> colours{
         {u"--color"_s, ground},        {u"--inside-color"_s, ground},      {u"--inside-clear-color"_s, ground},
@@ -196,7 +205,10 @@ void Session::lock(const QColor &accent)
     for (const auto &[option, value] : colours) {
         arguments << option << value;
     }
-    QProcess::startDetached(u"swaylock"_s, arguments);
+    if (QProcess::startDetached(u"swaylock"_s, arguments, {}, &m_guardian) && m_guardian > 0) {
+        m_guard.start();
+        Q_EMIT lockedChanged();
+    }
 }
 
 void Session::powerOff()

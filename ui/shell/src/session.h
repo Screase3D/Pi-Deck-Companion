@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QVariantList>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
@@ -54,11 +55,14 @@ public:
     Q_PROPERTY(QString user READ user CONSTANT)
     /// The file with the picture behind the lock.
     Q_PROPERTY(QString lockPicture READ lockPicture CONSTANT)
+    /// Somebody has to enter the password first.
+    Q_PROPERTY(bool locked READ locked NOTIFY lockedChanged)
     static QString user();
     /// There is a program that keeps others out.
     Q_INVOKABLE static bool canLock();
     /// Nothing can be seen or used until the user has entered the password.
     Q_INVOKABLE void lock(const QColor &accent);
+    bool locked() const { return m_guard.isActive(); }
     static QString lockPicture();
     Q_INVOKABLE void reboot();
     /// Starts this program again, needed after an update.
@@ -74,6 +78,7 @@ Q_SIGNALS:
     void inputChanged();
     void failed(const QString &message);
     void heldChanged();
+    void lockedChanged();
     /// The deck is about to switch off or to start again.
     void goingDown();
     /// What the user did with a message of `offer`.
@@ -91,4 +96,7 @@ private:
     QHash<uint, QString> m_offers;
     QString m_first;
     bool m_held = false;
+    /// The program that keeps the screen locked, watched until it has ended.
+    qint64 m_guardian = 0;
+    QTimer m_guard;
 };

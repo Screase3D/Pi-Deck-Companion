@@ -141,6 +141,9 @@
     <keybind key="W-period">
       <action name="Execute" command="pideck-session key signs"/>
     </keybind>
+    <keybind key="W-s">
+      <action name="Execute" command="pideck-session key talk"/>
+    </keybind>
     <keybind key="W-h">
       <action name="Execute" command="pideck-session key help"/>
     </keybind>

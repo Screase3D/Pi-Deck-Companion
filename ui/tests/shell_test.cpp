@@ -1,6 +1,8 @@
 // Operates the real interface with keys and the mouse. The daemon has to run
 // as a simulation on the session bus, see tests/interface.sh.
+#include "audio.h"
 #include "chat.h"
+#include "mind.h"
 #include "daemon.h"
 #include "exam.h"
 #include "idle.h"
@@ -851,6 +853,80 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!chat->busy(), 15000);
         const auto text = last().value(u"text"_s).toString();
         QVERIFY2(text.contains(u"**gut**"_s) && !text.contains(u"!["_s) && !text.contains(u"<b>"_s), qPrintable(text));
+    }
+
+    void theDeckHasAnAssistantOfItsOwn()
+    {
+        auto *mind = Mind::create(nullptr, nullptr);
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        const auto last = [mind] { return mind->messages().isEmpty() ? QVariantMap() : mind->messages().constLast().toMap(); };
+        open("mind");
+        QTRY_COMPARE_WITH_TIMEOUT(mind->state(), u"ready"_s, 15000);
+        QTRY_VERIFY(focusOnPage());
+        // It gets ready while the user is still typing.
+        QTRY_COMPARE_WITH_TIMEOUT(mind->loaded(), u"gemma-4-e2b"_s, 15000);
+        QTRY_COMPARE(mind->phase(), u"idle"_s);
+        for (const auto letter : {Qt::Key_H, Qt::Key_M}) {
+            QTest::keyClick(m_window, letter);
+        }
+        QVERIFY(!item("quickMenu")->property("shown").toBool());
+        key(Qt::Key_Return);
+        QVERIFY(mind->busy());
+        QTRY_VERIFY_WITH_TIMEOUT(!mind->busy() && last().value(u"who"_s) == u"assistant"_s, 15000);
+        QVERIFY(last().value(u"text"_s).toString().contains(u"hm"_s));
+
+        // Plain orders are carried out by the interface.
+        auto *audio = Audio::create(nullptr, nullptr);
+        QTRY_VERIFY(audio->available());
+        for (const int percent : {40, 70}) {
+            mind->send(u"volume to %1 percent"_s.arg(percent));
+            QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
+            QTRY_COMPARE(qRound(audio->volume() * 100), percent);
+        }
+        mind->send(u"open the settings"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(route(), u"settings"_s, 15000);
+        QTRY_VERIFY(!mind->busy());
+        // Nothing dangerous happens without a question on the screen.
+        mind->send(u"power off"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(item("confirm")->property("shown").toBool(), 15000);
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!mind->busy());
+
+        // Talking works everywhere, the answer comes up from below.
+        open("monitor");
+        QMetaObject::invokeMethod(m_window, "talk");
+        QCOMPARE(mind->phase(), u"listening"_s);
+        QVERIFY(mind->spoken());
+        QTRY_VERIFY_WITH_TIMEOUT(!mind->busy(), 15000);
+        // It speaks the language of the system.
+        const bool german = QLocale().language() == QLocale::German;
+        QCOMPARE(mind->question(), german ? u"Wie warm ist es?"_s : u"How warm is it?"_s);
+        QVERIFY(last().value(u"text"_s).toString().contains(german ? u"Grad"_s : u"degrees"_s));
+
+        // Another model is fetched, chosen and removed.
+        open("mind");
+        QMetaObject::invokeMethod(below(page(), "arrange"), "clicked");
+        auto *use = below(page(), "use-lfm2.5-1.2b");
+        QVERIFY(use);
+        QMetaObject::invokeMethod(use, "clicked");
+        QTRY_COMPARE_WITH_TIMEOUT(prefs->property("mindModel").toString(), u"lfm2.5-1.2b"_s, 15000);
+        QTRY_COMPARE(mind->model(), u"lfm2.5-1.2b"_s);
+        key(Qt::Key_Escape);
+        QVERIFY(!page()->property("arranging").toBool());
+        QCOMPARE(route(), u"mind"_s);
+
+        // Whoever does not want an assistant has none.
+        auto *daemon = Daemon::instance();
+        daemon->change(u"assistant"_s, u"off"_s);
+        QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"off"_s);
+        const auto before = mind->messages().size();
+        QMetaObject::invokeMethod(m_window, "talk");
+        QCOMPARE(mind->phase(), u"idle"_s);
+        QCOMPARE(mind->messages().size(), before);
+        daemon->change(u"assistant"_s, u"ask"_s);
+        QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"ask"_s);
+        mind->clear();
+        prefs->setProperty("mindModel", QString());
     }
 
     void theTouchThatWakesDoesNothingElse()

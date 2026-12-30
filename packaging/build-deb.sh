@@ -42,6 +42,7 @@ chmod 755 "$root"
 install -Dm755 -t "$root/usr/bin" "$bin/pideckd" "$bin/pideckctl" "$bin/pideck-session"
 install -Dm644 -t "$root/usr/share/pideck/session" packaging/session/rc.xml packaging/session/themerc-override
 packaging/pages.sh "$root/usr/share/pideck/remote"
+install -Dm644 -t "$root/usr/share/pideck/mind" mind/*.py
 install -Dm644 third-party/novnc/LICENSE.txt "$root/usr/share/doc/pideck/noVNC-LICENSE.txt"
 install -Dm644 third-party/novnc/AUTHORS "$root/usr/share/doc/pideck/noVNC-AUTHORS"
 install -Dm644 -t "$root/usr/share/pideck/greeter" packaging/greeter/rc.xml packaging/greeter/sddm.conf

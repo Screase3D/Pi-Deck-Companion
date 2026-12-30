@@ -21,7 +21,7 @@ Window {
         { id: "code", label: qsTr("Code"), pages: [{ id: "projects", label: qsTr("Projects") }] },
         { id: "tuning", label: qsTr("Tuning"), pages: [{ id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }] },
         { id: "system", label: qsTr("System"), pages: [{ id: "monitor", label: qsTr("Monitor") }, { id: "processes", label: qsTr("Processes") }, { id: "network", label: qsTr("Network") }, { id: "tunnel", label: "VPN" }, { id: "remote", label: qsTr("Remote") }, { id: "storage", label: qsTr("Storage") }, { id: "history", label: qsTr("History") }, { id: "updates", label: qsTr("Updates") }] },
-        { id: "assistant", icon: "assistant", mark: Daemon.findings.length > 0, label: qsTr("Assistant"), pages: [{ id: "check", label: qsTr("Findings") }, { id: "selftest", label: qsTr("Self test") }, { id: "chat", label: qsTr("Conversation") }] },
+        { id: "assistant", icon: "assistant", mark: Daemon.findings.length > 0, label: qsTr("Assistant"), pages: [{ id: "check", label: qsTr("Findings") }, { id: "selftest", label: qsTr("Self test") }, { id: "chat", label: "Claude" }, { id: "mind", label: qsTr("On the deck") }] },
         { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours of the screen") }] : []) }
     ]
     // Installing goes on while the user is on other pages.
@@ -173,7 +173,7 @@ Window {
     }
     readonly property var pages: ({
         start: "pages/StartPage.qml", clock: "pages/ClockPage.qml", fan: "pages/FanPage.qml", power: "pages/PowerPage.qml", tweaks: "pages/TweaksPage.qml", apps: "pages/AppsPage.qml", catalog: "pages/CatalogPage.qml", tidy: "pages/TidyPage.qml", windows: "pages/WindowsPage.qml", services: "pages/ServicesPage.qml",
-        games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", selftest: "pages/SelfTestPage.qml", chat: "pages/ChatPage.qml",
+        games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", selftest: "pages/SelfTestPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
         monitor: "pages/MonitorPage.qml", processes: "pages/ProcessPage.qml", network: "pages/NetworkPage.qml", tunnel: "pages/TunnelPage.qml", settings: "pages/SettingsPage.qml", storage: "pages/StoragePage.qml", history: "pages/HistoryPage.qml", colours: "pages/ColoursPage.qml", updates: "pages/UpdatePage.qml"
     })
     // Windows of other programs are only known without a desktop.
@@ -410,6 +410,16 @@ Window {
             then();
         }, true);
     }
+    // Listens to one order, wherever the user is.
+    function talk(): void {
+        if (Daemon.assistant.level === "off") {
+            tell(qsTr("The assistant is switched off"), false);
+            return;
+        }
+        if (quickMenu.shown)
+            quickMenu.close();
+        Mind.listen();
+    }
     function lock(): void { withKey(() => Session.lock(Theme.accent)); }
     property string route: pages[Prefs.startPage] ? Prefs.startPage : "start"
     readonly property var area: areas.find(a => a.pages.some(p => p.id === route))
@@ -552,6 +562,7 @@ Window {
             case "spaces": showSpaces(0); break;
             case "keys": keysBox.open(); break;
             case "later": switchOffLater(); break;
+            case "talk": talk(); break;
             }
         }
     }
@@ -594,6 +605,19 @@ Window {
         "box-rest-words": () => { Prefs.restStyle = "words"; },
         "box-rest-values": () => { Prefs.restStyle = "values"; },
         "box-keys": () => keysBox.open(),
+        "box-mind-models": () => {
+            open("mind");
+            host.page.arranging = true;
+        },
+        "box-mind-talk": () => {
+            open("mind");
+            host.page.arranging = false;
+            Mind.send(qsTr("What can you do for me?"));
+        },
+        "box-voice": () => {
+            open("monitor");
+            Mind.listen();
+        },
         "box-spaces": () => spacesBox.open(),
         "box-news": () => news.open("1.1.0"),
         "box-licences": () => licenceBox.open(),
@@ -669,6 +693,16 @@ Window {
         target: Daemon
         property: "paused"
         value: !window.active && window.visibility !== Window.Windowed && !Prefs.overlay && !Prefs.bar
+    }
+    MindHands {
+        id: hands
+        deck: window
+        onMissing: {
+            if (!window.active || window.dialog)
+                return;
+            window.open("mind");
+            host.page.arranging = true;
+        }
     }
     OnTop {
         id: onTop
@@ -1068,6 +1102,7 @@ Window {
             onPowerRequested: powerMenu.open()
             onSettingsRequested: group => window.openSettings(group)
             onLaunchRequested: id => window.launch(id)
+            onTalkRequested: window.talk()
             onPictureRequested: onTop.takePicture()
             onFilmRequested: onTop.film()
             onClipsRequested: window => clipBox.open(window)
@@ -1281,6 +1316,11 @@ Window {
                 font.pixelSize: 13
             }
         }
+        VoiceSheet {
+            // What the assistant suggests has to stay within reach.
+            anchors { fill: parent; bottomMargin: proposal.wanted ? stage.height - proposal.y : 0 }
+            covered: window.route === "mind" && !quickMenu.shown
+        }
         Toast {
             id: toast
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
@@ -1404,6 +1444,7 @@ Window {
             }
             switch (name) {
             case "search": window.openSearch(); break;
+            case "talk": window.talk(); break;
             case "space-next": Desk.step(1); break;
             case "space-before": Desk.step(-1); break;
             case "space-take-next": Desk.step(1, true); break;

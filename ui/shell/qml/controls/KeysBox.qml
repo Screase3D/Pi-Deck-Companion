@@ -32,6 +32,7 @@ Item {
         { key: "Super", label: qsTr("Pi-Deck and back") },
         { key: "Super " + space, label: qsTr("Search") },
         { key: "Super A", label: qsTr("Quick menu") },
+        { key: "Super S", label: qsTr("Talk to the deck") },
         { key: "Super 1 … 9", label: qsTr("Pinned program") },
         { key: "Super V", label: qsTr("Clipboard") },
         { key: "Super .", label: qsTr("Emojis and characters") },

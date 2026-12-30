@@ -4522,6 +4522,10 @@
         <source>Cut out and draw</source>
         <translation>Zuschneiden</translation>
     </message>
+    <message>
+        <source>Talk to the deck</source>
+        <translation>Mit dem Deck sprechen</translation>
+    </message>
 </context>
 <context>
     <name>LaunchCover</name>
@@ -4679,6 +4683,14 @@
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
+    <message>
+        <source>The assistant on the deck. Its language models come from Google and Liquid AI, LiteRT-LM runs them. They are only downloaded if you choose one. Companies with a revenue of 10 million dollars or more need a licence of their own for LFM.</source>
+        <translation>Der Assistent auf dem Deck. Die Sprachmodelle kommen von Google und Liquid AI, LiteRT-LM führt sie aus. Geladen wird erst etwas, wenn du ein Modell wählst. Firmen ab 10 Millionen Dollar Umsatz brauchen für LFM eine eigene Lizenz.</translation>
+    </message>
+    <message>
+        <source>Hearing and speaking, also downloaded only if you want it: Parakeet by NVIDIA (CC BY 4.0) writes down what you say, the German voice is by Thorsten Müller (CC0), the English one learned from LJ Speech (public domain), Silero (MIT) notices when somebody speaks.</source>
+        <translation>Hören und Sprechen, wird auch nur auf Wunsch geladen: Parakeet von NVIDIA (CC BY 4.0) schreibt mit, was du sagst, die deutsche Stimme ist von Thorsten Müller (CC0), die englische hat mit LJ Speech gelernt (gemeinfrei), Silero (MIT) merkt, wann jemand spricht.</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -4801,10 +4813,6 @@
     <message>
         <source>Findings</source>
         <translation>Befunde</translation>
-    </message>
-    <message>
-        <source>Conversation</source>
-        <translation>Gespräch</translation>
     </message>
     <message>
         <source>Done</source>
@@ -5536,6 +5544,18 @@
         <source>Performance</source>
         <translation>Leistung</translation>
     </message>
+    <message>
+        <source>On the deck</source>
+        <translation>Auf dem Deck</translation>
+    </message>
+    <message>
+        <source>The assistant is switched off</source>
+        <translation>Der Assistent ist ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>What can you do for me?</source>
+        <translation>Was kannst du für mich tun?</translation>
+    </message>
 </context>
 <context>
     <name>MenuBox</name>
@@ -5601,6 +5621,386 @@
     <message>
         <source>Record</source>
         <translation>Aufnehmen</translation>
+    </message>
+</context>
+<context>
+    <name>Mind</name>
+    <message>
+        <source>Stopped.</source>
+        <translation>Abgebrochen.</translation>
+    </message>
+</context>
+<context>
+    <name>MindHands</name>
+    <message>
+        <source>%1 %2, between %3 and %4 degrees, %5 percent chance of rain.</source>
+        <translation>%1 %2, zwischen %3 und %4 Grad, Regenwahrscheinlichkeit %5 Prozent.</translation>
+    </message>
+    <message>
+        <source>Today it is</source>
+        <translation>Heute ist es</translation>
+    </message>
+    <message>
+        <source>Tomorrow it will be</source>
+        <translation>Morgen wird es</translation>
+    </message>
+    <message>
+        <source>%1 is there. You can talk to it now.</source>
+        <translation>%1 ist da. Du kannst jetzt damit sprechen.</translation>
+    </message>
+    <message>
+        <source>The deck can hear and speak now</source>
+        <translation>Das Deck kann jetzt hören und sprechen</translation>
+    </message>
+    <message>
+        <source>The download does not work, is the internet there?</source>
+        <translation>Der Download klappt nicht, ist das Internet da?</translation>
+    </message>
+    <message>
+        <source>There is not enough room on the SSD</source>
+        <translation>Auf der SSD ist nicht genug Platz</translation>
+    </message>
+    <message>
+        <source>The download was damaged, try it again</source>
+        <translation>Der Download war beschädigt, versuch es noch mal</translation>
+    </message>
+    <message>
+        <source>No microphone could be opened</source>
+        <translation>Es ließ sich kein Mikrofon öffnen</translation>
+    </message>
+    <message>
+        <source>The assistant needs a language model first</source>
+        <translation>Der Assistent braucht zuerst ein Sprachmodell</translation>
+    </message>
+    <message>
+        <source>Hearing and speaking have to be downloaded first</source>
+        <translation>Hören und Sprechen muss erst geladen werden</translation>
+    </message>
+    <message>
+        <source>The assistant on the deck has stopped: %1</source>
+        <translation>Der Assistent auf dem Deck ist ausgefallen: %1</translation>
+    </message>
+    <message>
+        <source>no reason given</source>
+        <translation>ohne Angabe von Gründen</translation>
+    </message>
+    <message>
+        <source>Listening</source>
+        <translation>Ich höre</translation>
+    </message>
+    <message>
+        <source>There is no sound device.</source>
+        <translation>Es gibt kein Tongerät.</translation>
+    </message>
+    <message>
+        <source>The brightness of this screen cannot be changed.</source>
+        <translation>Die Helligkeit dieses Bildschirms lässt sich nicht ändern.</translation>
+    </message>
+    <message>
+        <source>Nothing is playing.</source>
+        <translation>Es läuft gerade nichts.</translation>
+    </message>
+    <message>
+        <source>The deck cannot be locked.</source>
+        <translation>Das Deck lässt sich nicht sperren.</translation>
+    </message>
+    <message>
+        <source>Lock once from the power menu first</source>
+        <translation>Sperre zuerst einmal über das Ein/Aus-Menü</translation>
+    </message>
+    <message>
+        <source>No program is open.</source>
+        <translation>Es ist kein Programm offen.</translation>
+    </message>
+    <message>
+        <source>The package espeak-ng is missing for speaking</source>
+        <translation>Zum Sprechen fehlt das Paket espeak-ng</translation>
+    </message>
+</context>
+<context>
+    <name>MindPage</name>
+    <message>
+        <source>Send</source>
+        <translation>Senden</translation>
+    </message>
+    <message>
+        <source>Talk</source>
+        <translation>Sprechen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <source>Nothing leaves the deck</source>
+        <translation>Nichts verlässt das Deck</translation>
+    </message>
+    <message>
+        <source>waking up, that takes a few seconds …</source>
+        <translation>wacht auf, das dauert ein paar Sekunden …</translation>
+    </message>
+    <message>
+        <source>listening …</source>
+        <translation>hört zu …</translation>
+    </message>
+    <message>
+        <source>understanding …</source>
+        <translation>versteht …</translation>
+    </message>
+    <message>
+        <source>checks the deck …</source>
+        <translation>prüft das Deck …</translation>
+    </message>
+    <message>
+        <source>looks at the processes …</source>
+        <translation>sieht sich die Prozesse an …</translation>
+    </message>
+    <message>
+        <source>looks at the drives …</source>
+        <translation>sieht sich die Laufwerke an …</translation>
+    </message>
+    <message>
+        <source>looks at the network …</source>
+        <translation>sieht sich das Netzwerk an …</translation>
+    </message>
+    <message>
+        <source>reads the logs …</source>
+        <translation>liest die Protokolle …</translation>
+    </message>
+    <message>
+        <source>looks for updates …</source>
+        <translation>sucht nach Updates …</translation>
+    </message>
+    <message>
+        <source>looks at the deck …</source>
+        <translation>sieht sich das Deck an …</translation>
+    </message>
+    <message>
+        <source>thinking …</source>
+        <translation>denkt nach …</translation>
+    </message>
+    <message>
+        <source>The assistant is switched off</source>
+        <translation>Der Assistent ist ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>This does not work here</source>
+        <translation>Das geht hier nicht</translation>
+    </message>
+    <message>
+        <source>Looking …</source>
+        <translation>Ich sehe nach …</translation>
+    </message>
+    <message>
+        <source>Under &quot;Findings&quot; you choose what it may do.</source>
+        <translation>Unter „Befunde“ legst du fest, was er darf.</translation>
+    </message>
+    <message>
+        <source>The assistant on the deck needs Python 3.12 or 3.13 and a 64 bit system, as Debian 13 has them.</source>
+        <translation>Der Assistent auf dem Deck braucht Python 3.12 oder 3.13 und ein 64-Bit-System, wie Debian 13 sie mitbringt.</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>A language model that runs on the deck itself: without an account, without the internet and without anybody listening. It knows its readings and can operate it.</source>
+        <translation>Ein Sprachmodell, das auf dem Deck selbst läuft: ohne Konto, ohne Internet und ohne dass jemand mithört. Es kennt die Messwerte und kann das Deck bedienen.</translation>
+    </message>
+    <message>
+        <source>Conversation</source>
+        <translation>Gespräch</translation>
+    </message>
+    <message>
+        <source>Remove %1?</source>
+        <translation>%1 entfernen?</translation>
+    </message>
+    <message>
+        <source>This frees %1. It can be downloaded again at any time.</source>
+        <translation>Das macht %1 frei. Du kannst es jederzeit wieder laden.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Talk to it</source>
+        <translation>Sprechen und zuhören</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>Hears and speaks without the internet as well. Needs a microphone and %1 on the SSD.</source>
+        <translation>Hört und spricht ebenfalls ohne Internet. Braucht ein Mikrofon und %1 auf der SSD.</translation>
+    </message>
+    <message>
+        <source>The microphone is in the Bluetooth speaker: as long as the deck listens, it sounds like a telephone. A USB microphone does not have this problem.</source>
+        <translation>Das Mikrofon steckt im Bluetooth-Lautsprecher: Solange das Deck zuhört, klingt er wie ein Telefon. Mit einem USB-Mikrofon passiert das nicht.</translation>
+    </message>
+    <message>
+        <source>Say &quot;%1&quot; and then what you want. What is said before never leaves the memory.</source>
+        <translation>Sag „%1“ und dann, was du möchtest. Was vorher gesprochen wird, landet nirgends.</translation>
+    </message>
+    <message>
+        <source>With the microphone button, Super and S or the tile in the quick menu.</source>
+        <translation>Über den Mikrofon-Knopf, mit Super und S oder über die Kachel im Schnellmenü.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>On request</source>
+        <translation>Auf Knopfdruck</translation>
+    </message>
+    <message>
+        <source>Read spoken ones</source>
+        <translation>Gesprochenes vorlesen</translation>
+    </message>
+    <message>
+        <source>Read every answer</source>
+        <translation>Alles vorlesen</translation>
+    </message>
+    <message>
+        <source>Remove the voice</source>
+        <translation>Stimme entfernen</translation>
+    </message>
+    <message>
+        <source>Remove hearing and speaking?</source>
+        <translation>Hören und Sprechen entfernen?</translation>
+    </message>
+    <message>
+        <source>They can be downloaded again at any time.</source>
+        <translation>Du kannst es jederzeit wieder laden.</translation>
+    </message>
+    <message>
+        <source>I am listening …</source>
+        <translation>Ich höre zu …</translation>
+    </message>
+    <message>
+        <source>Just waking up …</source>
+        <translation>Ich wache gerade auf …</translation>
+    </message>
+    <message>
+        <source>What shall I do?</source>
+        <translation>Was soll ich tun?</translation>
+    </message>
+    <message>
+        <source>How is the deck doing?</source>
+        <translation>Wie geht es dem Deck?</translation>
+    </message>
+    <message>
+        <source>What uses the most memory?</source>
+        <translation>Was braucht am meisten Speicher?</translation>
+    </message>
+    <message>
+        <source>Set a timer for ten minutes</source>
+        <translation>Stell einen Timer auf zehn Minuten</translation>
+    </message>
+    <message>
+        <source>What can you do for me?</source>
+        <translation>Was kannst du für mich tun?</translation>
+    </message>
+    <message>
+        <source>Models and voice</source>
+        <translation>Modelle und Stimme</translation>
+    </message>
+    <message>
+        <source>New conversation</source>
+        <translation>Neues Gespräch</translation>
+    </message>
+    <message>
+        <source>Your question</source>
+        <translation>Deine Frage</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Ich höre zu …</translation>
+    </message>
+    <message>
+        <source>Ask or order something</source>
+        <translation>Frag etwas oder gib einen Auftrag</translation>
+    </message>
+    <message>
+        <source>One package of Debian is still missing, espeak-ng. It knows how words are pronounced.</source>
+        <translation>Ein Debian-Paket fehlt noch, espeak-ng. Es weiß, wie Wörter ausgesprochen werden.</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Installieren</translation>
+    </message>
+</context>
+<context>
+    <name>ModelCard</name>
+    <message>
+        <source>Recommended</source>
+        <translation>Empfohlen</translation>
+    </message>
+    <message>
+        <source>Quick</source>
+        <translation>Flott</translation>
+    </message>
+    <message>
+        <source>Thorough</source>
+        <translation>Gründlich</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>von %1</translation>
+    </message>
+    <message>
+        <source>Good German, uses the tools of the deck reliably. About as fast as you read.</source>
+        <translation>Gutes Deutsch, bedient das Deck zuverlässig. Schreibt etwa so schnell, wie du liest.</translation>
+    </message>
+    <message>
+        <source>Thinks further, but is slow and needs half of the memory. Not next to a game.</source>
+        <translation>Denkt weiter, ist aber langsam und braucht den halben Speicher. Nicht neben einem Spiel.</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>Starting …</source>
+        <translation>Startet …</translation>
+    </message>
+    <message>
+        <source>%1 on the SSD, %2 in memory</source>
+        <translation>%1 auf der SSD, %2 im RAM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation>In Benutzung</translation>
+    </message>
+    <message>
+        <source>Use this</source>
+        <translation>Benutzen</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 entfernen</translation>
+    </message>
+    <message>
+        <source>Answers sooner and needs less memory, but knows less. It only understands plain orders, like &quot;Open Steam&quot;.</source>
+        <translation>Antwortet schneller und braucht weniger Speicher, weiß aber weniger. Versteht nur einfache Aufträge wie „Öffne Steam“.</translation>
     </message>
 </context>
 <context>
@@ -7473,6 +7873,18 @@
         <source>lock screen picture background clock screensaver dim password off</source>
         <translation>sperrbildschirm bild hintergrund uhr bildschirmschoner abdunkeln passwort aus lockscreen</translation>
     </message>
+    <message>
+        <source>Talk to the deck</source>
+        <translation>Mit dem Deck sprechen</translation>
+    </message>
+    <message>
+        <source>voice speak listen assistant alexa</source>
+        <translation>stimme sprechen zuhören assistent alexa sprachsteuerung</translation>
+    </message>
+    <message>
+        <source>local language model voice offline ai gemma</source>
+        <translation>lokal sprachmodell stimme offline ki gemma</translation>
+    </message>
 </context>
 <context>
     <name>SelfTestPage</name>
@@ -7912,10 +8324,6 @@
     <message>
         <source>Fix small things</source>
         <translation>Kleines selbst beheben</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Modell</translation>
     </message>
     <message>
         <source>Smaller ones answer faster and use less of your plan</source>
@@ -8520,6 +8928,22 @@
     <message>
         <source>Licences and credits</source>
         <translation>Lizenzen und Credits</translation>
+    </message>
+    <message>
+        <source>Model of Claude</source>
+        <translation>Modell von Claude</translation>
+    </message>
+    <message>
+        <source>Assistant on the deck</source>
+        <translation>Assistent auf dem Deck</translation>
+    </message>
+    <message>
+        <source>Its own language model and voice, without the internet</source>
+        <translation>Eigenes Sprachmodell und eigene Stimme, ohne Internet</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
     </message>
 </context>
 <context>
@@ -9880,6 +10304,10 @@
         <source>Bar</source>
         <translation>Leiste</translation>
     </message>
+    <message>
+        <source>Talk</source>
+        <translation>Sprechen</translation>
+    </message>
 </context>
 <context>
     <name>TimeBox</name>
@@ -10567,6 +10995,25 @@
     <message>
         <source>From github.com/Screase3D/Pi-Deck-Companion</source>
         <translation>Von github.com/Screase3D/Pi-Deck-Companion</translation>
+    </message>
+</context>
+<context>
+    <name>VoiceSheet</name>
+    <message>
+        <source>I am listening …</source>
+        <translation>Ich höre zu …</translation>
+    </message>
+    <message>
+        <source>Waking up, that takes a few seconds …</source>
+        <translation>Ich wache auf, das dauert ein paar Sekunden …</translation>
+    </message>
+    <message>
+        <source>One moment …</source>
+        <translation>Einen Moment …</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
     </message>
 </context>
 <context>
