@@ -724,7 +724,7 @@ Item {
             }
             ChoiceRow {
                 width: parent.width
-                label: qsTr("Model")
+                label: qsTr("Model of Claude")
                 detail: qsTr("Smaller ones answer faster and use less of your plan")
                 options: [
                     { value: "", label: qsTr("Automatic") },
@@ -734,6 +734,22 @@ Item {
                 ]
                 current: Prefs.assistantModel
                 onPicked: value => Prefs.assistantModel = value
+            }
+            Panel {
+                width: parent.width
+                height: 62
+                Column {
+                    anchors { left: parent.left; leftMargin: 14; right: own.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    DeckText { width: parent.width; text: qsTr("Assistant on the deck"); font.pixelSize: 15; font.weight: Font.Medium }
+                    DeckText { width: parent.width; text: qsTr("Its own language model and voice, without the internet"); color: Theme.quiet; font.pixelSize: 13 }
+                }
+                DeckButton {
+                    id: own
+                    anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
+                    text: qsTr("Show")
+                    onClicked: page.openRequested("mind")
+                }
             }
             Panel {
                 width: parent.width

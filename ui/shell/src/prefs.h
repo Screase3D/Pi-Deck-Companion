@@ -215,6 +215,12 @@ class Prefs : public QObject
     Q_PROPERTY(int offAfter MEMBER m_offAfter NOTIFY changed)
     /// Alias of the model the assistant uses, empty for the usual one.
     Q_PROPERTY(QString assistantModel MEMBER m_assistantModel NOTIFY changed)
+    /// The model that runs on the deck itself, see mind/store.py.
+    Q_PROPERTY(QString mindModel MEMBER m_mindModel NOTIFY changed)
+    /// What it listens for all the time: `deck`, `computer` or nothing.
+    Q_PROPERTY(QString mindName MEMBER m_mindName NOTIFY changed)
+    /// It also reads the answers to written questions.
+    Q_PROPERTY(bool mindAloud MEMBER m_mindAloud NOTIFY changed)
     /// Warnings also show up over other programs.
     Q_PROPERTY(bool warnOutside MEMBER m_warnOutside NOTIFY changed)
     /// Open Pi-Deck after logging in.
@@ -364,6 +370,9 @@ private:
     int m_dimAfter = 5;
     bool m_warnOutside = true;
     QString m_assistantModel;
+    QString m_mindModel;
+    QString m_mindName;
+    bool m_mindAloud = false;
     bool m_autostart = false;
     bool m_setupDone = false;
     QString m_seenVersion;

@@ -9,6 +9,7 @@ import json
 import os
 import queue
 import re
+import shutil
 import signal
 import sys
 import threading
@@ -64,7 +65,7 @@ class Mind:
             facts = store.state(self.language)
             for model in facts["models"]:
                 model["installed"] = model["id"] == "gemma-4-e2b" or model["id"] in self.context.get("pretend", [])
-            facts["voice"].update(installed=True, possible=True)
+            facts["voice"].update(installed=True, possible=True, parts=True)
             facts["possible"] = True
         else:
             facts = store.state(self.language)
@@ -213,6 +214,8 @@ class Mind:
         if self.voice is None:
             if not self.simulated and not store.has_voice(self.language):
                 raise store.Trouble("no-voice")
+            if not self.simulated and not shutil.which("espeak-ng"):
+                raise store.Trouble("parts")
             make = voice.PretendedVoice if self.simulated else voice.Voice
             self.voice = make(self.language, self.tell)
         return self.voice

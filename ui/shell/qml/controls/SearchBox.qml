@@ -92,6 +92,7 @@ Item {
         { kind: "do", value: "today", icon: "calendar", label: qsTr("Day, weather and timers"), words: qsTr("calendar date alarm clock month forecast rain") },
         { kind: "do", value: "spaces", icon: "grid", label: qsTr("Show all workspaces"), words: qsTr("overview windows desktops move") },
         { kind: "do", value: "keys", icon: "keyboard", label: qsTr("Show all keys"), words: qsTr("shortcuts help") },
+        { kind: "do", value: "talk", icon: "microphone", label: qsTr("Talk to the deck"), words: qsTr("voice speak listen assistant alexa"), quiet: true },
         { kind: "do", value: "later", icon: "timer", label: qsTr("Switch off later"), words: qsTr("sleep timer shutdown") },
         { kind: "do", value: "terminal", icon: "terminal", label: qsTr("Open a terminal"), words: qsTr("console shell command") },
         { kind: "profile", value: "quiet", icon: "gauge", label: qsTr("Profile %1").arg(Fmt.profile("quiet")), words: qsTr("silent slow cool"), quiet: true },
@@ -128,7 +129,7 @@ Item {
         monitor: qsTr("temperature load cpu"), processes: qsTr("quit task manager"), network: qsTr("wlan wifi internet ip address"), tunnel: qsTr("vpn wireguard home on the road"),
         storage: qsTr("disk space clean up nvme"), updates: qsTr("upgrade packages system"), catalog: qsTr("install program store"), tidy: qsTr("uninstall remove programs packages clean up bloat"), services: qsTr("systemd daemon autostart background docker switch off"),
         history: qsTr("journal undo changes"), colours: qsTr("contrast gamma saturation pale washed out hdmi levels black"), layouts: qsTr("touch buttons gamepad psp"), games: qsTr("library roms emulator"), stream: qsTr("moonlight pc steam sunshine geforce"),
-        files: qsTr("folder nas usb trash"), transfer: qsTr("handy upload receive send qr airdrop"), remote: qsTr("vnc browser touchpad keyboard controller phone pc desktop screen share"), projects: qsTr("code git github"), check: qsTr("problem diagnosis"), selftest: qsTr("test hardware report works broken"), chat: qsTr("ai claude ask")
+        files: qsTr("folder nas usb trash"), transfer: qsTr("handy upload receive send qr airdrop"), remote: qsTr("vnc browser touchpad keyboard controller phone pc desktop screen share"), projects: qsTr("code git github"), check: qsTr("problem diagnosis"), selftest: qsTr("test hardware report works broken"), chat: qsTr("ai claude ask"), mind: qsTr("local language model voice offline ai gemma")
     })
 
     // How well a name fits, 0 for not at all. Every word has to be found.

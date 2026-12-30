@@ -106,6 +106,16 @@ def understand(text, context, german=True):
     many = " und " in f" {t} " or " and " in f" {t} "
     now = context.get("now", {})
 
+    # --------------------------------------------------------------- fan
+    if re.search(r"\b(?:lüfter|lüftung|fan)\b", t) and not re.search(r"warum|wieso|why|\?$|wie |how |zeig|öffne|show|open|einstellung|settings|kurve|curve", t):
+        if re.search(r"leiser|zu laut|ruhiger|weniger|langsamer|quiet|too loud|slower|less", t):
+            return [("fan", {"to": "quiet"})], say("Der Lüfter läuft jetzt leiser.", "The fan is quieter now.")
+        if re.search(r"stärker|schneller|mehr|kühler|voll|aufdrehen|faster|more|stronger|cooler|full", t):
+            return [("fan", {"to": "cool"})], say("Der Lüfter kühlt jetzt stärker.", "The fan cools more now.")
+        if re.search(r"normal|zurück|automatisch|automatic|back", t):
+            return [("fan", {"to": "normal"})], say("Der Lüfter folgt wieder dem Profil.", "The fan follows the profile again.")
+        return None
+
     # ------------------------------------------------------------- sound
     if re.search(r"laut(?:stärke|er)|leiser|volume|louder|quieter|\bton\b|stumm|mute", t) and not re.search(r"warum|why|wie laut|how loud|einstellung|settings", t):
         share = _share(t)
@@ -185,6 +195,10 @@ def understand(text, context, german=True):
         profile = {"leise": "quiet", "ruhig": "quiet", "quiet": "quiet", "turbo": "turbo"}.get(found.group(1), "balanced")
         name = {"quiet": say("Leise", "Quiet"), "balanced": say("Balance", "Balanced"), "turbo": "Turbo"}[profile]
         return [("profile", {"to": profile})], say(f"Profil {name}.", f"Profile {name}.")
+
+    if re.search(r"(?:auf|mit|mehr|gib) .*(?:volle[rn]?|maximale[rn]?|höchste[rn]?|mehr) (?:leistung|power)|^(?:volle|maximale|mehr) (?:leistung|power)|(?:full|maximum|more) (?:power|performance)", t) \
+            and not re.search(r"warum|wieso|why|bringt|does", t):
+        return [("profile", {"to": "turbo"})], say("Profil Turbo.", "Profile Turbo.")
 
     # ----------------------------------------------------------- opening
     if re.fullmatch(r"(?:schließe?|beende|close|quit)(?: das| the)? (?:programm|fenster|app|program|window|spiel|game)", t):

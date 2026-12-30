@@ -63,6 +63,10 @@ set(qml_files
     qml/controls/ProgramIcon.qml
     qml/controls/LevelCard.qml
     qml/controls/SpeedRow.qml
+    qml/controls/MindHands.qml
+    qml/controls/ModelCard.qml
+    qml/controls/VoiceOrb.qml
+    qml/controls/VoiceSheet.qml
     qml/controls/ProposalBanner.qml
     qml/controls/QuickTile.qml
     qml/controls/SearchBox.qml
@@ -107,6 +111,7 @@ set(qml_files
     qml/pages/GamesPage.qml
     qml/pages/HistoryPage.qml
     qml/pages/LayoutsPage.qml
+    qml/pages/MindPage.qml
     qml/pages/MonitorPage.qml
     qml/pages/NetworkPage.qml
     qml/pages/PowerPage.qml
@@ -195,6 +200,7 @@ qt_add_qml_module(deckshell
         src/navigator.cpp src/navigator.h
         src/layouts.cpp src/layouts.h
         src/microphone.cpp src/microphone.h
+        src/mind.cpp src/mind.h
         src/mixer.cpp src/mixer.h
         src/speed.cpp src/speed.h
         src/network.cpp src/network.h

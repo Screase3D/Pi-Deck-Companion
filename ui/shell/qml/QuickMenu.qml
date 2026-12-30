@@ -10,6 +10,7 @@ Item {
     // Name of a group on the settings page.
     signal settingsRequested(string group)
     signal launchRequested(string id)
+    signal talkRequested
     signal pictureRequested
     signal filmRequested
     signal powerRequested
@@ -78,6 +79,11 @@ Item {
             }
             close();
             pictureRequested();
+            break;
+        case "talk":
+            // Back to the program, the answer comes there.
+            close();
+            talkRequested();
             break;
         case "remote":
             Prefs.remote = !on;

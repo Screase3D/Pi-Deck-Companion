@@ -85,7 +85,7 @@ The handle at the edge does the same for fingers: a tap opens the quick menu, ho
 cargo build --workspace
 cmake -S ui -B build/ui && cmake --build build/ui --parallel "$(nproc)"
 target/debug/pideckd --simulate &
-PATH=$PWD/target/debug:$PATH build/ui/shell/pideck-shell --simulate
+PIDECK_MIND=$PWD/mind/main.py PATH=$PWD/target/debug:$PATH build/ui/shell/pideck-shell --simulate
 ```
 
 More (in German): [plan](docs/PLAN.md), [architecture](docs/ARCHITEKTUR.md), [hardware](docs/HARDWARE.md), [design](docs/design/README.md).
@@ -106,6 +106,8 @@ Pi-Deck Companion is under the [MIT licence](LICENSE). What it brings along keep
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | [SIL OFL 1.1](ui/shell/fonts/JetBrainsMono-LICENSE.txt) |
 | Names of the emojis from [emojibase](https://github.com/milesj/emojibase) | [MIT](ui/shell/signs/LICENSE) |
 | [Rust libraries](third-party/licences/rust.txt) | mostly MIT or Apache 2.0 |
+
+The assistant on the deck downloads its parts only if you want it: [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (both Apache 2.0), the models Gemma 4 by Google (Apache 2.0) and LFM2.5 by Liquid AI ([LFM Open License](https://www.liquid.ai/lfm-license)), [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC BY 4.0), [Silero VAD](https://github.com/snakers4/silero-vad) (MIT), the voice of [Thorsten Müller](https://www.thorsten-voice.de) (CC0) and one from [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (public domain).
 
 It stands on programs that come from Debian and are not part of this repository, above all [Qt](https://www.qt.io), [labwc](https://labwc.github.io) and [wayvnc](https://github.com/any1/wayvnc).
 

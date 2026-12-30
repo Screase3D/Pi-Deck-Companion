@@ -92,40 +92,21 @@ def _hugging(repository, revision, name, digest, size):
     return {"url": f"https://huggingface.co/{repository}/resolve/{revision}/{name}", "name": name, "sha256": digest, "size": size}
 
 
-# The template in the file of this model cannot put rules and functions
-# together, the words of a message arrive in parts.
+# The template in the file of this model wants the rules in one piece, but the
+# words of a message arrive in parts.
 LFM = """{{- bos_token -}}
-{%- macro words(content) -%}
-{%- if content is string -%}{{- content -}}{%- else -%}
-{%- for part in content -%}
-{%- if part["type"] == "text" -%}{{- part["text"] -}}
-{%- elif part["type"] == "tool_response" -%}{{- part["response"] if part["response"] is string else part["response"] | tojson -}}{%- endif -%}
-{%- endfor -%}{%- endif -%}
-{%- endmacro -%}
-{%- set ns = namespace(rules="") -%}
-{%- if messages[0]["role"] == "system" -%}
-{%- set ns.rules = words(messages[0]["content"]) -%}
-{%- set messages = messages[1:] -%}
-{%- endif -%}
-{%- if tools -%}
-{%- set ns.rules = ns.rules + "\\nList of tools: [" -%}
-{%- for tool in tools -%}{%- set ns.rules = ns.rules + (tool if tool is string else tool | tojson) + ("" if loop.last else ", ") -%}{%- endfor -%}
-{%- set ns.rules = ns.rules + "]" -%}
-{%- endif -%}
-{%- if ns.rules -%}{{- "<|im_start|>system\\n" + ns.rules + "<|im_end|>\\n" -}}{%- endif -%}
 {%- for message in messages -%}
 {{- "<|im_start|>" + message["role"] + "\\n" -}}
-{%- if message["content"] -%}{{- words(message["content"]) -}}{%- endif -%}
-{%- if message["tool_calls"] -%}{{- "<|tool_call_start|>[" -}}
-{%- for call in message["tool_calls"] -%}{%- set call = call["function"] if call["function"] else call -%}
-{{- call["name"] + "(" -}}{%- for key, value in call["arguments"] | items -%}{{- key + "=" + (value | tojson) + ("" if loop.last else ", ") -}}{%- endfor -%}{{- ")" + ("" if loop.last else ", ") -}}
-{%- endfor -%}{{- "]<|tool_call_end|>" -}}{%- endif -%}
+{%- if message["content"] is string -%}{{- message["content"] -}}{%- else -%}
+{%- for part in message["content"] -%}{%- if part["type"] == "text" -%}{{- part["text"] -}}{%- endif -%}{%- endfor -%}
+{%- endif -%}
 {{- "<|im_end|>\\n" -}}
 {%- endfor -%}
 {%- if add_generation_prompt -%}{{- "<|im_start|>assistant\\n" -}}{%- endif -%}"""
 
 
-# `memory` is what it needs while it is loaded, in MB. The order is the one in
+# `memory` is what it needs while it is loaded, in MB. Without `functions` a
+# model claims to have done what it has not, so it may only talk. The order is the one in
 # the interface.
 MODELS = {
     "gemma-4-e2b": {
@@ -134,7 +115,7 @@ MODELS = {
                          "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c", 2588147712),
     },
     "lfm2.5-1.2b": {
-        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1200, "fit": "quick", "template": LFM,
+        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1200, "fit": "quick", "template": LFM, "functions": False,
         "file": _hugging("litert-community/LFM2.5-1.2B-Instruct", "f45d8d8abe93bff4026efee20fa483150ce8e687", "LFM2.5-1.2B-Instruct_int4_gpu.litertlm",
                          "36f7f0221bcc42c75291da1d7e3422901024a5b06b9bfa3c02d7feface04f70a", 736220768),
     },
@@ -148,7 +129,7 @@ MODELS = {
 # Hearing, waiting for its name and speaking.
 VOICES = {
     "de": _sherpa("tts-models", "vits-piper-de_DE-thorsten-medium.tar.bz2", "50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714", 67214254),
-    "en": _sherpa("tts-models", "vits-piper-en_US-lessac-medium-int8.tar.bz2", "f1c6d0295cf16087b05f80fdca5b44daca5cd78e2c425d419a42ba34929805f9", 20969179),
+    "en": _sherpa("tts-models", "vits-piper-en_US-ljspeech-medium.tar.bz2", "3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba", 67169893),
 }
 EARS = [
     _sherpa("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d", 488140948),
@@ -204,7 +185,7 @@ def state(language):
     return {
         "models": [entry(k, m) for k, m in MODELS.items()],
         "possible": engine_files("brain") is not None,
-        "voice": {"installed": has_voice(language), "possible": engine_files("voice") is not None,
+        "voice": {"installed": has_voice(language), "possible": engine_files("voice") is not None, "parts": shutil.which("espeak-ng") is not None,
                   "size": sum(p["size"] for p in voice if not os.path.exists(part_dir(p)))
                   + (0 if has_engine("voice") else sum(f["size"] for f in engine_files("voice") or []))},
     }
