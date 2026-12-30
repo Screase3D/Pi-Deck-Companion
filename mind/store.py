@@ -88,6 +88,18 @@ ENGINES = {
 }
 
 
+def _llama(name, digest, size):
+    return {"url": f"https://github.com/ggml-org/llama.cpp/releases/download/b12939/llama-b12939-bin-ubuntu-{name}.tar.gz", "sha256": digest, "size": size}
+
+
+# For the bigger models. A program, not a module.
+ENGINES["server"] = {
+    "version": "b12939",
+    "files": {"aarch64": [_llama("arm64", "5053685e9da677cd272417ce2cc219dbf6667b004b71263a22d54c206bc2a1c8", 19284412)],
+              "x86_64": [_llama("x64", "eebe8be35ecdb31d4c34ee1c80bcc3e8b197c5373874a37818e170d60679cdd6", 23748482)]},
+}
+
+
 def _hugging(repository, revision, name, digest, size):
     return {"url": f"https://huggingface.co/{repository}/resolve/{revision}/{name}", "name": name, "sha256": digest, "size": size}
 
@@ -118,6 +130,25 @@ MODELS = {
         "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1300, "fit": "quick", "template": LFM, "functions": False,
         "file": _hugging("litert-community/LFM2.5-1.2B-Instruct", "f45d8d8abe93bff4026efee20fa483150ce8e687", "LFM2.5-1.2B-Instruct_int4_gpu.litertlm",
                          "36f7f0221bcc42c75291da1d7e3422901024a5b06b9bfa3c02d7feface04f70a", 736220768),
+    },
+    "lfm3-1.7b": {
+        "name": "LFM3 1.7B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1400, "fit": "quick", "engine": "server",
+        "sampling": {"temperature": 0.1, "top_k": 50, "repeat_penalty": 1.1},
+        "file": _hugging("LiquidAI/LFM3-1.7B-GGUF", "cd0c74c575b5c416f3011b5b4c298077f26ca8c2", "LFM3-1.7B-QAD-Q4_0.gguf",
+                         "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452", 1049615680),
+    },
+    "qwen3.5-4b": {
+        "name": "Qwen3.5 4B", "maker": "Alibaba", "licence": "Apache 2.0", "memory": 3300, "fit": "clever", "engine": "server",
+        "options": ["--spec-type", "draft-mtp", "--spec-draft-n-max", "3"],
+        "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0},
+        "file": _hugging("unsloth/Qwen3.5-4B-MTP-GGUF", "86835bf9949e4d14d6860f7910b1340ad4f271a9", "Qwen3.5-4B-Q4_0.gguf",
+                         "14e6ef39302330c63c2c1a1ab548c7f6f1b7e36b3150ca8b42cab7193b0c3669", 2669209920),
+    },
+    "lfm2.5-8b": {
+        "name": "LFM2.5 8B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 5200, "fit": "strong", "engine": "server",
+        "sampling": {"temperature": 0.2, "top_k": 80, "repeat_penalty": 1.05},
+        "file": _hugging("LiquidAI/LFM2.5-8B-A1B-GGUF", "49c14831707011e64d70b2ebd8462ba08d608434", "LFM2.5-8B-A1B-Q4_0.gguf",
+                         "48ed1465d761311b2fd57b7fb46cf969a20b3a8281945b04e10f52bd1609e715", 4844678368),
     },
     "gemma-4-e4b": {
         "name": "Gemma 4 E4B", "maker": "Google", "licence": "Apache 2.0", "memory": 3100, "fit": "thorough",
@@ -165,8 +196,14 @@ def has_engine(engine):
     return os.path.exists(os.path.join(engine_dir(engine), "ready"))
 
 
+def engine_of(model):
+    return MODELS[model].get("engine", "brain")
+
+
 def has_model(model):
-    if model not in MODELS:
+    # A model of an older version may still be there while a newer version wants
+    # another engine for it.
+    if model not in MODELS or not has_engine(engine_of(model)):
         return False
     try:
         return os.path.getsize(model_path(model)) == MODELS[model]["file"]["size"]
@@ -198,6 +235,18 @@ def use(engine):
     path = engine_dir(engine)
     if path not in sys.path:
         sys.path.insert(0, path)
+
+
+def _unpack_server(packed, target):
+    """Only the server and what it needs. The rest are tools for developers,
+    among them some that talk to the network."""
+    os.makedirs(target)
+    with tarfile.open(packed, "r:gz") as archive:
+        for member in archive:
+            name = os.path.basename(member.name)
+            if name in ("llama-server", "LICENSE") or name.startswith(("libllama.so", "libllama-common.so", "libllama-server", "libggml", "libmtmd.so")) and "rpc" not in name:
+                member.name = name
+                archive.extract(member, target, filter="data")
 
 
 class Loader:
@@ -255,11 +304,14 @@ class Loader:
         target = engine_dir(engine)
         shutil.rmtree(target, ignore_errors=True)
         for file in engine_files(engine):
-            wheel = os.path.join(base(), "download", file["url"].rsplit("/", 1)[1])
-            self.fetch(file, wheel)
-            with zipfile.ZipFile(wheel) as archive:
-                archive.extractall(target)
-            os.remove(wheel)
+            packed = os.path.join(base(), "download", file["url"].rsplit("/", 1)[1])
+            self.fetch(file, packed)
+            if packed.endswith(".whl"):
+                with zipfile.ZipFile(packed) as archive:
+                    archive.extractall(target)
+            else:
+                _unpack_server(packed, target)
+            os.remove(packed)
         # Older versions are of no use any more.
         for other in os.listdir(os.path.dirname(target)):
             if other.startswith(engine + "-") and other != os.path.basename(target):
@@ -293,9 +345,10 @@ class Loader:
             raise Trouble("disk")
 
     def model(self, model):
-        files = ([] if has_engine("brain") else engine_files("brain")) + ([] if has_model(model) else [MODELS[model]["file"]])
+        engine = engine_of(model)
+        files = ([] if has_engine(engine) else engine_files(engine)) + ([] if has_model(model) else [MODELS[model]["file"]])
         self._room(files)
-        self.engine("brain")
+        self.engine(engine)
         if not has_model(model):
             self.fetch(MODELS[model]["file"], model_path(model))
 

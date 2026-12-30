@@ -25,11 +25,11 @@ jobs:
     runs-on: ubuntu-24.04-arm
     # The same Python, sound server and pronunciation as on the deck.
     container: debian:trixie
-    timeout-minutes: 70
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        model: [gemma-4-e2b, lfm2.5-1.2b, gemma-4-e4b]
+        model: [gemma-4-e2b, lfm2.5-1.2b, gemma-4-e4b, lfm3-1.7b, qwen3.5-4b, lfm2.5-8b]
     steps:
       - uses: actions/checkout@v4
       - name: What it needs

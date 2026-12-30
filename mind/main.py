@@ -150,7 +150,7 @@ class Mind:
             if not self.model or (not self.simulated and not store.has_model(self.model)):
                 raise store.Trouble("no-model")
             self.tell("phase", name="loading")
-            make = brain.Pretended if self.simulated else brain.Brain
+            make = brain.Pretended if self.simulated else brain.wake
             self.brain = make(self.model, self._tools(), self.act, "German" if self.german else "English", self.context.get("owner", ""))
             self.brain.on_tool = lambda name: self.tell("tool", name=name)
             self.tell_state()

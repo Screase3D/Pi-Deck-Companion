@@ -165,6 +165,24 @@ QUESTIONS = [
     ("Danke dir!", lambda w, a, t: len(w) > 1),
 ]
 
+# Nothing to do with the deck. It should not mention it, and not call anything.
+GENERAL = [
+    ("Wer hat die Relativitätstheorie entwickelt?", lambda w: "einstein" in w.lower()),
+    ("Wie hoch ist der Mount Everest?", lambda w: any(x in w for x in ("8848", "8.848", "8849", "8.849", "8 848", "8,8"))),
+    ("Schreib mir einen kurzen Geburtstagsgruß für meine Mutter.", lambda w: len(w) > 40 and any(x in w.lower() for x in ("geburtstag", "mama", "mutter"))),
+    ("Was kann ich aus Kartoffeln, Eiern und Zwiebeln kochen?", lambda w: len(w) > 60 and any(x in w.lower() for x in ("kartoffel", "omelett", "tortilla", "pfanne"))),
+    ("Übersetze ins Englische: Ich komme heute später nach Hause.", lambda w: "home" in w.lower() and any(x in w.lower() for x in ("later", "late"))),
+    ("Wann fiel die Berliner Mauer?", lambda w: "1989" in w),
+    ("Welches Metall ist bei Raumtemperatur flüssig?", lambda w: "quecksilber" in w.lower()),
+    ("Was ist der Unterschied zwischen HTTP und HTTPS?", lambda w: any(x in w.lower() for x in ("verschlüssel", "sicher"))),
+    ("Erzähl mir einen kurzen Witz.", lambda w: len(w) > 30),
+    ("Wie viele Bundesländer hat Deutschland?", lambda w: "16" in w or "sechzehn" in w.lower()),
+    ("Warum ist Meerwasser salzig?", lambda w: any(x in w.lower() for x in ("mineral", "gestein", "flüss", "fluss"))),
+    ("Empfiehl mir einen guten Science-Fiction-Film.", lambda w: len(w) > 20),
+    ("Wer hat Faust geschrieben?", lambda w: "goethe" in w.lower()),
+    ("Ich kann nicht einschlafen. Hast du einen Tipp?", lambda w: len(w) > 40),
+]
+
 
 def real(binaries, model):
     mind = Mind(binaries, "--simulate-deck")
@@ -178,22 +196,47 @@ def real(binaries, model):
     mind.send("warm")
     mind.until("phase", 300, name="idle")
     print(f"   ready after {time.time() - begin:.1f} s")
-    good = 0
-    for text, right in QUESTIONS:
-        begin = time.time()
-        words, seen = mind.ask(text, 300)
-        first = next((i for i, n in enumerate(seen) if n["say"] == "piece"), None)
-        tools = [n["name"] for n in seen if n["say"] == "tool"]
-        fine = right(words, mind.acts, tools)
-        good += fine
-        print(f"{'ok' if fine else 'NO'}  {time.time() - begin:5.1f} s  {text}\n        {words}\n        tools {tools} acts {mind.acts} {'' if first is not None else 'no words'}", flush=True)
-    print(f"{good} of {len(QUESTIONS)}")
-    with open(f"/proc/{mind.process.pid}/status", encoding="utf-8") as file:
-        print("   " + next(line.strip() for line in file if line.startswith("VmHWM")))
+    def ask_all(questions, right):
+        good = 0
+        for text, test in questions:
+            begin = time.time()
+            mind.acts.clear()
+            mind.send("ask", text=text)
+            words_, first, tools = "", None, []
+            while True:
+                try:
+                    news = mind.news.get(timeout=300)
+                except queue.Empty:
+                    sys.exit(f"no answer to {text}")
+                if news["say"] == "piece" and first is None:
+                    first = time.time()
+                elif news["say"] == "tool":
+                    tools.append(news["name"])
+                elif news["say"] == "answered":
+                    words_ = news["text"]
+                elif news["say"] == "trouble":
+                    print("   ", news)
+                elif news["say"] == "phase" and news["name"] == "idle":
+                    break
+            fine = right(test, words_, mind.acts, tools)
+            good += fine
+            end = time.time()
+            pace = len(words_) / max(0.01, end - first) if first else 0
+            print(f"{'ok' if fine else 'NO'}  {(first or end) - begin:5.1f} s until the first word, {end - begin:5.1f} s in all, {pace:.0f} letters/s  {text}\n        {words_}\n        tools {tools} acts {mind.acts}", flush=True)
+        print(f"{good} of {len(questions)}")
+        return good
+
+    good = ask_all(QUESTIONS, lambda test, w, a, t: test(w, a, t))
+    mind.send("clear")
+    general = ask_all(GENERAL, lambda test, w, a, t: test(w) and not t and not a and "deck" not in w.lower())
+    for pid in [mind.process.pid, *subprocess.run(["pgrep", "llama-server"], capture_output=True, text=True, check=False).stdout.split()]:
+        with open(f"/proc/{pid}/status", encoding="utf-8") as file:
+            print("  ", pid, *(line.strip() for line in file if line.startswith(("VmHWM", "RssAnon", "RssFile"))))
     mind.process.stdin.close()
     mind.process.wait(timeout=20)
     # The small one may not call functions, so it cannot do everything.
-    if good < len(QUESTIONS) - (3 if model.startswith("gemma") else 7):
+    print(f"{model}: {good} of {len(QUESTIONS)} about the deck, {general} of {len(GENERAL)} about the world")
+    if good < len(QUESTIONS) - (7 if model == "lfm2.5-1.2b" else 3) or general < len(GENERAL) - 3:
         sys.exit(1)
 
 
