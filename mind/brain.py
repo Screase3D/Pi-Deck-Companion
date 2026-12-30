@@ -89,7 +89,10 @@ class Deck:
 
     def __init__(self, simulated):
         command = [os.environ.get("PIDECKCTL", "pideckctl")] + (["--simulate"] if simulated else []) + ["mcp"]
-        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        try:
+            self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        except OSError as error:
+            raise store.Trouble("tools", str(error)) from error
         self.number = 0
         self.lock = threading.Lock()
         self._ask("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "pideck-mind", "version": "1"}})

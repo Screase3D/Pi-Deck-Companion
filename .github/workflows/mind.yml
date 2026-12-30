@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [gemma-4-e2b, lfm2.5-1.2b]
+        model: [gemma-4-e2b, lfm2.5-1.2b, gemma-4-e4b]
     steps:
       - uses: actions/checkout@v4
       - name: What it needs

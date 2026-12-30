@@ -121,7 +121,7 @@ Item {
             id: cards
             objectName: "models"
             anchors { left: parent.left; right: parent.right; top: lead.bottom; topMargin: 8 }
-            height: 246
+            height: 256
             spacing: 10
             Repeater {
                 model: Mind.models
@@ -177,11 +177,11 @@ Item {
                 id: choices
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 visible: page.hears
-                spacing: 8
+                spacing: 6
                 Segmented {
                     objectName: "names"
                     anchors.right: parent.right
-                    buttonHeight: 42
+                    buttonHeight: 40
                     padding: 14
                     options: [{ value: "", label: qsTr("On request") }, { value: "deck", label: "„Hey Deck“" }, { value: "computer", label: "„Computer“" }]
                     current: Prefs.mindName
@@ -191,14 +191,14 @@ Item {
                     anchors.right: parent.right
                     spacing: 8
                     Segmented {
-                        buttonHeight: 42
+                        buttonHeight: 40
                         padding: 14
                         options: [{ value: false, label: qsTr("Read spoken ones") }, { value: true, label: qsTr("Read every answer") }]
                         current: Prefs.mindAloud
                         onPicked: value => Prefs.mindAloud = value
                     }
                     DeckButton {
-                        width: 42; height: 42
+                        width: 40; height: 40
                         padding: 0
                         icon: "trash"
                         Accessible.name: qsTr("Remove the voice")

@@ -5963,10 +5963,6 @@
         <translation>Gutes Deutsch, bedient das Deck zuverlässig. Schreibt etwa so schnell, wie du liest.</translation>
     </message>
     <message>
-        <source>Answers sooner and needs little memory, but makes more mistakes.</source>
-        <translation>Antwortet schneller und braucht wenig Speicher, macht aber mehr Fehler.</translation>
-    </message>
-    <message>
         <source>Thinks further, but is slow and needs half of the memory. Not next to a game.</source>
         <translation>Denkt weiter, ist aber langsam und braucht den halben Speicher. Nicht neben einem Spiel.</translation>
     </message>
@@ -6001,6 +5997,10 @@
     <message>
         <source>Remove %1</source>
         <translation>%1 entfernen</translation>
+    </message>
+    <message>
+        <source>Answers sooner and needs less memory, but knows less. It only understands plain orders, like &quot;Open Steam&quot;.</source>
+        <translation>Antwortet schneller und braucht weniger Speicher, weiß aber weniger. Versteht nur einfache Aufträge wie „Öffne Steam“.</translation>
     </message>
 </context>
 <context>

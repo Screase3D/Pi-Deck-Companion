@@ -142,6 +142,8 @@ private:
     bool m_spoken = false;
     /// It is only getting ready, questions are welcome.
     bool m_warming = false;
+    /// That did not work. Only a real question tries it again.
+    bool m_stuck = false;
     qreal m_level = 0;
     QVariantList m_messages;
     QString m_answer;

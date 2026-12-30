@@ -124,8 +124,12 @@ void Mind::refresh()
 
 void Mind::warm()
 {
-    if (!busy() && !m_warming && m_loaded.isEmpty() && m_state == "ready"_L1 && start()) {
+    if (!busy() && !m_warming && !m_stuck && m_loaded.isEmpty() && m_state == "ready"_L1 && start()) {
         m_warming = true;
+        // What was said before is over.
+        m_spoken = false;
+        m_answer.clear();
+        Q_EMIT answerChanged();
         order(u"warm"_s);
     }
 }
@@ -136,7 +140,7 @@ void Mind::send(const QString &text)
     if (question.isEmpty() || busy() || !start()) {
         return;
     }
-    m_spoken = m_warming = false;
+    m_spoken = m_warming = m_stuck = false;
     setPhase(u"thinking"_s);
     order(u"ask"_s, {{u"text"_s, question}, {u"aloud"_s, m_aloud && m_voice.value(u"installed"_s).toBool()}});
 }
@@ -228,6 +232,7 @@ void Mind::setModel(const QString &model)
 {
     if (model != m_model) {
         m_model = model;
+        m_stuck = false;
         Q_EMIT modelChanged();
         if (m_process.state() != QProcess::NotRunning) {
             order(u"model"_s, {{u"id"_s, model}});
@@ -361,6 +366,7 @@ void Mind::take(const QJsonObject &news)
         }
     } else if (kind == "trouble"_L1) {
         const auto why = news["kind"_L1].toString();
+        m_stuck = m_stuck || m_warming;
         if (!m_progress.isEmpty() && (why == "offline"_L1 || why == "disk"_L1 || why == "damaged"_L1)) {
             m_progress.clear();
             Q_EMIT progressChanged();
@@ -380,6 +386,7 @@ void Mind::ended()
         Q_EMIT progressChanged();
     }
     const bool cut = busy();
+    m_stuck = m_stuck || m_warming;
     m_warming = false;
     setPhase(u"idle"_s);
     Q_EMIT toolChanged();

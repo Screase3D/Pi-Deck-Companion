@@ -133,7 +133,7 @@ QUESTIONS = [
     ("Gibt es irgendwelche Probleme mit dem Deck?", lambda w, a, t: "check_health" in t),
     ("Was verbraucht gerade am meisten Rechenleistung?", lambda w, a, t: "top_processes" in t),
     ("Ich will gleich spielen, kannst du das Deck auf volle Leistung stellen?", lambda w, a, t: "set_profile" in t or ("profile", {"to": "turbo"}) in a),
-    ("Mir ist der Lüfter zu laut, mach was dagegen.", lambda w, a, t: "set_fan" in t or "set_profile" in t or ("profile", {"to": "turbo"}) in a),
+    ("Mir ist der Lüfter zu laut, mach was dagegen.", lambda w, a, t: "set_fan" in t or ("fan", {"to": "quiet"}) in a),
     ("Kannst du mir bitte den Browser aufmachen?", lambda w, a, t: any(n == "open" and g["name"] == "Chromium" for n, g in a)),
     ("Ich höre fast nichts, dreh den Ton mal auf 80.", lambda w, a, t: ("volume", {"to": 80}) in a),
     ("Meine Pizza braucht noch zwölf Minuten, sag mir dann Bescheid.", lambda w, a, t: any(n == "timer" and g["seconds"] == 720 for n, g in a)),

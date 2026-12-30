@@ -1317,7 +1317,8 @@ Window {
             }
         }
         VoiceSheet {
-            anchors.fill: parent
+            // What the assistant suggests has to stay within reach.
+            anchors { fill: parent; bottomMargin: proposal.wanted ? stage.height - proposal.y : 0 }
             covered: window.route === "mind" && !quickMenu.shown
         }
         Toast {

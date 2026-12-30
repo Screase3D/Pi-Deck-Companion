@@ -115,7 +115,7 @@ MODELS = {
                          "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c", 2588147712),
     },
     "lfm2.5-1.2b": {
-        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1200, "fit": "quick", "template": LFM, "functions": False,
+        "name": "LFM2.5 1.2B", "maker": "Liquid AI", "licence": "LFM Open License 1.0", "memory": 1300, "fit": "quick", "template": LFM, "functions": False,
         "file": _hugging("litert-community/LFM2.5-1.2B-Instruct", "f45d8d8abe93bff4026efee20fa483150ce8e687", "LFM2.5-1.2B-Instruct_int4_gpu.litertlm",
                          "36f7f0221bcc42c75291da1d7e3422901024a5b06b9bfa3c02d7feface04f70a", 736220768),
     },
