@@ -18,6 +18,10 @@ use crate::input::own_file;
 use crate::link::{News, tell};
 use crate::screen::State;
 
+/// Another picture for the remote access, see `remote/fine.rs`. It lies over
+/// the real screen or takes its place, and is nobody's business here.
+pub const SHARP: &str = "PIDECK-REMOTE";
+
 /// Width, height and refresh rate in millihertz.
 pub type Mode = (i32, i32, i32);
 
@@ -92,6 +96,11 @@ pub struct Outputs {
 }
 
 impl Outputs {
+    /// Those that exist.
+    fn real(&self) -> impl Iterator<Item = &Head> {
+        self.heads.iter().filter(|h| h.output.name != SHARP)
+    }
+
     pub fn scale_of(&self, name: &str) -> Option<f32> {
         let head = self.heads.iter().find(|h| h.output.name == name)?;
         Some(head.output.scale as f32)
@@ -147,8 +156,7 @@ impl State {
         let wish = wish.sane();
         let screens: Vec<(&str, bool)> = self
             .outputs
-            .heads
-            .iter()
+            .real()
             .map(|h| (h.output.name.as_str(), h.output.on))
             .collect();
         if !leaves_one_on(&screens, name, wish.on) {
@@ -212,26 +220,33 @@ impl State {
                 .trim()
                 .to_owned();
         }
-        let now: Vec<Output> = self
-            .outputs
-            .heads
-            .iter()
-            .map(|h| h.output.clone())
-            .collect();
+        let now: Vec<Output> = self.outputs.real().map(|h| h.output.clone()).collect();
         if now != self.outputs.told {
             tell(&News::Outputs(now.clone()));
             self.outputs.told = now;
             self.renew_sheets();
         }
-        // Unplugged the last one that was on? Then the others come back.
+        // Unplugged the last one that was on? Then the others come back. A
+        // browser with a picture of its own may have switched them off.
         let mut wanted = Vec::new();
-        if !self.outputs.heads.is_empty() && !self.outputs.heads.iter().any(|h| h.output.on) {
-            for one in &self.outputs.heads {
-                wanted.push((one.output.name.clone(), Wish::default()));
+        let elsewhere = self
+            .outputs
+            .heads
+            .iter()
+            .any(|h| h.output.name == SHARP && h.output.on);
+        if !elsewhere
+            && self.outputs.real().next().is_some()
+            && !self.outputs.real().any(|h| h.output.on)
+        {
+            let stored = wishes();
+            for one in self.outputs.real() {
+                let mut wish = stored.get(&one.output.name).cloned().unwrap_or_default();
+                wish.on = true;
+                wanted.push((one.output.name.clone(), wish.sane()));
             }
         } else if self.outputs.heads.iter().any(|h| !h.greeted) {
             let stored = wishes();
-            let several = self.outputs.heads.len() > 1;
+            let several = self.outputs.real().count() > 1;
             for one in &mut self.outputs.heads {
                 let new = !std::mem::replace(&mut one.greeted, true);
                 let Some(wish) = stored.get(&one.output.name) else {
@@ -248,8 +263,7 @@ impl State {
         }
         let screens: Vec<(&str, bool)> = self
             .outputs
-            .heads
-            .iter()
+            .real()
             .map(|h| (h.output.name.as_str(), h.output.on))
             .collect();
         let anything = screens.iter().any(|(name, on)| {

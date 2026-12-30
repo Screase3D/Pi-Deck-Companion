@@ -51,6 +51,11 @@ p { margin: 0; color: var(--quiet); }
 #view { flex: 1; min-height: 0; outline: none; overflow: hidden; }
 #tools { display: flex; gap: 6px; padding: 6px 12px max(6px, env(safe-area-inset-bottom)); justify-content: center; border-top: 1px solid var(--line); background: var(--ground); overflow-x: auto; }
 #tools button { min-height: 38px; font-size: 14px; }
+#tools #size.lit { border-color: var(--accent); color: var(--accent); }
+#size-list { display: grid; gap: 8px; }
+#size-list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; justify-items: start; text-align: left; padding: 10px 14px; }
+#size-list span { font: 700 14px Deck, ui-monospace, monospace; }
+#size-list small { grid-column: 1 / -1; font-weight: 400; opacity: .8; }
 .hint { position: absolute; inset: 0 0 52px; display: grid; place-items: center; text-align: center; padding: 30px; background: #0c0c0be6; white-space: pre-line; }
 :fullscreen #tools, .full #tools { display: none; }
 

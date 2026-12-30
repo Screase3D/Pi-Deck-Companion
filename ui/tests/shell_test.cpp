@@ -253,10 +253,22 @@ private Q_SLOTS:
         QTRY_COMPARE(count(right), 3);
         QVERIFY(QFile::exists(dir.filePath(u"b/one (2).txt"_s)));
 
+        // The menu gives the focus back, and the rows have changed. Nobody is
+        // as quick as this test.
+        QTRY_VERIFY(left->isAncestorOf(focus()));
+        // For whoever reads the log: where Tab begins.
+        const auto place = [](QQuickItem *at) {
+            QStringList way;
+            for (; at; at = at->parentItem()) {
+                way << (at->objectName().isEmpty() ? QString::fromLatin1(at->metaObject()->className()).section(u'_', 0, 0) : at->objectName());
+            }
+            return way.mid(0, 8).join(u" < "_s);
+        };
+        const auto before = place(focus());
         key(Qt::Key_Tab);
         // The rows of a folder that has just been read again take a moment.
         const auto inRow = [&] { return right->isAncestorOf(focus()) && focus()->property("name").isValid() && focus()->property("index").toInt() >= 0; };
-        QTRY_VERIFY(inRow());
+        QTRY_VERIFY2(inRow(), qPrintable(u"%1 -> %2"_s.arg(before, place(focus()))));
         // The folder is read again while somebody stands in it.
         for (int i = 0; i < 3; ++i) {
             QVERIFY(QMetaObject::invokeMethod(right->property("folder").value<QObject *>(), "refresh"));

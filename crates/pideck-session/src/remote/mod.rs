@@ -9,6 +9,7 @@
 //! the helper.
 
 mod cert;
+mod fine;
 mod guests;
 mod hands;
 mod screen;
@@ -165,6 +166,10 @@ async fn serve() -> Result<()> {
         port: listener.local_addr()?.port(),
     });
     house.guests.introduce();
+    // From one that has not left in peace.
+    if let Ok(Err(e)) = tokio::task::spawn_blocking(|| fine::end(&fine::Before::default())).await {
+        eprintln!("the other picture: {e:#}");
+    }
 
     let mut orders = BufReader::new(tokio::io::stdin()).lines();
     loop {

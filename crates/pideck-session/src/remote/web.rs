@@ -62,6 +62,8 @@ fn is_near(address: IpAddr) -> bool {
 struct Request {
     method: String,
     path: String,
+    /// What comes after the question mark.
+    query: String,
     /// Names in small letters.
     headers: HashMap<String, String>,
 }
@@ -74,10 +76,11 @@ impl Request {
         if !request.parse(head).ok()?.is_complete() {
             return None;
         }
-        let path = request.path?.split('?').next()?.to_owned();
+        let (path, query) = request.path?.split_once('?').unwrap_or((request.path?, ""));
         Some(Self {
             method: request.method?.to_owned(),
-            path,
+            path: path.to_owned(),
+            query: query.to_owned(),
             headers: request
                 .headers
                 .iter()
@@ -304,6 +307,10 @@ async fn answer(house: &House, request: &Request, body: &[u8]) -> Answer {
             Some((_, name)) => Answer::json("200 OK", &json!({"name": name, "deck": house.name})),
             None => Answer::json("401 Unauthorized", &json!({"deck": house.name})),
         },
+        ("GET", "/api/sizes") if known.is_some() => {
+            let sizes = house.screens.choices().await.unwrap_or_default();
+            Answer::json("200 OK", &json!({"sizes": sizes}))
+        }
         ("POST", "/api/enter") if request.is_ours() => {
             let Ok(knock) = serde_json::from_slice::<Knock>(body) else {
                 return Answer::plain("400 Bad Request");
@@ -394,7 +401,7 @@ async fn upgrade(house: &Arc<House>, mut stream: Stream, request: &Request) -> R
     };
     let result = tokio::select! {
         () = forgotten => Err(None),
-        result = serve(house, &mut socket, kind, number) => result.map_err(Some),
+        result = serve(house, &mut socket, request, number) => result.map_err(Some),
     };
     house.guests.leave(number);
     house.hands.let_go(number);
@@ -425,11 +432,11 @@ async fn upgrade(house: &Arc<House>, mut stream: Stream, request: &Request) -> R
 async fn serve(
     house: &Arc<House>,
     socket: &mut Socket,
-    kind: &'static str,
+    request: &Request,
     number: u64,
 ) -> Result<()> {
-    if kind == "screen" {
-        return house.screens.show(socket).await;
+    if request.path == "/ws/screen" {
+        return house.screens.show(socket, &request.query).await;
     }
     let mut facts = house.facts.subscribe();
     facts.mark_changed();
