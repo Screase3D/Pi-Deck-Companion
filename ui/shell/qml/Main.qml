@@ -753,7 +753,8 @@ Window {
     onWantsBrightChanged: {
         const turn = () => Theme.bright = window.wantsBright;
         const possible = Theme.lively && window.visible && Theme.bright !== wantsBright && stage.grabToImage(result => {
-            before.source = result.url;
+            before.color = Theme.ground;
+            old.source = result.url;
             before.opacity = 1;
             turn();
             melting.restart();
@@ -1254,11 +1255,13 @@ Window {
             anchors.fill: parent
             onClosed: window.refocus()
         }
-        Image {
+        Rectangle {
             id: before
             anchors.fill: parent
             visible: opacity > 0
             opacity: 0
+            z: 105
+            Image { id: old; anchors.fill: parent }
             NumberAnimation {
                 id: melting
                 target: before
@@ -1267,7 +1270,7 @@ Window {
                 to: 0
                 duration: 1.5 * Theme.slow
                 easing.type: Easing.InOutQuad
-                onStopped: before.source = ""
+                onStopped: old.source = ""
             }
         }
         LaunchCover {
@@ -1369,7 +1372,8 @@ Window {
         Curtain {
             id: curtain
             anchors.fill: parent
-            z: 90
+            // Also over the frame around what has the focus.
+            z: 110
         }
         // Monitors that cannot be dimmed get at least a dark picture.
         Rectangle {

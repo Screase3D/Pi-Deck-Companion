@@ -86,6 +86,7 @@ Item {
     // A game may bring a picture of its own along.
     Item {
         id: own
+        readonly property bool ground: true
         anchors.fill: hero
         clip: true
         visible: opacity > 0

@@ -13,6 +13,8 @@ Item {
     property real cut: 0.5
     // Without the veils that keep text readable.
     property bool bare: false
+    // Does not arrive with the cards of a page.
+    readonly property bool ground: true
     readonly property var picture: Scenes.find(choice, day, Theme.bright)
     // Colours that can be read on the picture. Own pictures get a dark veil.
     readonly property var ink: picture.bright ? Theme.day : picture.id || picture.own ? Theme.night : Theme.now

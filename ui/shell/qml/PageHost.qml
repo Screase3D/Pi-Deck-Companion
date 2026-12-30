@@ -82,19 +82,21 @@ Item {
     }
     function raise(page: Item): void {
         const cards = [];
-        // Two levels are enough: columns and rows are not cards.
+        // Columns and rows are not cards, but what is in them.
         const look = (item, x, y, depth) => {
             for (let i = 0; i < item.children.length; ++i) {
                 const child = item.children[i];
-                if (!child.visible || child.opacity === 0 || child.width < 40 || child.height < 24 || child.transform.length > 0)
+                // A picture behind everything stays where it is.
+                if (child.ground || !child.visible || child.opacity === 0 || child.width < 40 || child.height < 24)
                     continue;
-                if (depth > 0 && (child instanceof Row || child instanceof Column || child instanceof Grid || child instanceof Flow))
+                const whole = child.width > page.width * 0.98 && child.height > page.height * 0.6;
+                if (depth > 0 && (whole || child instanceof Row || child instanceof Column || child instanceof Grid || child instanceof Flow))
                     look(child, x + child.x, y + child.y, depth - 1);
-                else if (child.height < page.height * 0.95 || child.width < page.width * 0.95)
+                else if (!whole && child.transform.length === 0)
                     cards.push({ item: child, x: x + child.x, y: y + child.y });
             }
         };
-        look(page, 0, 0, 2);
+        look(page, 0, 0, 3);
         cards.sort((a, b) => Math.round((a.y - b.y) / 40) || a.x - b.x);
         cards.slice(0, 16).forEach((card, i) => {
             const rise = lift.createObject(host, { delay: 28 * i, card: card.item });

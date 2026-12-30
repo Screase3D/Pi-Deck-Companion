@@ -34,7 +34,8 @@ Item {
         height: curtain.height
         transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.36, 0, 0.18 * leaning.height, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
         readonly property real far: curtain.width
-        Rectangle { x: -width - leaning.far * curtain.gap; width: 1.5 * leaning.far; height: parent.height; color: Theme.ground }
+        // They overlap a little, or a hair of the picture would shine through.
+        Rectangle { x: 2 - width - leaning.far * curtain.gap; width: 1.5 * leaning.far; height: parent.height; color: Theme.ground }
         Rectangle { x: leaning.far * curtain.gap; width: 1.5 * leaning.far; height: parent.height; color: Theme.ground }
         Repeater {
             model: 2
