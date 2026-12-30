@@ -11,6 +11,8 @@ Item {
     property string selected
     // Places with something else on them.
     property var changed: []
+    // It has buttons on its back.
+    property bool grips: false
     // Only to look at.
     property bool still: false
     readonly property var nothing: ({ buttons: [], left: { x: 0, y: 0 }, right: { x: 0, y: 0 }, pull: [0, 0] })
@@ -37,7 +39,7 @@ Item {
             body: "M124 80 C170 72 200 78 260 78 C320 78 350 72 396 80 C444 90 470 146 486 212 C500 272 486 306 458 306 C430 306 414 274 388 262 C350 248 170 248 132 262 C106 274 90 306 62 306 C34 306 20 272 34 212 C50 146 76 90 124 80 Z"
         },
         steam: {
-            cross: [98, 142], left: [190, 142], right: [330, 142], face: [422, 142], select: [236, 100], start: [284, 100], guide: [260, 150], pads: [[156, 196], [288, 196]],
+            cross: [98, 142], left: [190, 142], right: [330, 142], face: [422, 142], select: [236, 100], start: [284, 100], guide: [260, 140], quick: [260, 176], pads: [[156, 196], [288, 196]],
             body: "M104 80 C140 76 170 82 200 82 L320 82 C350 82 380 76 416 80 C460 88 482 136 500 206 C516 272 504 308 476 308 C448 308 432 288 404 286 L116 286 C88 288 72 308 44 308 C16 308 4 272 20 206 C38 136 60 88 104 80 Z"
         }
     })
@@ -178,6 +180,22 @@ Item {
             fontSize: 16
             place: modelData[0]
         }
+    }
+    // Those on the back, as if one could look through.
+    Repeater {
+        model: picture.grips ? [["l4", 134], ["l5", 184], ["r5", 296], ["r4", 346]] : []
+        Part {
+            required property var modelData
+            x: modelData[1]; y: 291
+            width: 40; height: 24
+            radius: 8
+            fontSize: 12
+            place: modelData[0]
+        }
+    }
+    Repeater {
+        model: picture.shape.quick ? [picture.shape.quick] : []
+        Small { required property var modelData; at: modelData; place: "quick" }
     }
     component Small: Part {
         property var at

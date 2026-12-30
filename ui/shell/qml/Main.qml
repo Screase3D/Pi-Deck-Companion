@@ -1606,6 +1606,11 @@ Window {
     }
     Binding {
         target: Desk
+        property: "pads"
+        value: ({ pads: Prefs.controllerPads, speed: Prefs.controllerSpeed, natural: Prefs.scrollNatural })
+    }
+    Binding {
+        target: Desk
         property: "restAfter"
         value: Prefs.offAfter * 60
     }
@@ -1927,6 +1932,11 @@ Window {
         function onUsed(): void {
             Idle.wake();
             Desk.used();
+        }
+        // Writing without a keyboard, wherever one is.
+        function onQuickPressed(): void {
+            if (Desk.alone)
+                Desk.keyboard = !Desk.keyboard;
         }
         // Like the handle at the edge.
         function onHomePressed(): void {

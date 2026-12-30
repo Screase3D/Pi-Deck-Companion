@@ -10,6 +10,8 @@ QtObject {
     property var programs: null
 
     readonly property var places: ["south", "east", "west", "north", "up", "down", "left", "right", "l1", "r1", "l2", "r2", "l3", "r3", "select", "start"]
+    // Only on some, and only there for keys: games do not know them.
+    readonly property var extras: ["l4", "r4", "l5", "r5", "quick"]
     readonly property var presets: ({
         same: { preset: "same", left: "same", right: "same", buttons: {} },
         swap: { preset: "swap", left: "same", right: "same", buttons: { south: "pad-east", east: "pad-south", west: "pad-north", north: "pad-west" } },
@@ -94,6 +96,8 @@ QtObject {
         case "right": return "→";
         case "l3": return qsTr("Left stick, pressed");
         case "r3": return qsTr("Right stick, pressed");
+        case "l4": case "r4": case "l5": case "r5": return place.toUpperCase();
+        case "quick": return "•••";
         case "guide": return qsTr("Button in the middle");
         case "stick-left": return qsTr("Left stick");
         case "stick-right": return qsTr("Right stick");

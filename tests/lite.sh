@@ -333,6 +333,14 @@ look guide Schnellmen
 qmp key esc
 sleep 2
 
+echo "== a Steam Controller"
+if in_deck "sudo modprobe uhid"; then
+    scp -q -i "$work/key" -P 2242 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tests/steam.py deck@127.0.0.1:
+    in_deck "sudo python3 steam.py" || { in_deck "ls -l /dev/hidraw*; getfacl /dev/hidraw0; cat /sys/class/hidraw/*/device/uevent; journalctl --user -b --no-pager | grep -i steam | tail" 2>&1; collect steam; exit 1; }
+else
+    echo "   this kernel cannot play one"
+fi
+
 echo "== somebody else uses the address of the deck"
 scp -q -i "$work/key" -P 2242 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tests/address.sh deck@127.0.0.1:
 in_deck "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dnsmasq-base iputils-arping >/dev/null 2>&1; sudo ./address.sh /usr/lib/NetworkManager/conf.d/90-pideck-address.conf"

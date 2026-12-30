@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::link::{News, tell};
 use crate::pad;
+use crate::steam;
 
 /// The interface leaves a controller with this name alone.
 pub const NAME: &str = "Pi-Deck controller";
@@ -58,6 +59,13 @@ pub enum Button {
     Down,
     Left,
     Right,
+    /// On the back.
+    L4,
+    R4,
+    L5,
+    R5,
+    /// With the dots, on a Steam Controller.
+    Quick,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -115,7 +123,7 @@ enum Target {
     Wheel(f32, f32),
 }
 
-const BUTTONS: [(Button, KeyCode); 17] = [
+const BUTTONS: [(Button, KeyCode); 22] = [
     (Button::South, KeyCode::BTN_SOUTH),
     (Button::East, KeyCode::BTN_EAST),
     // The codes of these two are called after the letters of an Xbox
@@ -135,6 +143,20 @@ const BUTTONS: [(Button, KeyCode); 17] = [
     (Button::Down, KeyCode::BTN_DPAD_DOWN),
     (Button::Left, KeyCode::BTN_DPAD_LEFT),
     (Button::Right, KeyCode::BTN_DPAD_RIGHT),
+    (Button::L4, steam::GRIP_L),
+    (Button::R4, steam::GRIP_R),
+    (Button::L5, steam::GRIP_L2),
+    (Button::R5, steam::GRIP_R2),
+    (Button::Quick, steam::QUICK),
+];
+
+/// Not on the controller other programs see while there is a mapping.
+const EXTRA: [Button; 5] = [
+    Button::L4,
+    Button::R4,
+    Button::L5,
+    Button::R5,
+    Button::Quick,
 ];
 
 /// Names of keys the interface may use, besides single letters and digits.
@@ -417,8 +439,10 @@ impl Mapping {
         stick(self.left)
             || stick(self.right)
             || BUTTONS.iter().any(|(button, _)| {
-                // The one in the middle always leads to Pi-Deck.
-                *button != Button::Guide
+                // The one in the middle always leads to Pi-Deck, and the ones on
+                // the back mean nothing to most games.
+                !EXTRA.contains(button)
+                    && *button != Button::Guide
                     && targets
                         .get(button)
                         .is_none_or(|t| matches!(t, Target::Pad(_)))
@@ -606,7 +630,7 @@ impl Voice {
                 Button::Right,
             ];
             let (was, is) = (old.buttons.contains(&button), new.buttons.contains(&button));
-            if was != is && !elsewhere.contains(&button) {
+            if was != is && !elsewhere.contains(&button) && !EXTRA.contains(&button) {
                 pad.push(press(code, is));
             }
         }
@@ -785,6 +809,7 @@ struct Work {
     pad: Option<VirtualDevice>,
     keys: Option<VirtualDevice>,
     guide: bool,
+    quick: bool,
 }
 
 impl Work {
@@ -898,7 +923,12 @@ impl Work {
         if guide && !self.guide {
             tell(&News::Guide);
         }
+        let quick = !targets.contains_key(&Button::Quick) && hands.buttons.contains(&Button::Quick);
+        if quick && !self.quick {
+            tell(&News::Quick);
+        }
         self.guide = guide;
+        self.quick = quick;
         let wanted = mapping.apply(targets, &hands);
         self.speak(wanted);
     }

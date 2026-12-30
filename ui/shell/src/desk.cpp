@@ -117,6 +117,9 @@ void Desk::sendAll()
     if (!m_mapping.isEmpty()) {
         send(QJsonObject{{u"controller"_s, QJsonObject::fromVariantMap(m_mapping)}});
     }
+    if (!m_pads.isEmpty()) {
+        send(QJsonObject{{u"pads"_s, QJsonObject::fromVariantMap(m_pads)}});
+    }
     if (m_warmth > 0) {
         send(QJsonObject{{u"warmth"_s, m_warmth}});
     }
@@ -175,6 +178,9 @@ void Desk::read()
             // The helper holds the controller, so it is the only one to notice.
             Q_EMIT Controllers::instance()->used();
             Q_EMIT Controllers::instance()->homePressed();
+        } else if (line == "\"quick\"") {
+            Q_EMIT Controllers::instance()->used();
+            Q_EMIT Controllers::instance()->quickPressed();
         } else if (line == "\"refused\"") {
             Q_EMIT arrangeFailed();
         } else {
@@ -221,6 +227,9 @@ void Desk::take(const QJsonObject &news)
         }
     } else if (news.contains("notice"_L1)) {
         takeNotice(news["notice"_L1].toObject().toVariantMap());
+    } else if (news.contains("pad-battery"_L1)) {
+        const auto battery = news["pad-battery"_L1].toObject();
+        Controllers::instance()->setCharge(battery["percent"_L1].toInt(-1), battery["charging"_L1].toBool());
     } else if (news.contains("keyboard"_L1)) {
         m_keyboard = news["keyboard"_L1].toBool();
         Q_EMIT keyboardChanged();
@@ -479,6 +488,15 @@ void Desk::setPad(const QVariantMap &pad)
         m_pad = pad;
         Q_EMIT padChanged();
         send(QJsonObject{{u"pad"_s, pad.isEmpty() ? QJsonValue() : QJsonValue(QJsonObject::fromVariantMap(pad))}});
+    }
+}
+
+void Desk::setPads(const QVariantMap &pads)
+{
+    if (pads != m_pads) {
+        m_pads = pads;
+        Q_EMIT mappingChanged();
+        send(QJsonObject{{u"pads"_s, QJsonObject::fromVariantMap(pads)}});
     }
 }
 

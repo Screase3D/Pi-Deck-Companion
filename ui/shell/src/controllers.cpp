@@ -26,6 +26,13 @@ const auto mapped = "Pi-Deck controller"_L1;
 constexpr int sony = 0x054c;
 constexpr int nintendo = 0x057e;
 constexpr int valve = 0x28de;
+/// The buttons on the back since Linux 6.17, and the one with the dots, see
+/// crates/pideck-session/src/steam.rs.
+constexpr int gripL = 0x224;
+constexpr int gripR = 0x225;
+constexpr int gripL2 = 0x226;
+constexpr int gripR2 = 0x227;
+constexpr int quick = BTN_TRIGGER_HAPPY1;
 constexpr int firstRepeat = 420;
 constexpr int nextRepeat = 110;
 
@@ -124,12 +131,12 @@ QVariantList Controllers::devices() const
 {
     if (Session::isSimulated()) {
         const auto kind = qEnvironmentVariable("PIDECK_CONTROLLER", u"xbox"_s);
-        return {QVariantMap{{u"name"_s, u"Simulated Controller"_s}, {u"family"_s, kind}}};
+        return {QVariantMap{{u"name"_s, u"Simulated Controller"_s}, {u"family"_s, kind}, {u"grips"_s, kind == u"steam"_s}}};
     }
     QVariantList all;
     for (const auto &device : m_devices) {
         if (!device->hidden) {
-            all << QVariantMap{{u"name"_s, device->name}, {u"family"_s, device->shape.family}};
+            all << QVariantMap{{u"name"_s, device->name}, {u"family"_s, device->shape.family}, {u"grips"_s, device->grips}};
         }
     }
     return all;
@@ -178,6 +185,11 @@ QString Controllers::place(const Shape &shape, quint16 code)
     case BTN_DPAD_DOWN: return u"down"_s;
     case BTN_DPAD_LEFT: return u"left"_s;
     case BTN_DPAD_RIGHT: return u"right"_s;
+    case gripL: return u"l4"_s;
+    case gripR: return u"r4"_s;
+    case gripL2: return u"l5"_s;
+    case gripR2: return u"r5"_s;
+    case quick: return u"quick"_s;
     }
     return {};
 }
@@ -279,6 +291,7 @@ void Controllers::look()
         device->name = QString::fromUtf8(title);
         device->file = file;
         device->hidden = QLatin1StringView(title) == mapped;
+        device->grips = hasBit(keys, gripL) || hasBit(keys, gripR);
         unsigned char bits[ABS_MAX / 8 + 1] = {};
         ::ioctl(file, EVIOCGBIT(EV_ABS, sizeof(bits)), bits);
         QSet<int> axes;
@@ -310,6 +323,9 @@ void Controllers::drop(const QString &path)
         device->notifier.release()->deleteLater();
         ::close(device->file);
         m_repeat.stop();
+        if (device->shape.family == u"steam"_s) {
+            setCharge(-1, false);
+        }
         Q_EMIT namesChanged();
     }
 }
@@ -354,6 +370,10 @@ void Controllers::feed(quint16 type, quint16 code, qint32 value, qint32 least, q
         if (code == BTN_MODE) {
             if (value == 1) {
                 Q_EMIT homePressed();
+            }
+        } else if (code == quick) {
+            if (value == 1) {
+                Q_EMIT quickPressed();
             }
         } else if (const int key = keyFor(code, m_swapped); key != 0 && value != 2) {
             press(key, value == 1);
@@ -407,6 +427,15 @@ void Controllers::press(int key, bool down, bool again)
     const auto modifiers = key == Qt::Key_Backtab ? Qt::ShiftModifier : Qt::NoModifier;
     QCoreApplication::postEvent(window, new QKeyEvent(down ? QEvent::KeyPress : QEvent::KeyRelease, key, modifiers,
                                                       QString(), again));
+}
+
+void Controllers::setCharge(int percent, bool charging)
+{
+    if (percent != m_charge || charging != m_charging) {
+        m_charge = percent;
+        m_charging = charging;
+        Q_EMIT chargeChanged();
+    }
 }
 
 void Controllers::setSteering(bool steering)
