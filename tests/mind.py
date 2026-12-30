@@ -297,9 +297,12 @@ if __name__ == "__main__":
     if "--microphone" in sys.argv:
         through_the_air(sys.argv[1])
         sys.exit()
+    state = tempfile.mkdtemp()
+    daemon = subprocess.Popen([os.path.join(sys.argv[1], "pideckd"), "--simulate", "--state-dir", state, "--cache-dir", state + "/cache"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    atexit.register(daemon.kill)
+    time.sleep(1.5)
     if "--real" in sys.argv:
         real(sys.argv[1], sys.argv[sys.argv.index("--real") + 1])
     else:
-        with tempfile.TemporaryDirectory() as home:
-            os.environ["XDG_DATA_HOME"] = home
-            simulated(sys.argv[1])
+        simulated(sys.argv[1])

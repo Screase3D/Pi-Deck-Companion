@@ -46,10 +46,7 @@ jobs:
       - name: Ask it
         run: |
           python3 --version; nproc; free -m
-          dbus-run-session -- bash -c '
-            target/debug/pideckd --simulate --state-dir /tmp/state --cache-dir /tmp/cache >/dev/null 2>&1 &
-            sleep 2
-            tests/mind.py target/debug --real ${{ matrix.model }}'
+          dbus-run-session -- tests/mind.py target/debug --real ${{ matrix.model }}
       - name: Speak and listen
         if: matrix.model == 'gemma-4-e2b' && always()
         run: |
