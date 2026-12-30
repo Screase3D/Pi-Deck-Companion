@@ -25,6 +25,7 @@ const auto ours = "Pi-Deck touch buttons"_L1;
 const auto mapped = "Pi-Deck controller"_L1;
 constexpr int sony = 0x054c;
 constexpr int nintendo = 0x057e;
+constexpr int valve = 0x28de;
 constexpr int firstRepeat = 420;
 constexpr int nextRepeat = 110;
 
@@ -122,7 +123,8 @@ QStringList Controllers::names() const
 QVariantList Controllers::devices() const
 {
     if (Session::isSimulated()) {
-        return {QVariantMap{{u"name"_s, u"Simulated Controller"_s}, {u"family"_s, u"xbox"_s}}};
+        const auto kind = qEnvironmentVariable("PIDECK_CONTROLLER", u"xbox"_s);
+        return {QVariantMap{{u"name"_s, u"Simulated Controller"_s}, {u"family"_s, kind}}};
     }
     QVariantList all;
     for (const auto &device : m_devices) {
@@ -138,7 +140,9 @@ Controllers::Shape Controllers::shapeOf(int vendor, const QSet<int> &axes)
     // The same rules as in crates/pideck-session/src/gamepad.rs.
     Shape shape;
     shape.trueNames = vendor == sony || vendor == nintendo;
-    shape.family = vendor == sony ? u"playstation"_s : vendor == nintendo ? u"nintendo"_s : u"xbox"_s;
+    shape.family = vendor == sony ? u"playstation"_s : vendor == nintendo ? u"nintendo"_s
+                                          : vendor == valve    ? u"steam"_s
+                                                               : u"xbox"_s;
     const bool own = axes.contains(ABS_RX);
     if (axes.contains(ABS_GAS) && axes.contains(ABS_BRAKE)) {
         // An Xbox controller over Bluetooth.

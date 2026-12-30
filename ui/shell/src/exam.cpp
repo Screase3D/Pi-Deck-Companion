@@ -1,6 +1,7 @@
 #include "exam.h"
 
 #include "camera.h"
+#include "microphone.h"
 #include "session.h"
 
 #include <QCoreApplication>
@@ -316,24 +317,7 @@ QByteArray Exam::tones()
             }
         }
     }
-    QByteArray head;
-    const auto number = [&head](auto value) {
-        const auto bytes = qToLittleEndian(value);
-        head.append(reinterpret_cast<const char *>(&bytes), sizeof(bytes));
-    };
-    head += "RIFF";
-    number(quint32(36 + samples.size()));
-    head += "WAVEfmt ";
-    number(quint32(16));
-    number(quint16(1));
-    number(quint16(2));
-    number(quint32(rate));
-    number(quint32(rate * 4));
-    number(quint16(4));
-    number(quint16(16));
-    head += "data";
-    number(quint32(samples.size()));
-    return head + samples;
+    return Microphone::wav(samples, rate, 2);
 }
 
 QString Exam::table(const QVariantList &rows, const QString &heading, const QString &facts)

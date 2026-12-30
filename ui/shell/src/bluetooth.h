@@ -82,6 +82,9 @@ private:
     /// Tells what has changed since the last look.
     void compare();
     void reach(const QString &path, bool again);
+    /// Asks the headphones or the speaker of the last time to come back. They
+    /// give up when they call before the sound server is there.
+    void callBack();
     void finish(const QString &path, const QString &reason);
     void ask(const QVariantMap &question);
     QString nameOf(const QString &path) const;
@@ -89,6 +92,10 @@ private:
 
     QDBusConnection m_bus;
     QTimer m_soon;
+    QTimer m_later;
+    int m_calls = 0;
+    /// Was switched on when we last looked.
+    bool m_awake = false;
     QString m_adapter;
     bool m_on = false;
     bool m_searching = false;

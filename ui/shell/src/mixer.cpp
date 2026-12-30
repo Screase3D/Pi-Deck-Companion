@@ -21,7 +21,7 @@ QString kindOf(const QJsonObject &props, bool records)
     const auto name = props["node.name"_L1].toString();
     const auto form = props["device.form-factor"_L1].toString();
     if (form == "speaker"_L1 || form == "portable"_L1) {
-        return u"sound"_s;
+        return records ? u"microphone"_s : u"sound"_s;
     }
     if (name.startsWith("bluez"_L1) || form.startsWith("head"_L1)) {
         return u"headphones"_s;
@@ -125,6 +125,18 @@ Mixer::Devices Mixer::parse(const QByteArray &dump)
             chosen.insert(entry["key"_L1].toString(), entry["value"_L1]["name"_L1].toString());
         }
     }
+    // A device keeps the volume of its own sockets, and that is the one that
+    // wpctl reads and sets. What the node itself says may be something else,
+    // above all with Bluetooth.
+    QHash<std::pair<int, int>, QJsonObject> sockets;
+    for (const auto &one : objects) {
+        const auto object = one.toObject();
+        for (const auto &entry : object["info"_L1]["params"_L1]["Route"_L1].toArray()) {
+            if (const auto state = entry["props"_L1].toObject(); state.contains("channelVolumes"_L1)) {
+                sockets.insert({object["id"_L1].toInt(), entry["device"_L1].toInt(-1)}, state);
+            }
+        }
+    }
     Devices devices;
     for (const auto &one : objects) {
         const auto info = one.toObject()["info"_L1].toObject();
@@ -141,6 +153,11 @@ Mixer::Devices Mixer::parse(const QByteArray &dump)
             if (param.toObject().contains("channelVolumes"_L1)) {
                 state = param.toObject();
             }
+        }
+        if (!program && props.contains("card.profile.device"_L1)) {
+            // Both come as numbers or as text.
+            const std::pair socket{props["device.id"_L1].toVariant().toInt(), props["card.profile.device"_L1].toVariant().toInt()};
+            state = sockets.value(socket, state);
         }
         const auto channels = state["channelVolumes"_L1].toArray();
         // A program that has not begun yet has none.

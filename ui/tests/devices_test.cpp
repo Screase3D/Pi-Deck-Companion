@@ -2,6 +2,7 @@
 #include "controllers.h"
 #include "exam.h"
 #include "layouts.h"
+#include "microphone.h"
 #include "mixer.h"
 #include "regions.h"
 #include "storage.h"
@@ -60,6 +61,36 @@ private Q_SLOTS:
         QVERIFY(Mixer::parse("nonsense").outputs.isEmpty());
     }
 
+    void believesTheDeviceAboutItsVolume()
+    {
+        // A speaker over Bluetooth: turned up all the way, while its node
+        // still says something else.
+        const QByteArray dump = R"json([
+            {"id": 70, "info": {"props": {"device.api": "bluez5"}, "params": {"Route": [
+                {"index": 2, "direction": "Input", "device": 0, "props": {"mute": true, "channelVolumes": [0.125]}},
+                {"index": 1, "direction": "Output", "device": 1, "props": {"mute": false, "channelVolumes": [1.0, 1.0]}},
+                {"index": 3, "direction": "Output", "device": 4}]}}},
+            {"id": 71, "info": {"props": {"media.class": "Audio/Sink", "node.name": "bluez_output.AA", "device.id": 70,
+                "card.profile.device": 1, "device.form-factor": "portable"},
+                "params": {"Props": [{"mute": true, "channelVolumes": [0.166375, 0.166375]}]}}},
+            {"id": 72, "info": {"props": {"media.class": "Audio/Source", "node.name": "bluez_input.AA", "device.id": "70",
+                "card.profile.device": "0", "device.form-factor": "portable"}, "params": {}}},
+            {"id": 73, "info": {"props": {"media.class": "Audio/Sink", "node.name": "other", "device.id": 70,
+                "card.profile.device": 9}, "params": {"Props": [{"channelVolumes": [0.125]}]}}}
+        ])json";
+        const auto devices = Mixer::parse(dump);
+        QCOMPARE(devices.outputs.size(), 2);
+        const auto speaker = devices.outputs.first().toMap();
+        QCOMPARE(speaker.value(u"volume"_s).toReal(), 1.0);
+        QVERIFY(!speaker.value(u"muted"_s).toBool());
+        QCOMPARE(speaker.value(u"kind"_s), u"sound"_s);
+        QCOMPARE(devices.outputs.last().toMap().value(u"volume"_s).toReal(), 0.5);
+        const auto microphone = devices.inputs.first().toMap();
+        QCOMPARE(microphone.value(u"volume"_s).toReal(), 0.5);
+        QVERIFY(microphone.value(u"muted"_s).toBool());
+        QCOMPARE(microphone.value(u"kind"_s), u"microphone"_s);
+    }
+
     void readsKeyboardLayouts()
     {
         const auto all = Layouts::parse(u"! model\n  pc105  Generic\n\n! layout\n  us              English (US)\n"
@@ -92,6 +123,54 @@ private Q_SLOTS:
 
         const QByteArray devices = "I: Bus=0003\nN: Name=\"Pi-Deck touch buttons\"\nP: Phys=\n\nN: Name=\"rii \"X1\"\"\n";
         QCOMPARE(Exam::inputs(devices), (QStringList{u"Pi-Deck touch buttons"_s, u"rii \"X1\""_s}));
+    }
+
+    void judgesWhatTheMicrophoneHears()
+    {
+        const auto samples = [](qint16 value) {
+            QByteArray bytes(400, 0);
+            for (qsizetype at = 0; at < bytes.size(); at += 40) {
+                qToLittleEndian(qint16(at % 80 ? -value : value), bytes.data() + at);
+            }
+            return bytes;
+        };
+        QCOMPARE(Microphone::judge(samples(0)), u"nothing"_s);
+        QCOMPARE(Microphone::judge(samples(200)), u"quiet"_s);
+        QCOMPARE(Microphone::judge(samples(9000)), u"good"_s);
+        QCOMPARE(Microphone::peak(samples(-32768)), 1.0);
+        QCOMPARE(Microphone::bar(0), 0.0);
+        QCOMPARE(Microphone::bar(1), 1.0);
+        QVERIFY(qAbs(Microphone::bar(0.0316) - 0.5) < 0.01);
+        const auto file = Microphone::wav(samples(9000), 16000, 1);
+        QCOMPARE(file.size(), 444);
+        QCOMPARE(qFromLittleEndian<quint32>(file.constData() + 24), 16000u);
+        QCOMPARE(qFromLittleEndian<quint32>(file.constData() + 28), 32000u);
+    }
+
+    /// Only where a sound server with a microphone runs, see tests/microphone.sh.
+    void recordsFromTheMicrophone()
+    {
+        if (!qEnvironmentVariableIsSet("PIDECK_MICROPHONE")) {
+            QSKIP("no microphone");
+        }
+        auto *microphone = Microphone::create(nullptr, nullptr);
+        microphone->test(false);
+        QCOMPARE(microphone->state(), u"waiting"_s);
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->state(), u"listening"_s, 6000);
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->state(), u"playing"_s, 9000);
+        QCOMPARE(microphone->verdict(), u"good"_s);
+        QCOMPARE(microphone->levels().size(), Microphone::bars);
+        QVERIFY(microphone->levels().at(20).toReal() > 0.6);
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->state(), u"idle"_s, 9000);
+        QVERIFY(microphone->recorded());
+        // A second one right after stopping the first.
+        microphone->test(false);
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->state(), u"listening"_s, 6000);
+        microphone->stop();
+        QVERIFY(!microphone->recorded());
+        microphone->test(false);
+        QTRY_COMPARE_WITH_TIMEOUT(microphone->state(), u"listening"_s, 6000);
+        microphone->stop();
     }
 
     void playsTonesAndWritesTables()

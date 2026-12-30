@@ -26,12 +26,23 @@ Column {
     Heading { text: qsTr("Connected"); height: 30 }
     Repeater {
         model: Controllers.devices
-        ActionRow {
+        Panel {
+            id: pad
             required property var modelData
             width: pads.width
-            label: modelData.name
-            action: qsTr("Try it out")
-            onRequested: pads.owner.controllerRequested("", modelData.name)
+            height: 132
+            Item {
+                x: 16; y: 12
+                width: 178; height: 108
+                ControllerPicture { still: true; family: pad.modelData.family; scale: 0.342; transformOrigin: Item.TopLeft }
+            }
+            Column {
+                anchors { left: parent.left; leftMargin: 216; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                spacing: 8
+                DeckText { width: parent.width; text: pad.modelData.name; font.weight: Font.DemiBold }
+                DeckText { width: parent.width; text: qsTr("Layout as on %1").arg(ControllerMaps.makers[pad.modelData.family] ?? "Xbox"); color: Theme.quiet; font.pixelSize: 14 }
+                DeckButton { height: 44; text: qsTr("Try it out"); onClicked: pads.owner.controllerRequested("", pad.modelData.name) }
+            }
         }
     }
     ActionRow {
