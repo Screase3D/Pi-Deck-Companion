@@ -23,7 +23,19 @@ async def devices():
     from bumble.link import LocalLink
     from bumble.transport import open_transport
 
-    link = LocalLink()
+    class Link(LocalLink):
+        """The one of bumble 0.0.236 forgets under which address somebody has
+        connected, and Linux uses another one to look around."""
+
+        def send_acl_data(self, sender_controller, destination_address, transport, data):
+            for connection in sender_controller.le_connections.values():
+                receiver = self.find_le_controller(destination_address)
+                if connection.peer_address == destination_address and receiver:
+                    asyncio.get_running_loop().call_soon(receiver.on_link_acl_data, connection.self_address, transport, data)
+                    return
+            super().send_acl_data(sender_controller, destination_address, transport, data)
+
+    link = Link()
     kernel = await open_transport("vhci")
     deck = Controller("deck", host_source=kernel.source, host_sink=kernel.sink, link=link, public_address="D8:3A:DD:00:00:01")
 
