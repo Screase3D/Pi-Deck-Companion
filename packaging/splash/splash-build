@@ -1,0 +1,8 @@
+#!/bin/sh
+# Puts a new boot animation into what the kernel starts with. Remembers which
+# one only when that has worked, so a restart in between does no harm.
+#
+#   splash-build SUM
+set -eu
+update-initramfs -u -k all
+echo "$1" > /var/lib/pideck/splash-built

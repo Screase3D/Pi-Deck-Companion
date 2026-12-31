@@ -5846,6 +5846,18 @@
         <source>Hidden. The settings under Programs bring it back.</source>
         <translation>Ausgeblendet. In den Einstellungen unter Programme kommt sie zurück.</translation>
     </message>
+    <message>
+        <source>Picture quality: %1</source>
+        <translation>Bildqualität: %1</translation>
+    </message>
+    <message>
+        <source>like the deck</source>
+        <translation>wie das Deck</translation>
+    </message>
+    <message>
+        <source>The deck cannot show this picture right now</source>
+        <translation>Das Deck kann dieses Bild gerade nicht zeigen</translation>
+    </message>
 </context>
 <context>
     <name>MenuBox</name>
@@ -7780,6 +7792,18 @@
     <message>
         <source>Disconnect</source>
         <translation>Trennen</translation>
+    </message>
+    <message>
+        <source>Like the deck</source>
+        <translation>Wie das Deck</translation>
+    </message>
+    <message>
+        <source>Whole monitor</source>
+        <translation>Ganzer Monitor</translation>
+    </message>
+    <message>
+        <source>Picture quality</source>
+        <translation>Bildqualität</translation>
     </message>
 </context>
 <context>

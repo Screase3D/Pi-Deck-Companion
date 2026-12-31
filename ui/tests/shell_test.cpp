@@ -1386,6 +1386,25 @@ private Q_SLOTS:
         QTRY_VERIFY(code && code->isVisible());
         QCOMPARE(code->property("text").toString(), u"482 913"_s);
 
+        // How fine the picture is, chosen here or in a browser.
+        const auto lit = [this](const QString &size) {
+            auto *button = below(page(), qPrintable("quality-"_L1 + size));
+            return button && button->property("selected").toBool();
+        };
+        QTRY_VERIFY(lit({}));
+        QMetaObject::invokeMethod(below(page(), "quality-2048x1200"), "clicked");
+        QTRY_VERIFY(lit(u"2048x1200"_s) && !lit({}));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"2048x1200"_s);
+        remote->take(R"({"picture":{"size":[1920,1080],"whole":true,"sizes":[[1024,600],[1536,900],[2048,1200]],"monitor":[1920,1080],"refused":false}})");
+        QTRY_VERIFY(lit(u"1920x1080&whole"_s));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"2048x1200"_s);
+        remote->take(R"({"picture":{"size":[1536,900],"whole":false,"sizes":[[1024,600],[1536,900],[2048,1200]],"monitor":null,"refused":false}})");
+        QTRY_VERIFY(lit(u"1536x900"_s));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"1536x900"_s);
+        QVERIFY(!below(page(), "quality-none")->property("enabled").toBool());
+        remote->choose({});
+        QTRY_COMPARE(prefs->property("remotePicture").toString(), QString());
+
         // Whoever sits here is told, and it stays to be seen.
         QSignalSpy arrived(remote, &Remote::arrived);
         remote->take(R"({"visitors":[{"name":"Firefox - Linux","kind":"screen"}]})");

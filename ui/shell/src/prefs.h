@@ -141,6 +141,8 @@ class Prefs : public QObject
     Q_PROPERTY(bool transferPlain MEMBER m_transferPlain NOTIFY changed)
     /// Other devices may see and use the deck, see remote.h.
     Q_PROPERTY(bool remote MEMBER m_remote NOTIFY changed)
+    /// How fine the picture is there, such as `2048x1200`, empty like the deck.
+    Q_PROPERTY(QString remotePicture MEMBER m_remotePicture NOTIFY changed)
     /// See backup.h.
     Q_PROPERTY(QString backupTarget MEMBER m_backupTarget NOTIFY changed)
     Q_PROPERTY(QStringList backupParts MEMBER m_backupParts NOTIFY changed)
@@ -352,6 +354,7 @@ private:
     QStringList m_tunnelHomes;
     bool m_transferPlain = false;
     bool m_remote = false;
+    QString m_remotePicture;
     QString m_backupTarget;
     QStringList m_backupParts{QStringLiteral("games"), QStringLiteral("projects"), QStringLiteral("documents")};
     bool m_backupDaily = false;

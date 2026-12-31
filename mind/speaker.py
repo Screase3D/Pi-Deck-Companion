@@ -3,15 +3,14 @@
 As long as somebody records from it, it is connected like a telephone: narrow
 and thin. For music there is another way, but then its microphone is closed.
 WirePlumber changes between the two when a recording begins and ends, but it
-waits before both and believes what it is told. The change is made here instead,
-and nobody listens or speaks until the speaker is really there again.
+waits before both and goes by the name of the profile. The change is made here
+instead, and nobody listens or speaks until the speaker is really there.
 
-What it is told is not always true: on the way back to music a speaker may have
-no line for music any more. PipeWire takes away its sound and its microphone
-then, tries for a long time to get a new line, and still calls it a telephone.
-Whoever records now hears nothing but silence. So only the sound and the
-microphone themselves count here, never the name of the profile, and the change
-to a telephone is always asked for, even if it seems to be one."""
+That name is wrong now and then: PipeWire has changed back to music, but still
+calls it a telephone. Whoever believes that does not open the microphone and
+records nothing but silence. So only the sound and the microphone themselves
+count here, and the change to a telephone is always asked for, even if it seems
+to be one already."""
 
 import json
 import subprocess

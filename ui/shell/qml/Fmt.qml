@@ -600,6 +600,11 @@ QtObject {
     // What the local AI does, see Mind.phase. `answering` is when the first
     // words are there, `step` is the shortest name.
     // What came of listening if nobody has been understood.
+    // What people call a picture with that many lines.
+    function lines(count: int): string {
+        return count < 1080 ? "HD" : count < 1440 ? "Full HD" : "QHD";
+    }
+
     function mindMissed(missed: var): var {
         const facts = [];
         if (missed.first !== undefined && missed.first !== null && missed.first >= 1)

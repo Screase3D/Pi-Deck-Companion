@@ -103,6 +103,7 @@ void Remote::start()
         take(QJsonDocument(QJsonObject{{u"known"_s, QJsonArray{QJsonObject{{u"id"_s, u"1"_s}, {u"name"_s, u"Chrome - Windows"_s}, {u"last"_s, now}},
                                                                QJsonObject{{u"id"_s, u"2"_s}, {u"name"_s, u"Chrome - Android"_s}, {u"last"_s, now - 90'000}}}}})
                  .toJson(QJsonDocument::Compact));
+        QTimer::singleShot(0, this, [this] { choose(m_usual); });
         return;
     }
     const auto near = QStandardPaths::findExecutable(u"pideck-session"_s, {QCoreApplication::applicationDirPath()});
@@ -112,6 +113,8 @@ void Remote::start()
         send({{u"layout"_s, m_layout}});
     }
     send({{u"facts"_s, QJsonObject::fromVariantMap(m_facts)}});
+    // By then the interface has said what is usual, however it begins.
+    QTimer::singleShot(0, this, [this] { choose(m_usual); });
 }
 
 void Remote::stop()
@@ -169,6 +172,19 @@ void Remote::setLayout(const QString &layout)
     }
 }
 
+void Remote::choose(const QString &size)
+{
+    if (Session::isSimulated()) {
+        const auto pixels = size.section(u'&', 0, 0).split(u'x');
+        const QJsonValue wanted = pixels.size() == 2 ? QJsonValue(QJsonArray{pixels[0].toInt(), pixels[1].toInt()}) : QJsonValue();
+        const QJsonObject picture{{u"size"_s, wanted}, {u"whole"_s, size.contains(u'&')}, {u"refused"_s, false}, {u"monitor"_s, QJsonArray{3440, 1440}},
+                                  {u"sizes"_s, QJsonArray{QJsonArray{1024, 600}, QJsonArray{1536, 900}, QJsonArray{2048, 1200}, QJsonArray{2458, 1440}}}};
+        take(QJsonDocument(QJsonObject{{u"picture"_s, picture}}).toJson(QJsonDocument::Compact));
+        return;
+    }
+    send({{u"picture"_s, size}});
+}
+
 void Remote::forget(const QString &id)
 {
     if (Session::isSimulated()) {
@@ -221,6 +237,14 @@ void Remote::take(const QByteArray &line)
         Q_EMIT go(news["go"_L1].toString());
     } else if (news.contains("clip"_L1)) {
         Q_EMIT clip(news["clip"_L1].toString());
+    } else if (news.contains("picture"_L1)) {
+        m_picture = news["picture"_L1].toObject().toVariantMap();
+        if (!m_picture.value(u"whole"_s).toBool()) {
+            // Also if somebody in a browser has chosen it.
+            const auto size = m_picture.value(u"size"_s).toList();
+            m_usual = size.size() == 2 ? u"%1x%2"_s.arg(size[0].toInt()).arg(size[1].toInt()) : QString();
+        }
+        Q_EMIT pictureChanged();
     } else if (news.contains("no-screen"_L1)) {
         Q_EMIT noScreen(news["no-screen"_L1].toString());
     }

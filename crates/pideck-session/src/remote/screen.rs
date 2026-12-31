@@ -14,10 +14,11 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
+use serde::Serialize;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::UnixStream;
 use tokio::process::{Child, Command};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, watch};
 use tokio::time::{Instant, timeout};
 
 use futures_util::{SinkExt, StreamExt};
@@ -25,6 +26,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 use super::fine::{self, Before, Picture};
 use super::web::Socket;
+use super::{News, tell};
 use crate::outputs::SHARP;
 
 /// The first words of the protocol come at once.
@@ -40,16 +42,64 @@ const MISSED: u32 = 3;
 const PICTURE: usize = 256;
 const FIRST_PICTURE: Duration = Duration::from_secs(12);
 
+/// Whoever reloads the page or loses the network for a moment finds everything
+/// as it was, after that a monitor somewhere else counts no more.
+const FORGETS: Duration = Duration::from_secs(20);
+
+/// What everybody sees, for the deck and for all browsers.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct Shown {
+    /// Nothing is the picture of the deck as it is.
+    size: Option<(i32, i32)>,
+    whole: bool,
+    /// Those with the shape of the deck, its own comes first.
+    sizes: Vec<(i32, i32)>,
+    /// Of whoever has looked last.
+    monitor: Option<(i32, i32)>,
+    /// The last wish could not be fulfilled.
+    refused: bool,
+}
+
+#[derive(Default)]
 struct Inner {
     child: Option<Child>,
     users: u32,
     /// Another picture than the one on the screen, and what was there before.
     fine: Option<(Picture, Before)>,
+    /// How it is for whoever comes. Never the monitor of somebody.
+    usual: Option<Picture>,
+    /// Chosen while somebody looks, on the deck or in a browser.
+    chosen: Option<Option<Picture>>,
+    monitor: Option<(i32, i32)>,
+    refused: bool,
+    /// Counts how often everybody was gone.
+    empty: u64,
 }
 
 impl Inner {
     fn picture(&self) -> Option<Picture> {
         self.fine.as_ref().map(|(picture, _)| *picture)
+    }
+
+    fn choose(&mut self, picture: Option<Picture>) {
+        self.refused = false;
+        self.chosen = Some(picture);
+        if !picture.is_some_and(|p| p.whole) {
+            self.usual = picture;
+        }
+    }
+
+    /// What it should be now. A page that still wants its whole monitor gets it
+    /// if nobody has decided anything since, for example after a new start.
+    fn wanted(&mut self, asked: Option<Picture>) -> Option<Picture> {
+        match (self.chosen, asked) {
+            (Some(chosen), _) => chosen,
+            (None, Some(picture)) if picture.whole => {
+                self.chosen = Some(asked);
+                asked
+            }
+            _ => self.usual,
+        }
     }
 }
 
@@ -58,6 +108,7 @@ pub struct Screens {
     place: PathBuf,
     layout: Arc<Quick<String>>,
     inner: Arc<Mutex<Inner>>,
+    shown: Arc<watch::Sender<Shown>>,
 }
 
 /// `de(nodeadkeys)` is `de-nodeadkeys` for wayvnc.
@@ -82,11 +133,8 @@ impl Screens {
         Ok(Self {
             place,
             layout: Arc::default(),
-            inner: Arc::new(Mutex::new(Inner {
-                child: None,
-                users: 0,
-                fine: None,
-            })),
+            inner: Arc::default(),
+            shown: Arc::new(watch::channel(Shown::default()).0),
         })
     }
 
@@ -131,10 +179,13 @@ impl Screens {
 
     /// The connection, and what has already been read from it. Who has just
     /// chosen another picture gets it `now`, and with him everybody who is
-    /// already there. Otherwise two browsers with different wishes would take
-    /// it away from each other forever.
+    /// already there.
     async fn enter(&self, wish: Option<Picture>, now: bool) -> Result<(UnixStream, Vec<u8>)> {
         let mut inner = self.inner.lock().await;
+        if now {
+            inner.choose(wish);
+        }
+        let wish = inner.wanted(wish);
         if inner.child.is_some() && wish != inner.picture() && (now || inner.users == 0) {
             end(&mut inner).await;
         }
@@ -153,7 +204,11 @@ impl Screens {
         if let (Some(picture), None) = (wish, inner.picture()) {
             match tokio::task::spawn_blocking(move || fine::begin(picture)).await? {
                 Ok(before) => inner.fine = Some((picture, before)),
-                Err(e) => eprintln!("only the picture of the screen: {e:#}"),
+                Err(e) => {
+                    eprintln!("only the picture of the screen: {e:#}");
+                    inner.chosen = Some(None);
+                    inner.refused = true;
+                }
             }
         }
         inner.child = Some(self.begin(inner.fine.is_some())?);
@@ -196,7 +251,71 @@ impl Screens {
         // At once, so loading the page again always helps.
         if inner.users == 0 {
             end(&mut inner).await;
+            inner.empty += 1;
+            let (screens, empty) = (self.clone(), inner.empty);
+            tokio::spawn(async move {
+                tokio::time::sleep(FORGETS).await;
+                screens.forget(empty).await;
+            });
         }
+    }
+
+    /// Nobody has come back.
+    async fn forget(&self, empty: u64) {
+        {
+            let mut inner = self.inner.lock().await;
+            if inner.users > 0 || inner.empty != empty {
+                return;
+            }
+            inner.chosen = None;
+            inner.monitor = None;
+            inner.refused = false;
+        }
+        self.announce().await;
+    }
+
+    /// Another picture for everybody, chosen on the deck. The browsers notice
+    /// that this one ends and come back for the other one.
+    pub async fn choose(&self, picture: Option<Picture>) {
+        {
+            let mut inner = self.inner.lock().await;
+            inner.choose(picture);
+            if inner.users == 0 {
+                // Not a word about it to a page that was here a moment ago.
+                inner.chosen = None;
+            } else if inner.child.is_some() && picture != inner.picture() {
+                end(&mut inner).await;
+            }
+        }
+        self.announce().await;
+    }
+
+    /// Everybody hears what is shown now and what else there is.
+    async fn announce(&self) {
+        let sizes = self.choices().await.unwrap_or_default();
+        let shown = {
+            let inner = self.inner.lock().await;
+            let picture = inner.chosen.unwrap_or(inner.usual);
+            Shown {
+                size: picture.map(|p| p.size),
+                whole: picture.is_some_and(|p| p.whole),
+                sizes,
+                monitor: inner.monitor,
+                refused: inner.refused,
+            }
+        };
+        self.shown.send_if_modified(|before| {
+            let other = *before != shown;
+            if other {
+                tell(&News::Picture(shown.clone()));
+                *before = shown;
+            }
+            other
+        });
+    }
+
+    pub fn follow(&self) -> watch::Receiver<Shown> {
+        self.shown.subscribe()
     }
 
     async fn child(&self) -> Option<u32> {
@@ -259,8 +378,15 @@ impl Screens {
     /// Until one side has had enough. The `query` of the address says which
     /// picture it should be.
     pub async fn show(&self, socket: &mut Socket, query: &str) -> Result<()> {
-        let now = query.split('&').any(|p| p == "now");
-        let (stream, words) = self.enter(Picture::wanted(query), now).await?;
+        let mut parts = query.split('&');
+        let monitor = parts.clone().find_map(|p| p.strip_prefix("monitor="));
+        if let Some(size) = monitor.and_then(fine::pixels) {
+            self.inner.lock().await.monitor = Some(size);
+        }
+        let now = parts.any(|p| p == "now");
+        let entered = self.enter(Picture::wanted(query), now).await;
+        self.announce().await;
+        let (stream, words) = entered?;
         let _seat = Seat(self.clone());
         let child = self.child().await;
         let result = tokio::select! {
@@ -395,7 +521,29 @@ async fn carry(socket: &mut Socket, stream: UnixStream, words: Vec<u8>) -> Resul
 
 #[cfg(test)]
 mod tests {
-    use super::spoken;
+    use super::{Inner, Picture, spoken};
+
+    #[test]
+    fn one_picture_for_everybody() {
+        let fine = Picture::wanted("size=2048x1200");
+        let monitor = Picture::wanted("size=3440x1440&whole");
+        let mut inner = Inner::default();
+        assert_eq!(inner.wanted(fine), None, "a page has no usual size");
+        inner.choose(fine);
+        assert_eq!(inner.wanted(None), fine);
+        inner.choose(monitor);
+        assert_eq!(inner.wanted(None), monitor);
+        // The deck says something else, the page still remembers its monitor.
+        inner.choose(None);
+        assert_eq!(inner.wanted(monitor), None);
+        // Everybody was gone for a while.
+        inner.choose(fine);
+        inner.choose(monitor);
+        inner.chosen = None;
+        assert_eq!(inner.wanted(None), fine);
+        assert_eq!(inner.wanted(monitor), monitor);
+        assert_eq!(inner.wanted(None), monitor, "and then for the others too");
+    }
 
     #[test]
     fn names_the_layout_the_way_wayvnc_wants_it() {

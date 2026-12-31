@@ -15,10 +15,10 @@ export function openScreen(root, line, ask) {
   let known = "";
   const button = root.querySelector("#size");
   const sizes = document.getElementById("sizes");
-  // Another picture than the one on the deck, "2048x1200" or with "&whole".
-  let wish = remembered();
-  // Just chosen, so it counts more than what others are looking at.
-  let now = false;
+  // What the deck shows to everybody, chosen there or in a browser.
+  let shown = { size: null, whole: false, refused: false };
+  // Chosen here just now, "2048x1200", with "&whole" or "" for the deck's own.
+  let wish = null;
   let brief = 0;
 
   const say = text => {
@@ -29,7 +29,11 @@ export function openScreen(root, line, ask) {
   function open() {
     say(words.looking);
     // noVNC does not pass on why the other side has closed.
-    const query = [wish && `size=${wish}`, now && "now"].filter(Boolean).join("&");
+    // This tab still wants its monitor if the deck has started anew meanwhile.
+    const size = wish ?? remembered();
+    const own = monitor();
+    const query = [size && `size=${size}`, wish !== null && "now", own && `monitor=${own.join("x")}`].filter(Boolean).join("&");
+    wish = null;
     const socket = new WebSocket(`wss://${location.host}/ws/screen?${query}`, ["binary"]);
     let why = 0;
     socket.addEventListener("close", event => { why = event.code; });
@@ -44,7 +48,6 @@ export function openScreen(root, line, ask) {
       say("");
       rfb.focus();
       offer();
-      look();
     });
     rfb.addEventListener("disconnect", () => {
       rfb = null;
@@ -61,31 +64,35 @@ export function openScreen(root, line, ask) {
     const canvas = view.querySelector("canvas");
     return canvas ? `${canvas.width}x${canvas.height}` : "";
   };
+  // A whole monitor switches off the deck, so only until this tab is closed.
+  // Everything else the deck knows itself.
   function remembered() {
-    // The one that switches off the deck only until this tab is closed.
     try {
-      return sessionStorage.getItem("size") ?? localStorage.getItem("size") ?? "";
+      return sessionStorage.getItem("size") ?? "";
     } catch {
       return "";
     }
   }
   function remember() {
     try {
-      const whole = wish.includes("whole");
-      sessionStorage.setItem("size", wish);
-      if (!whole)
-        localStorage.setItem("size", wish);
+      if (shown.whole)
+        sessionStorage.setItem("size", `${shown.size.join("x")}&whole`);
+      else
+        sessionStorage.removeItem("size");
     } catch { /* Only for now. */ }
   }
-  // What came of the choice.
-  function look() {
-    button.classList.toggle("lit", !!wish && wish.split("&")[0] === seen());
-    if (now && wish && wish.split("&")[0] !== seen()) {
+  const called = lines => lines < 1080 ? "HD" : lines < 1440 ? "Full HD" : "QHD";
+  function learn(facts) {
+    const refused = facts.refused && !shown.refused;
+    shown = facts;
+    remember();
+    button.classList.toggle("lit", !!shown.size);
+    button.textContent = shown.whole ? words.sizeShort : shown.size ? called(Math.min(...shown.size)) : "HD";
+    if (refused) {
       say(words.sizeNot);
       clearTimeout(brief);
       brief = setTimeout(() => say(""), 2600);
     }
-    now = false;
   }
   function choose(size) {
     sizes.close();
@@ -93,8 +100,6 @@ export function openScreen(root, line, ask) {
     if (size.includes("whole"))
       fill();
     wish = size;
-    now = true;
-    remember();
     // Comes back by itself, with the new one.
     tries = 0;
     rfb?.disconnect();
@@ -112,7 +117,6 @@ export function openScreen(root, line, ask) {
     const list = sizes.querySelector("#size-list");
     const answer = await fetch("/api/sizes").then(r => r.ok ? r.json() : null).catch(() => null);
     const own = answer?.sizes ?? [];
-    const called = lines => lines < 1080 ? "HD" : lines < 1440 ? "Full HD" : "QHD";
     const rows = own.map((size, i) => [i ? size.join("x") : "", i ? called(Math.min(...size)) : words.sizePlain, size]);
     const whole = monitor();
     if (whole)
@@ -192,6 +196,7 @@ export function openScreen(root, line, ask) {
 
   open();
   return {
+    picture: learn,
     // Copied on the deck. Works as long as this window is in front.
     clip(text) {
       if (text === known)

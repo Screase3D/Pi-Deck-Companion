@@ -48,6 +48,10 @@ install -Dm644 third-party/novnc/AUTHORS "$root/usr/share/doc/pideck/noVNC-AUTHO
 install -Dm644 -t "$root/usr/share/pideck/greeter" packaging/greeter/rc.xml packaging/greeter/sddm.conf
 install -Dm644 -t "$root/usr/share/wayland-sessions" packaging/session/pideck.desktop
 packaging/splash/themes.sh "$root/usr/share/plymouth/themes"
+install -Dm755 -t "$root/usr/lib/pideck" packaging/splash/splash-hold packaging/splash/splash-build
+for unit in plymouth-quit sddm; do
+    install -Dm644 "packaging/files/dropins/$unit.conf" "$root/usr/lib/systemd/system/$unit.service.d/50-pideck.conf"
+done
 install -Dm644 -t "$root/usr/share/xdg-desktop-portal" packaging/session/pideck-portals.conf
 install -Dm644 -t "$root/usr/lib/systemd/system" packaging/files/pideckd.service
 install -Dm644 -t "$root/usr/lib/udev/rules.d" packaging/files/70-pideck.rules

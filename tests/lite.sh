@@ -190,6 +190,10 @@ echo "   pixels of the strokes: $best"
 [ "$best" -gt 700 ] || { [ -e "$pictures/boot.png" ] && small boot; collect boot; grep -i plymouth "$pictures/boot.log" | tail -n 20; exit 1; }
 small boot
 wait_for 180 true
+# A quick machine lets the animation finish, and only then the login screen comes.
+in_deck "journalctl -b -o short-monotonic --no-pager -u plymouth-start -u plymouth-quit -u sddm" | tee "$pictures/boot-order.txt" | grep -E 'plymouth|sddm.service' | cut -c1-120 | head -n 8
+awk -F'[][ ]+' '/Started plymouth-start/ { begun = $2 } /Finished plymouth-quit.service/ { quit = $2 } /Started sddm.service/ { login = $2 }
+    END { printf "   the animation had %.1f s, the login screen came %.1f s after it\n", quit - begun, login - quit; exit !(quit > 0 && login >= quit) }' "$pictures/boot-order.txt"
 
 echo "== the login screen"
 wait_for 90 "pgrep -f sddm-greeter"

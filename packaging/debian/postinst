@@ -43,8 +43,7 @@ if [ "$1" = configure ]; then
         now=$(find /usr/share/plymouth/themes/pideck* -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-64)
         if [ "$now" != "$(cat /var/lib/pideck/splash-built 2>/dev/null || true)" ]; then
             install -d -m 0700 /var/lib/pideck
-            systemd-run --quiet --collect --unit=pideck-splash --property=Nice=5 update-initramfs -u -k all || true
-            echo "$now" > /var/lib/pideck/splash-built
+            systemd-run --quiet --collect --unit=pideck-splash --property=Nice=5 /usr/lib/pideck/splash-build "$now" || true
         fi
     fi
 fi
