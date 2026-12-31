@@ -162,9 +162,12 @@ import json, os
 now, *more = open(os.environ["FAKE_CARD"]).read().split()
 props = lambda **p: {"info": {"props": {k.replace("_", "."): v for k, v in p.items()}}}
 sink, source = "bluez_output.00_11.1", "bluez_input.00:11"
-nodes = [props(node_name=sink, media_class="Audio/Sink", device_id=40, api_bluez5_profile=now), props(node_name="hdmi", media_class="Audio/Sink", device_id=43),
+nodes = [props(node_name="hdmi", media_class="Audio/Sink", device_id=43),
          props(node_name=source, media_class="Audio/Source", device_id=40), props(node_name="usb", media_class="Audio/Source", device_id=45)]
-if now.startswith("headset"):
+# Without a line for music there is nothing but the old name.
+if "dead" not in more and now != "off":
+    nodes.append(props(node_name=sink, media_class="Audio/Sink", device_id=40, api_bluez5_profile=now))
+if now.startswith("headset") and "dead" not in more:
     nodes.append(props(node_name="bluez_input_internal.00_11", media_class="Audio/Source/Internal", device_id=40, api_bluez5_profile=now))
 if "others" in more:
     nodes.append(props(node_name="call", media_class="Stream/Input/Audio"))
@@ -173,20 +176,28 @@ print(json.dumps([
     {"id": 40, "info": {"props": {"device.api": "bluez5", "api.bluez5.address": "00:11"}, "params": {"Profile": [{"index": 0, "name": now}],
      "EnumProfile": [{"name": n, "index": i, "priority": p, "available": "yes"} for n, i, p in can]}}}] + nodes + [
     {"id": 44, "type": "PipeWire:Interface:Metadata", "props": {"metadata.name": "default"}, "metadata": [
-        {"key": "default.audio.sink", "value": {"name": "hdmi" if "hdmi" in more else sink}},
+        {"key": "default.audio.sink", "value": {"name": "hdmi" if "hdmi" in more or "dead" in more else sink}},
         {"key": "default.audio.source", "value": {"name": "usb" if "usb" in more else source}}]}]))
 """
 FAKE_CONTROL = """#!/usr/bin/env python3
 import os, sys
-names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink", "256": "headset-head-unit-cvsd", "257": "headset-head-unit"}
+names = {"0": "off", "131": "a2dp-sink-sbc", "132": "a2dp-sink", "256": "headset-head-unit-cvsd", "257": "headset-head-unit"}
 if sys.argv[1:3] == ["set-profile", "40"]:
-    open(os.environ["FAKE_CARD"], "w").write(names[sys.argv[3]])
+    name = names[sys.argv[3]]
+    if name.startswith("a2dp") and os.path.exists(os.environ["FAKE_PLAN"] + ".gone"):
+        name = "headset-head-unit dead"
+    open(os.environ["FAKE_CARD"], "w").write(name)
+    open(os.environ["FAKE_PLAN"] + ".orders", "a").write(name + "\\n")
 """
 FAKE_BLUETOOTH = """#!/usr/bin/env python3
 import os, sys
-open(os.environ["FAKE_PLAN"] + ".anew", "a").write(sys.argv[1] + " " + sys.argv[2] + "\\n")
-if sys.argv[1] == "connect":
-    open(os.environ["FAKE_CARD"], "w").write("a2dp-sink")
+plan = os.environ["FAKE_PLAN"]
+open(plan + ".anew", "a").write(sys.argv[1] + " " + sys.argv[2] + "\\n")
+if sys.argv[1] == "connect" and not os.path.exists(plan + ".never"):
+    if os.path.exists(plan + ".gone"):
+        os.remove(plan + ".gone")
+    else:
+        open(os.environ["FAKE_CARD"], "w").write("a2dp-sink")
 """
 # Does with each start what the next word says.
 FAKE_RECORD = """#!/usr/bin/env python3
@@ -228,12 +239,43 @@ def telephone():
     one.to_music()
     one.wait()
     check("goes back to what it was before", now() == "a2dp-sink" and not one.switched, now())
-    become("headset-head-unit")
+    become("headset-head-unit dead")
     one.before = ""
-    check("does not leave it a telephone after somebody who is gone", one.to_talk() and one.switched)
+    check("opens the microphone although it only seems to be a telephone", one.to_talk() and one.switched and now() == "headset-head-unit", now())
     one.to_music()
     one.wait()
     check("takes the best one if it has never seen another", now() == "a2dp-sink-sbc", now())
+
+    def gone(what, there):
+        if there:
+            become("", plan + what)
+        elif os.path.exists(plan + what):
+            os.remove(plan + what)
+
+    # The speaker has given up its line for music.
+    one.to_talk()
+    gone(".gone", True)
+    gone(".never", True)
+    begin = time.monotonic()
+    one.to_music(patient=False)
+    one.wait()
+    check("answers as a telephone if there is no line for music", now() == "headset-head-unit" and one.switched and time.monotonic() - begin < 4, (now(), time.monotonic() - begin))
+    gone(".never", False)
+    one.to_music()
+    one.wait()
+    check("asks for a new line afterwards", now() == "a2dp-sink-sbc" and not one.switched, now())
+    one.to_talk()
+    gone(".gone", True)
+    gone(".never", True)
+    one.to_music()
+    time.sleep(3)
+    begin = time.monotonic()
+    check("does not keep anybody waiting who wants to speak", one.to_talk() and now() == "headset-head-unit" and time.monotonic() - begin < 2, (now(), time.monotonic() - begin))
+    gone(".gone", False)
+    gone(".never", False)
+    os.remove(plan + ".anew")
+    one.to_music()
+    one.wait()
     become("headset-head-unit others")
     one.to_talk()
     one.to_music()
@@ -290,12 +332,11 @@ def telephone():
     found = record("stuck", 5, lambda: True)
     check("can be stopped while nothing arrives", found[0] is False and found[2] < 3, found)
     become("a2dp-sink")
-    voice.SPEAKER.call = ""
+    os.remove(plan + ".orders")
     found = record("silence sound", 130)
-    check("calls in another way if a wireless one brings only silence", found[:2] == (True, 1) and now() == "a2dp-sink" and voice.SPEAKER.call == "headset-head-unit-cvsd", (found, now()))
-    check("remembers what has worked", voice.SPEAKER.to_talk() and now() == "headset-head-unit-cvsd", now())
-    voice.SPEAKER.to_music()
-    voice.SPEAKER.wait()
+    with open(plan + ".orders", encoding="utf-8") as file:
+        orders = file.read().split("\n")[:-1]
+    check("hangs up and calls again if a wireless one brings only silence", found[:2] == (True, 1) and orders == ["headset-head-unit", "off", "headset-head-unit", "a2dp-sink"], (found, orders))
     check("without a new connection", not os.path.exists(plan + ".anew"))
     found = record("silence silence sound", 260)
     with open(plan + ".anew", encoding="utf-8") as file:

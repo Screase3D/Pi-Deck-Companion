@@ -231,7 +231,7 @@ class Microphone:
         """After a question. A speaker that sounds like a telephone as long as
         its microphone is open gets time to change before the answer."""
         if SPEAKER.switched and SPEAKER.clear:
-            self.close()
+            self.close(patient=False)
         else:
             self.hold()
 
@@ -284,7 +284,7 @@ class Microphone:
         self._end()
         if SPEAKER.hears:
             self.tell("phase", name="mending")
-            SPEAKER.recover(self.tries)
+            SPEAKER.recover(self.tries, self.stopped)
         else:
             SPEAKER.to_talk()
         self._begin()
@@ -321,11 +321,11 @@ class Microphone:
             threading.Thread(target=keep_volume, args=(self.volume,), daemon=True).start()
         return self.numpy.frombuffer(data, dtype=self.numpy.int16).astype(self.numpy.float32) / 32768.0
 
-    def close(self):
+    def close(self, patient=True):
         if self.rest:
             self.resume()
         self._end()
-        SPEAKER.to_music()
+        SPEAKER.to_music(patient)
 
 
 def words_for(text, german):
