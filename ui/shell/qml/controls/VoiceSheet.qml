@@ -59,7 +59,7 @@ Item {
                 font.pixelSize: Mind.question ? 16 : 20
                 font.weight: Font.DemiBold
             }
-            Heading { visible: !Mind.busy && sheet.missed.title !== ""; text: sheet.missed.title; font.pixelSize: 22 }
+            Heading { width: parent.width; visible: !Mind.busy && sheet.missed.title !== ""; text: sheet.missed.title; font.pixelSize: 22 }
             DeckText {
                 width: parent.width
                 visible: !Mind.busy && text !== ""

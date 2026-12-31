@@ -130,7 +130,8 @@ QtObject {
     }
 
     // Settings of config.txt in a few words.
-    function boot(config: var): string {
+    // With `whole` also what is not about clock and hardware.
+    function boot(config: var, whole = false): string {
         if (!config)
             return none;
         const parts = [];
@@ -146,6 +147,8 @@ QtObject {
             parts.push(qsTr("USB with full current"));
         if (config["small-pages"])
             parts.push(qsTr("4K kernel"));
+        if (whole && config.splash)
+            parts.push(qsTr("boot animation"));
         return parts.length ? parts.join(", ") : qsTr("Regular settings");
     }
 
@@ -205,6 +208,7 @@ QtObject {
         case "session": return qsTr("After switching on");
         case "autologin": return qsTr("Start without a password");
         case "login-look": return qsTr("Login screen");
+        case "start-screen": return qsTr("Boot animation");
         case "packages": return qsTr("Updates of the system");
         case "share": return qsTr("Shared folder");
         }
@@ -221,9 +225,10 @@ QtObject {
             return value.mode === "firmware" ? qsTr("Kernel") : qsTr("curve of the profile");
         case "base-watts": return watts(value);
         case "update-channel": return value === "beta" ? qsTr("previews too") : qsTr("finished versions");
-        case "boot": return boot(value);
+        case "boot": return boot(value, true);
         case "update-check": return value ? qsTr("On") : qsTr("Off");
         case "warn-temp": return value ? temperature(value) : qsTr("Off");
+        case "start-screen": return ({ off: qsTr("like the system"), strokes: qsTr("Strokes"), terminal: qsTr("Terminal"), bars: qsTr("Bars"), own: qsTr("Own film") })[value.style] ?? value.style;
         case "login-look": {
             const picture = value.scene === Scenes.daily ? qsTr("New every day") : value.scene === Scenes.plain ? qsTr("Without picture") : Scenes.all.find(s => s.id === value.scene)?.label ?? value.scene;
             const colour = Theme.colours.find(c => c.color.toLowerCase() === value.accent.toLowerCase())?.label;
@@ -269,7 +274,7 @@ QtObject {
         case "foreground": return { icon: "game", label: qsTr("Your programs first"), detail: qsTr("Updates and services in the background wait when the processor is busy") };
         case "watchdog": return { icon: "restart", label: qsTr("Restart when the deck hangs"), detail: qsTr("The hardware does it by itself after 15 seconds without a sign of life") };
         case "login-screen": return { icon: "lock", label: qsTr("Login screen of Pi-Deck"), detail: qsTr("Asks for the password after logging out, also for touch") };
-        case "boot-logo": return { icon: "bolt", label: qsTr("Start screen of Pi-Deck"), detail: qsTr("From switching on until the interface is there") };
+        case "boot-logo": return { icon: "bolt", label: qsTr("Boot animation of Pi-Deck"), detail: qsTr("From switching on until the interface is there") };
         case "quick-stop": return { icon: "power", label: qsTr("Switch off without waiting"), detail: qsTr("A service that hangs gets 12 seconds and not 90") };
         case "kept-log": return { icon: "list", label: qsTr("Keep messages of the system"), detail: qsTr("They survive a restart and help after a crash, at most 100 MB") };
         case "lean-downloads": return { icon: "archive", label: qsTr("Delete installation files at once"), detail: qsTr("Packages do not stay on the SSD after they are installed") };

@@ -152,6 +152,7 @@ impl Engine {
                 | Setting::Ssh(_)
                 | Setting::Session(_)
                 | Setting::Autologin(_)
+                | Setting::StartScreen(_)
                 | Setting::LoginLook(_)) => {
                     if let Err(e) = self.apply(&before) {
                         tracing::warn!("{} not restored: {e}", before.key());
@@ -492,8 +493,9 @@ impl Engine {
             Setting::Autologin(_) => {
                 Setting::Autologin(self.host.state().autologin_user.unwrap_or_default())
             }
+            Setting::StartScreen(_) => Setting::StartScreen(self.tweaks.start_screen().screen),
             Setting::LoginLook(_) => Setting::LoginLook(self.config.login.clone()),
-            Setting::Boot(_) => Setting::Boot(self.trials.saved()),
+            Setting::Boot(_) => Setting::Boot(self.trials.spoken(self.trials.saved())),
             Setting::Packages(_) => setting.clone(),
             Setting::Share(share) => Setting::Share(ShareState {
                 connected: !share.connected,
@@ -541,6 +543,7 @@ impl Engine {
             // Kept elsewhere, not in the settings of the daemon.
             Setting::Service(_)
             | Setting::Tweak(_)
+            | Setting::StartScreen(_)
             | Setting::Hostname(_)
             | Setting::Timezone(_)
             | Setting::Language(_)
@@ -598,6 +601,7 @@ impl Engine {
             Setting::Session(id) => self.host.set_session(id),
             Setting::Autologin(user) => self.host.set_autologin(user),
             Setting::LoginLook(look) => self.tweaks.set_login_look(look),
+            Setting::StartScreen(screen) => self.tweaks.set_start_screen(screen),
             Setting::Boot(config) => self.trials.commit(*config),
             Setting::App(_) | Setting::Programs(_) | Setting::Packages(_) | Setting::Share(_) => {
                 Err(Error::invalid("this needs a job of its own"))
@@ -654,7 +658,7 @@ impl Engine {
             return Err(Error::invalid("this needs a job of its own"));
         }
         let setting = match setting {
-            Setting::Boot(config) => Setting::Boot(config.normalized()),
+            Setting::Boot(config) => Setting::Boot(self.trials.spoken(config)),
             other => other,
         };
         if self.needs_trial(&setting).is_some() {

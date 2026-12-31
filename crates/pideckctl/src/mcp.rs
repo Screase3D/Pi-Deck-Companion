@@ -398,6 +398,7 @@ fn boot(saved: BootConfig, args: &Args) -> Result<BootConfig> {
         pcie_gen3: flag("pcie_gen3", saved.pcie_gen3),
         usb_full_current: flag("usb_full_current", saved.usb_full_current),
         small_pages: flag("small_pages", saved.small_pages),
+        splash: None,
     };
     config.validate()?;
     Ok(config)

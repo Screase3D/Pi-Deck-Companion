@@ -247,16 +247,22 @@ void Pictures::readOwn()
     });
 }
 
-void Pictures::look()
+void Pictures::look(bool moving)
 {
     if (m_looking) {
         return;
     }
     m_looking = true;
     Q_EMIT foundChanged();
-    QThreadPool::globalInstance()->start([this] {
+    QThreadPool::globalInstance()->start([this, moving] {
         QFileInfoList files;
-        const auto filters = endings();
+        auto filters = endings();
+        const QStringList films{u"mp4"_s, u"webm"_s, u"mkv"_s, u"mov"_s, u"m4v"_s, u"avi"_s, u"gif"_s};
+        if (moving) {
+            for (const auto &film : films) {
+                filters << u"*."_s + film;
+            }
+        }
         for (const auto &place : places()) {
             collect(place, filters, depth, files);
         }
@@ -266,6 +272,11 @@ void Pictures::look()
         for (const auto &file : std::as_const(files)) {
             if (found.size() == most) {
                 break;
+            }
+            if (moving && films.contains(file.suffix().toLower())) {
+                found << QVariantMap{{u"url"_s, QUrl::fromLocalFile(file.filePath())}, {u"name"_s, file.completeBaseName()},
+                                     {u"folder"_s, file.dir().dirName()}, {u"film"_s, file.suffix().toLower() != "gif"_L1}};
+                continue;
             }
             // Icons and the like would only look blurred.
             const auto size = QImageReader(file.filePath()).size();

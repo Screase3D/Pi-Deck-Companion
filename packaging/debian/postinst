@@ -37,4 +37,14 @@ if [ "$1" = configure ]; then
     if [ -d /run/systemd/system ]; then
         deb-systemd-invoke restart pideckd.service >/dev/null || true
     fi
+    # The kernel starts with a copy of the start screen, so a new one has to get
+    # there as well. Goes on in the background, it takes a while.
+    if [ -d /run/systemd/system ] && [ -x /usr/sbin/plymouth-set-default-theme ] && plymouth-set-default-theme 2>/dev/null | grep -q "^pideck"; then
+        now=$(find /usr/share/plymouth/themes/pideck* -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-64)
+        if [ "$now" != "$(cat /var/lib/pideck/splash-built 2>/dev/null || true)" ]; then
+            install -d -m 0700 /var/lib/pideck
+            systemd-run --quiet --collect --unit=pideck-splash --property=Nice=5 update-initramfs -u -k all || true
+            echo "$now" > /var/lib/pideck/splash-built
+        fi
+    fi
 fi

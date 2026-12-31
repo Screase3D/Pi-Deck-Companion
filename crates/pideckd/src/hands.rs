@@ -57,6 +57,7 @@ pub fn action_for(setting: &Setting) -> Action {
         | Setting::Autologin(_)
         | Setting::Share(_)
         | Setting::Tweak(_)
+        | Setting::StartScreen(_)
         | Setting::Service(_) => Action::System,
         _ => Action::Tune,
     }

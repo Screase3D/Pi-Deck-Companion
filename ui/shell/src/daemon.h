@@ -153,6 +153,8 @@ public:
     Q_INVOKABLE void carryOut(const QVariant &request);
     /// Restarts the deck once with new settings.
     Q_INVOKABLE void tryBoot(const QVariant &config);
+    /// Pictures for a start screen, see `Film`. Answers with `framesKept`.
+    Q_INVOKABLE void keepFrames(int rate, const QList<QByteArray> &frames);
     Q_INVOKABLE void keepBoot();
     /// Ends a trial, a search and a stress test.
     Q_INVOKABLE void cancelBoot();
@@ -202,6 +204,7 @@ Q_SIGNALS:
     void shareFailed(const QString &reason);
     /// Something was deleted, or not.
     void cleaned(const QString &fault);
+    void framesKept(const QString &id);
     void timezonesFound(const QStringList &zones);
     void languagesFound(const QStringList &languages);
     void upgradePreviewed(const QVariantMap &preview);

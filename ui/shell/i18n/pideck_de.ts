@@ -2947,10 +2947,6 @@
         <translation>Für Sticks mit SIM-Karte, stört ESP32-Boards</translation>
     </message>
     <message>
-        <source>Start screen of Pi-Deck</source>
-        <translation>Startbild von Pi-Deck</translation>
-    </message>
-    <message>
         <source>From switching on until the interface is there</source>
         <translation>Vom Einschalten bis zur Oberfläche</translation>
     </message>
@@ -4117,6 +4113,38 @@
     <message>
         <source>Something was there, but no words</source>
         <translation>Da war etwas, aber keine Worte</translation>
+    </message>
+    <message>
+        <source>like the system</source>
+        <translation>wie das System</translation>
+    </message>
+    <message>
+        <source>Strokes</source>
+        <translation>Striche</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Balken</translation>
+    </message>
+    <message>
+        <source>Own film</source>
+        <translation>Eigener Film</translation>
+    </message>
+    <message>
+        <source>boot animation</source>
+        <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation</source>
+        <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation of Pi-Deck</source>
+        <translation>Bootanimation von Pi-Deck</translation>
     </message>
 </context>
 <context>
@@ -6917,6 +6945,10 @@
         <source>No pictures found. Put some into the folder Pictures or Downloads, or connect a USB stick.</source>
         <translation>Keine Bilder gefunden. Lege welche in den Ordner Bilder oder Downloads oder stecke einen USB-Stick an.</translation>
     </message>
+    <message>
+        <source>Choose a film, an animation or a picture</source>
+        <translation>Film, Animation oder Bild wählen</translation>
+    </message>
 </context>
 <context>
     <name>PowerMenu</name>
@@ -9493,10 +9525,6 @@
         <translation>Sicherung</translation>
     </message>
     <message>
-        <source>Being set up, please do not pull the cable now</source>
-        <translation>Wird eingerichtet, bitte jetzt nicht das Kabel ziehen</translation>
-    </message>
-    <message>
         <source>Games</source>
         <translation>Spiele</translation>
     </message>
@@ -9936,10 +9964,6 @@
         <translation>Nach Tageszeit</translation>
     </message>
     <message>
-        <source>Start screen of Pi-Deck</source>
-        <translation>Startbild von Pi-Deck</translation>
-    </message>
-    <message>
         <source>Start without a password</source>
         <translation>Ohne Passwort starten</translation>
     </message>
@@ -10050,6 +10074,10 @@
     <message>
         <source>Quicker start and network, more memory for games. System, Optimise shows each switch.</source>
         <translation>Schnellerer Start, schnelleres Netz, mehr Speicher für Spiele. Unter System, Optimieren steht jeder Schalter.</translation>
+    </message>
+    <message>
+        <source>Boot animation of Pi-Deck</source>
+        <translation>Bootanimation von Pi-Deck</translation>
     </message>
 </context>
 <context>
@@ -10470,6 +10498,93 @@
     <message>
         <source>More about %1</source>
         <translation>Mehr zu %1</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreenRow</name>
+    <message>
+        <source>So far the kernel shows its messages while it starts. The new way counts for one start only: if something goes wrong, switch the deck off and on again and everything is as before.</source>
+        <translation>Bisher zeigt der Kernel beim Starten seine Meldungen. Das Neue gilt nur für einen Start: Geht etwas schief, das Deck aus- und wieder einschalten, dann ist alles wie vorher.</translation>
+    </message>
+    <message>
+        <source>Trial start</source>
+        <translation>Probestart</translation>
+    </message>
+    <message>
+        <source>This needs ffmpeg, you find it among the programs.</source>
+        <translation>Dafür fehlt ffmpeg, du findest es bei den Programmen.</translation>
+    </message>
+    <message>
+        <source>There is too much going on in it. Take a shorter or calmer one.</source>
+        <translation>Darin passiert zu viel. Nimm einen kürzeren oder ruhigeren Film.</translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation>Die Datei ließ sich nicht lesen.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Reading the film …</source>
+        <translation>Liest den Film …</translation>
+    </message>
+    <message>
+        <source>Being set up, please do not pull the cable now</source>
+        <translation>Wird eingerichtet, bitte nicht den Strom trennen</translation>
+    </message>
+    <message>
+        <source>On trial for this start</source>
+        <translation>Läuft für diesen Start zur Probe</translation>
+    </message>
+    <message>
+        <source>Is set up, the kernel still has to be told to show it</source>
+        <translation>Eingerichtet, aber der Kernel zeigt noch seine Meldungen</translation>
+    </message>
+    <message>
+        <source>From switching on until the interface is there, and when switching off</source>
+        <translation>Vom Einschalten bis zur Oberfläche und beim Ausschalten</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>Behalten</translation>
+    </message>
+    <message>
+        <source>Try it</source>
+        <translation>Ausprobieren</translation>
+    </message>
+    <message>
+        <source>Like the system</source>
+        <translation>Wie das System</translation>
+    </message>
+    <message>
+        <source>Strokes</source>
+        <translation>Striche</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Balken</translation>
+    </message>
+    <message>
+        <source>Own film</source>
+        <translation>Eigener Film</translation>
+    </message>
+    <message>
+        <source>Restart to try the boot animation?</source>
+        <translation>Neu starten und die Bootanimation ausprobieren?</translation>
+    </message>
+    <message>
+        <source>That did not become a boot animation</source>
+        <translation>Daraus wurde keine Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation</source>
+        <translation>Bootanimation</translation>
     </message>
 </context>
 <context>
@@ -11745,6 +11860,10 @@
     <message>
         <source>Keep</source>
         <translation>Behalten</translation>
+    </message>
+    <message>
+        <source>The boot animation is on trial. Does everything run well?</source>
+        <translation>Die Bootanimation läuft zur Probe. Ist alles in Ordnung?</translation>
     </message>
 </context>
 <context>

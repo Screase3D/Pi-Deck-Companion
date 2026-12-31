@@ -9,9 +9,13 @@ Item {
     property var callback: null
     signal closed
 
-    function ask(callback: var): void {
+    // Films and animations as well.
+    property bool moving: false
+
+    function ask(callback: var, moving = false): void {
         box.callback = callback;
-        Pictures.look();
+        box.moving = moving;
+        Pictures.look(moving);
         shown = true;
         opacity = 1;
         cancel.forceActiveFocus();
@@ -35,7 +39,7 @@ Item {
         box: true
         anchors { fill: parent; margins: 24 }
         MouseArea { anchors.fill: parent }
-        Heading { id: head; x: 24; y: 22; text: qsTr("Choose a picture"); font.pixelSize: 22 }
+        Heading { id: head; x: 24; y: 22; text: box.moving ? qsTr("Choose a film, an animation or a picture") : qsTr("Choose a picture"); font.pixelSize: 22 }
         DeckButton {
             id: cancel
             anchors { right: parent.right; top: parent.top; margins: 14 }
@@ -59,7 +63,8 @@ Item {
                 height: grid.cellHeight
                 PictureTile {
                     anchors { fill: parent; rightMargin: 12; bottomMargin: 12 }
-                    source: parent.modelData.url
+                    source: parent.modelData.film ? "" : parent.modelData.url
+                    sign: parent.modelData.film ? "▶" : ""
                     label: parent.modelData.name
                     onChosen: {
                         const run = box.callback;

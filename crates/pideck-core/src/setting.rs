@@ -10,6 +10,7 @@ use crate::health::{Dismissal, Hidden};
 use crate::programs::{self, Bundle};
 use crate::services::{self, ServiceState};
 use crate::share::ShareState;
+use crate::splash::StartScreen;
 use crate::tweak::TweakState;
 use crate::update::Channel;
 use crate::{Error, FanCurve, Profile, Result, host};
@@ -102,6 +103,8 @@ pub enum Setting {
     /// Who is logged in after switching on without a password. Empty for
     /// nobody.
     Autologin(String),
+    /// What is on the screen until the interface is there.
+    StartScreen(StartScreen),
     /// Picture and colour of the login screen.
     LoginLook(LoginLook),
     /// Clock, voltage and other settings in `config.txt`.
@@ -140,6 +143,7 @@ impl Setting {
             Self::Ssh(_) => "ssh",
             Self::Session(_) => "session",
             Self::Autologin(_) => "autologin",
+            Self::StartScreen(_) => "start-screen",
             Self::LoginLook(_) => "login-look",
             Self::Boot(_) => "boot",
             Self::App(_) => "app",
@@ -163,6 +167,7 @@ impl Setting {
             Self::WifiCountry(code) => host::check_country(code),
             Self::Session(id) => host::check_session(id),
             Self::Autologin(user) => host::check_user(user),
+            Self::StartScreen(screen) => screen.validate(),
             Self::LoginLook(look) => look.validate(),
             Self::Programs(bundle) => programs::check_picks(&bundle.ids),
             Self::Service(service) => services::check_switchable(&service.unit),

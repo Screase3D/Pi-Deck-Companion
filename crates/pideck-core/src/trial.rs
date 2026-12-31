@@ -199,10 +199,29 @@ impl Trials {
     }
 
     pub fn saved(&self) -> BootConfig {
-        self.device
-            .config()
-            .map(|text| boot::parse(&text))
-            .unwrap_or_default()
+        self.read(&self.device.config().unwrap_or_default())
+    }
+
+    /// What `config.txt` says, and `cmdline.txt` about the start screen.
+    fn read(&self, text: &str) -> BootConfig {
+        let on = self
+            .device
+            .cmdline()
+            .is_ok_and(|text| boot::has_splash(&text));
+        BootConfig {
+            splash: on.then_some(true),
+            ..boot::parse(text)
+        }
+    }
+
+    /// The same with a word about the start screen, for the journal: only so
+    /// can it be taken back.
+    pub fn spoken(&self, config: BootConfig) -> BootConfig {
+        let config = config.resolved(&self.saved());
+        BootConfig {
+            splash: Some(config.splash == Some(true)),
+            ..config
+        }
     }
 
     fn searching(&self) -> bool {
@@ -221,7 +240,7 @@ impl Trials {
 
     pub fn status(&self) -> BootStatus {
         let text = self.device.config().unwrap_or_default();
-        let saved = boot::parse(&text);
+        let saved = self.read(&text);
         BootStatus {
             available: self.device.available(),
             saved,
@@ -264,11 +283,21 @@ impl Trials {
     /// Prepares `tryboot.txt` and plans the restart.
     fn arm(&mut self, config: BootConfig) -> Result<()> {
         config.validate()?;
+        let config = config.resolved(&self.saved());
         if config.small_pages && !self.device.has_small_pages() {
             return Err(Error::Unsupported("kernel8.img is not installed".into()));
         }
-        self.device
-            .save_trial(&boot::merge(&self.device.config()?, &config))?;
+        let on = config.splash == Some(true);
+        let cmdline = self.device.cmdline().ok();
+        // Without the file there is nothing to say about the start screen.
+        if on && cmdline.is_none() {
+            return Err(Error::Unsupported("no cmdline.txt was found".into()));
+        }
+        let own = cmdline
+            .filter(|text| boot::has_splash(text) != on)
+            .map(|text| boot::with_splash(&text, on));
+        let text = boot::merge_trial(&self.device.config()?, &config, own.is_some());
+        self.device.save_trial(&text, own.as_deref())?;
         self.state.trial = Some(Trial {
             config,
             armed_in: self.device.boot_id(),
@@ -283,8 +312,7 @@ impl Trials {
     pub fn try_out(&mut self, config: BootConfig) -> Result<()> {
         self.require_device()?;
         self.require_idle()?;
-        let config = config.normalized();
-        if config == self.state.running && self.state.trial.is_none() {
+        if config.resolved(&self.saved()) == self.state.running && self.state.trial.is_none() {
             return Err(Error::invalid("the deck already runs with these settings"));
         }
         self.state.last = None;
@@ -292,10 +320,13 @@ impl Trials {
     }
 
     /// Whether these settings may go into `config.txt` right away: the regular
-    /// ones always, everything else only after it has been tried.
+    /// ones and those that are there always, everything else only after it has
+    /// been tried. The start screen may go right away, but not come.
     pub fn may_save(&self, config: &BootConfig) -> bool {
-        let config = config.normalized();
-        config.is_stock()
+        let saved = self.saved();
+        let config = config.resolved(&saved);
+        let calm = config.splash.is_none() || config.splash == saved.splash;
+        (calm && (config.is_stock() || config.same_clock(&saved)))
             || (self.trial_runs()
                 && self
                     .state
@@ -308,6 +339,13 @@ impl Trials {
     /// journal.
     pub fn commit(&mut self, config: BootConfig) -> Result<()> {
         self.require_device()?;
+        let config = config.resolved(&self.saved());
+        let on = config.splash == Some(true);
+        if let Ok(cmdline) = self.device.cmdline() {
+            if boot::has_splash(&cmdline) != on {
+                self.device.save_cmdline(&boot::with_splash(&cmdline, on))?;
+            }
+        }
         let text = boot::merge(&self.device.config()?, &config);
         self.device.save_config(&text)?;
         self.drop_trial();

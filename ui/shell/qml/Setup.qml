@@ -302,7 +302,7 @@ Item {
             SwitchRow {
                 floating: true
                 width: parent.width
-                label: qsTr("Start screen of Pi-Deck")
+                label: qsTr("Boot animation of Pi-Deck")
                 visible: Daemon.connected && (tweak("boot-logo").possible ?? false)
                 function tweak(id: string): var { return (Daemon.tweaks.tweaks ?? []).find(t => t.id === id) ?? {}; }
                 on: tweak("boot-logo").on ?? false

@@ -23,6 +23,7 @@ pub mod setting;
 pub mod share;
 pub mod sim;
 pub mod snapshot;
+pub mod splash;
 pub mod store;
 pub mod stress;
 pub mod trial;

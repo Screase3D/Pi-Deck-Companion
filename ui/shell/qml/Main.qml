@@ -687,6 +687,11 @@ Window {
             signsBox.choose("smileys");
         },
         "box-power": () => powerMenu.open(),
+        "box-splash": () => {
+            openSettings("look");
+            Daemon.change("start-screen", { style: "strokes" });
+            Qt.callLater(() => host.page.toEnd());
+        },
         "box-try": () => controllerBox.open("", qsTr("Try it out")),
         "box-buttons": () => {
             ControllerMaps.set("games", ControllerMaps.presets.shooter);
@@ -1044,6 +1049,7 @@ Window {
                 picker.ask(title, entries, current, callback);
             }
             function onPictureRequested(callback: var): void { pictures.ask(callback); }
+            function onFilmRequested(callback: var): void { pictures.ask(callback, true); }
             function onLaunchRequested(id: string): void { window.launch(id); }
             function onMoreRequested(program: var): void { window.programMenu(program); }
             function onInstallRequested(id: string): void { window.enqueue([id]); }

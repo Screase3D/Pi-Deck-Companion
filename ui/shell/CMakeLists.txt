@@ -89,6 +89,7 @@ set(qml_files
     qml/controls/StartLine.qml
     qml/controls/StartLines.qml
     qml/controls/StartTile.qml
+    qml/controls/StartScreenRow.qml
     qml/controls/StoreCard.qml
     qml/controls/StoreSheet.qml
     qml/controls/Stepper.qml
@@ -226,6 +227,7 @@ qt_add_qml_module(deckshell
         src/qrcode.cpp src/qrcode.h
         src/projects.cpp src/projects.h
         src/recorder.cpp src/recorder.h
+        src/film.cpp src/film.h
         src/regions.cpp src/regions.h
         src/roundimage.cpp src/roundimage.h
         src/camera.cpp src/camera.h

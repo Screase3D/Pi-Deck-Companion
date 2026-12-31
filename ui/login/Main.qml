@@ -16,6 +16,8 @@ Rectangle {
     property int user: Math.max(0, userModel.lastIndex)
     property int session: Math.max(0, sessionModel.lastIndex)
     property bool busy: false
+    // The password was right, the session is on its way.
+    property bool opened: false
     // Our keyboard is there. Asking the keyboard itself would show it for a
     // moment at the start.
     property bool keys: false
@@ -37,7 +39,10 @@ Rectangle {
             password.text = "";
             password.forceActiveFocus();
             shake.restart();
+            gate.wrong = true;
+            calm.restart();
         }
+        function onLoginSucceeded() { root.opened = true; }
         function onInformationMessage(message) { root.message = message; }
     }
 
@@ -198,41 +203,81 @@ Rectangle {
             width: 336
             spacing: 14
 
-            // Who it is, as a picture with letters.
-            Rectangle {
+            // The two strokes of the logo. They answer to every letter, run
+            // while somebody is logged in, and open when it has worked.
+            Item {
+                id: gate
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !root.keys
-                width: 104; height: 104; radius: 52
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.lighter(root.accent, 1.2) }
-                    GradientStop { position: 1; color: Qt.darker(root.accent, 1.45) }
-                }
-                border { color: "#40FFFFFF"; width: 1 }
-                Text {
-                    anchors.centerIn: parent
-                    text: person.text.split(" ").map(function(w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase()
-                    color: "#FAF9F5"
-                    font { family: "JetBrains Mono"; pixelSize: 42; weight: Font.ExtraBold; letterSpacing: -2 }
+                width: 150; height: 112
+                property real wide: root.opened ? 1 : 0
+                property bool wrong: false
+                Behavior on wide { NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+                Timer { id: calm; interval: 1400; onTriggered: gate.wrong = false }
+                Repeater {
+                    model: 2
+                    Rectangle {
+                        id: stroke
+                        required property int index
+                        property real beat: 1
+                        x: 34 + index * 46 + (index ? 1 : -1) * gate.wide * 46
+                        width: 32; height: gate.height
+                        radius: 9
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.lighter(gate.wrong ? "#E5432D" : root.accent, 1.28) }
+                            GradientStop { position: 1; color: Qt.darker(gate.wrong ? "#E5432D" : root.accent, 1.35) }
+                        }
+                        border { color: "#66FFFFFF"; width: 1 }
+                        opacity: beat
+                        antialiasing: true
+                        // Leaning to the right by twenty degrees.
+                        transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.364, 0, 0.182 * stroke.height, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                        SequentialAnimation {
+                            running: root.busy
+                            loops: Animation.Infinite
+                            onStopped: stroke.beat = 1
+                            PauseAnimation { duration: stroke.index * 180 }
+                            NumberAnimation { target: stroke; property: "beat"; to: 0.35; duration: 260 }
+                            NumberAnimation { target: stroke; property: "beat"; to: 1; duration: 260 }
+                            PauseAnimation { duration: (1 - stroke.index) * 180 }
+                        }
+                        SequentialAnimation {
+                            id: nod
+                            NumberAnimation { target: stroke; property: "scale"; to: 1.07; duration: 60 }
+                            NumberAnimation { target: stroke; property: "scale"; to: 1; duration: 220; easing.type: Easing.OutBack }
+                        }
+                        Connections {
+                            target: password
+                            // One after the other, like steps.
+                            function onTextChanged() { if (password.length > 0 && password.length % 2 === stroke.index) nod.restart(); }
+                        }
+                    }
                 }
             }
             Column {
                 width: parent.width
+                spacing: 2
                 Text {
                     id: greeting
                     width: parent.width
                     visible: !root.keys
                     horizontalAlignment: Text.AlignHCenter
-                    color: "#CDC7BB"
-                    font { family: "Inter"; pixelSize: 16; weight: Font.Medium }
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 20
+                    color: "#FAF9F5"
+                    font { family: "JetBrains Mono"; pixelSize: 30; weight: Font.ExtraBold; letterSpacing: -1 }
                 }
+                // Only if there is more than one.
                 Text {
                     id: person
+                    objectName: "person"
                     width: parent.width
+                    visible: users.count > 1
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: users.count > 0 && users.itemAt(root.user) ? users.itemAt(root.user).title : ""
-                    color: "#FAF9F5"
-                    font { family: "JetBrains Mono"; pixelSize: 28; weight: Font.ExtraBold; letterSpacing: -1 }
+                    color: "#CDC7BB"
+                    font { family: "Inter"; pixelSize: 17; weight: Font.Medium }
                 }
             }
             Rectangle {

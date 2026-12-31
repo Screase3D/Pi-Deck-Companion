@@ -1,6 +1,7 @@
 // What other tools and files say about devices.
 #include "controllers.h"
 #include "exam.h"
+#include "film.h"
 #include "layouts.h"
 #include "microphone.h"
 #include "mixer.h"
@@ -10,7 +11,10 @@
 
 #include <QDir>
 #include <QFile>
+#include <QImage>
+#include <QProcess>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QtEndian>
@@ -22,6 +26,34 @@ class DevicesTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void aFilmBecomesPictures()
+    {
+        if (QStandardPaths::findExecutable(u"ffmpeg"_s).isEmpty()) {
+            QSKIP("needs ffmpeg");
+        }
+        // Sixty small pictures of an animation, four seconds of them are kept.
+        QTemporaryDir directory;
+        const auto path = directory.filePath(u"a film's 100%.gif"_s);
+        QCOMPARE(QProcess::execute(u"ffmpeg"_s, {u"-v"_s, u"error"_s, u"-f"_s, u"lavfi"_s, u"-i"_s, u"testsrc2=size=200x100:rate=12:duration=5"_s, path}), 0);
+        auto *film = Film::create(nullptr, nullptr);
+        QSignalSpy made(film, &Film::made);
+        film->make(QUrl::fromLocalFile(path));
+        QTRY_COMPARE_WITH_TIMEOUT(made.size(), 1, 20000);
+        const auto frames = made.first().at(1).value<QList<QByteArray>>();
+        QCOMPARE(frames.size(), 48);
+        const auto first = QImage::fromData(frames.first(), "PNG");
+        QCOMPARE(first.size(), QSize(400, 200));
+        QVERIFY(frames.first() != frames.last());
+
+        QSignalSpy failed(film, &Film::failed);
+        QFile broken(directory.filePath(u"broken.mp4"_s));
+        QVERIFY(broken.open(QIODevice::WriteOnly) && broken.write("nothing") == 7);
+        broken.close();
+        film->make(QUrl::fromLocalFile(broken.fileName()));
+        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 20000);
+        QCOMPARE(failed.first().first().toString(), u"unreadable"_s);
+    }
+
     void readsWhatTheSoundServerSays()
     {
         // Shortened from pw-dump of PipeWire 1.0.

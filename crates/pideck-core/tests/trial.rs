@@ -235,3 +235,64 @@ fn a_broken_card_does_not_lead_to_restarts() {
     deck.run(20);
     assert_eq!(deck.starts, 0);
 }
+
+#[test]
+fn the_start_screen_is_tried_like_everything_else() {
+    let mut deck = Deck::new();
+    let plain = deck.sim.lock().cmdline_txt.clone();
+    let splash = |on, config: BootConfig| BootConfig {
+        splash: Some(on),
+        ..config
+    };
+    let on = splash(true, BootConfig::default());
+    assert!(
+        deck.engine
+            .change(Setting::Boot(on), Source::Ui, None)
+            .is_err()
+    );
+    deck.engine.try_boot(on).unwrap();
+    deck.run(10);
+    assert!(deck.trial_runs());
+    assert_eq!(deck.sim.lock().cmdline_txt, plain);
+    let config = deck.engine.boot_status().trial.unwrap().config;
+    let id = deck
+        .engine
+        .change(Setting::Boot(config), Source::Ui, None)
+        .unwrap()
+        .unwrap();
+    assert!(boot::has_splash(&deck.sim.lock().cmdline_txt));
+    deck.restart(false);
+    assert!(!deck.engine.boot_status().restart_needed);
+
+    // A change of the clock says nothing about it, so it stays.
+    deck.engine.try_boot(fast(2700, 0)).unwrap();
+    deck.run(10);
+    let config = deck.engine.boot_status().trial.unwrap().config;
+    assert_eq!(config, splash(true, fast(2700, 0)));
+    let clock = deck
+        .engine
+        .change(Setting::Boot(config), Source::Ui, None)
+        .unwrap()
+        .unwrap();
+    deck.engine
+        .change(Setting::Boot(BootConfig::default()), Source::Ui, None)
+        .unwrap();
+    assert!(boot::has_splash(&deck.sim.lock().cmdline_txt));
+    assert!(deck.engine.boot_status().saved.is_stock());
+
+    // It goes without a trial, with any clock that is there already.
+    deck.engine.undo(clock, Source::Ui, None).unwrap();
+    deck.engine
+        .change(
+            Setting::Boot(splash(false, deck.engine.boot_status().saved)),
+            Source::Ui,
+            None,
+        )
+        .unwrap();
+    assert_eq!(deck.sim.lock().cmdline_txt, plain);
+    // Taking back what brought it takes it away as well.
+    assert!(
+        deck.engine.undo(id, Source::Ui, None).is_err()
+            || !boot::has_splash(&deck.sim.lock().cmdline_txt)
+    );
+}

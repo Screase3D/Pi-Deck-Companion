@@ -63,7 +63,11 @@ pub trait BootDevice: Send {
     fn config(&self) -> Result<String>;
     /// Replaces `config.txt` in a way that survives a power cut.
     fn save_config(&mut self, text: &str) -> Result<()>;
-    fn save_trial(&mut self, text: &str) -> Result<()>;
+    /// `cmdline.txt`, what the kernel is told.
+    fn cmdline(&self) -> Result<String>;
+    fn save_cmdline(&mut self, text: &str) -> Result<()>;
+    /// `cmdline` only if the trial has one of its own.
+    fn save_trial(&mut self, text: &str, cmdline: Option<&str>) -> Result<()>;
     fn remove_trial(&mut self) -> Result<()>;
     /// This start used `tryboot.txt`.
     fn is_trial(&self) -> bool;

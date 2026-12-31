@@ -117,6 +117,11 @@ pub fn describe(setting: &Setting) -> String {
                 say("wieder zu sehen", "shown again")
             }
         ),
+        Setting::StartScreen(screen) => format!(
+            "{}: {}",
+            say("Startbild", "Start screen"),
+            screen.style.name()
+        ),
         Setting::LoginLook(look) => format!(
             "{}: {}, {}",
             say("Anmeldebildschirm", "Login screen"),
@@ -210,7 +215,7 @@ pub fn level(level: Level) -> &'static str {
 }
 
 pub fn boot(config: &BootConfig) -> String {
-    if config.is_stock() {
+    if config.is_stock() && config.splash != Some(true) {
         return say("Standard", "Regular settings").into();
     }
     let mut parts = Vec::new();
@@ -231,6 +236,9 @@ pub fn boot(config: &BootConfig) -> String {
     }
     if config.small_pages {
         parts.push(say("4K-Kernel", "4K kernel").into());
+    }
+    if config.splash == Some(true) {
+        parts.push(say("Startbild", "start screen").into());
     }
     parts.join(", ")
 }

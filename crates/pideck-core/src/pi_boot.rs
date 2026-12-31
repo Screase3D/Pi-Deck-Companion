@@ -10,12 +10,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use crate::board::{BootDevice, StressProgress, StressRunner};
-use crate::boot::BootConfig;
+use crate::boot::{BootConfig, TRIAL_CMDLINE};
 use crate::store::write_atomically;
 use crate::{Error, Result};
 
 /// Kept once, before Pi-Deck changes the file for the first time.
 const ORIGINAL: &str = "config.txt.before-pideck";
+const ORIGINAL_CMDLINE: &str = "cmdline.txt.before-pideck";
 
 pub struct FirmwareFiles {
     root: PathBuf,
@@ -65,16 +66,38 @@ impl BootDevice for FirmwareFiles {
         write_atomically(&path, text.as_bytes())
     }
 
-    fn save_trial(&mut self, text: &str) -> Result<()> {
+    fn cmdline(&self) -> Result<String> {
+        let path = self.file("cmdline.txt")?;
+        fs::read_to_string(&path).map_err(|e| Error::io(&path, e))
+    }
+
+    fn save_cmdline(&mut self, text: &str) -> Result<()> {
+        let path = self.file("cmdline.txt")?;
+        let original = self.file(ORIGINAL_CMDLINE)?;
+        if !original.exists() {
+            write_atomically(&original, self.cmdline()?.as_bytes())?;
+        }
+        write_atomically(&path, text.as_bytes())
+    }
+
+    fn save_trial(&mut self, text: &str, cmdline: Option<&str>) -> Result<()> {
+        if let Some(cmdline) = cmdline {
+            write_atomically(&self.file(TRIAL_CMDLINE)?, cmdline.as_bytes())?;
+        }
         write_atomically(&self.file("tryboot.txt")?, text.as_bytes())
     }
 
     fn remove_trial(&mut self) -> Result<()> {
-        let path = self.file("tryboot.txt")?;
-        match fs::remove_file(&path) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Error::io(&path, e)),
-            _ => Ok(()),
+        for name in ["tryboot.txt", TRIAL_CMDLINE] {
+            let path = self.file(name)?;
+            match fs::remove_file(&path) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                    return Err(Error::io(&path, e));
+                }
+                _ => {}
+            }
         }
+        Ok(())
     }
 
     fn is_trial(&self) -> bool {
@@ -189,6 +212,7 @@ mod tests {
         );
         put("proc/sys/kernel/random/boot_id", b"abc-def\n");
         put("boot/firmware/config.txt", b"dtparam=audio=on\n");
+        put("boot/firmware/cmdline.txt", b"rootwait\n");
         dir
     }
 
@@ -198,10 +222,12 @@ mod tests {
         let mut files = FirmwareFiles::find(dir.path());
         assert!(files.available() && !files.is_trial());
         assert_eq!(files.boot_id(), "abc-def");
-        files.save_trial("trial\n").unwrap();
+        files.save_trial("trial\n", Some("quiet\n")).unwrap();
         assert_eq!(files.config().unwrap(), "dtparam=audio=on\n");
         files.save_config("one\n").unwrap();
         files.save_config("two\n").unwrap();
+        files.save_cmdline("rootwait quiet\n").unwrap();
+        assert_eq!(files.cmdline().unwrap(), "rootwait quiet\n");
         files.remove_trial().unwrap();
         files.remove_trial().unwrap();
         assert_eq!(files.config().unwrap(), "two\n");
@@ -214,7 +240,11 @@ mod tests {
             .map(|e| e.unwrap().file_name().into_string().unwrap())
             .collect();
         names.sort();
-        assert_eq!(names, ["config.txt", ORIGINAL], "nothing is left behind");
+        assert_eq!(
+            names,
+            ["cmdline.txt", ORIGINAL_CMDLINE, "config.txt", ORIGINAL],
+            "nothing is left behind"
+        );
     }
 
     #[test]
