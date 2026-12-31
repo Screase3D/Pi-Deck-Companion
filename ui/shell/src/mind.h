@@ -66,6 +66,9 @@ class Mind : public QObject
     Q_PROPERTY(QString hears READ hears WRITE setHears NOTIFY modelChanged)
     /// Minutes after the last question until the model gives the memory back, 0
     /// for never.
+    /// Whether a Bluetooth speaker closes its microphone before the answer,
+    /// so that it does not sound like a telephone.
+    Q_PROPERTY(bool clearSound READ clearSound WRITE setClearSound NOTIFY modelChanged)
     Q_PROPERTY(int keep READ keep WRITE setKeep NOTIFY modelChanged)
     /// It may look things up in the Wikipedia.
     Q_PROPERTY(bool looksUp READ looksUp WRITE setLooksUp NOTIFY modelChanged)
@@ -103,6 +106,8 @@ public:
     void setLanguage(const QString &language);
     QString hears() const { return m_hears; }
     void setHears(const QString &hears);
+    bool clearSound() const { return m_clearSound; }
+    void setClearSound(bool on);
     int keep() const { return m_keep; }
     void setKeep(int minutes);
     bool looksUp() const { return m_looksUp; }
@@ -182,6 +187,7 @@ private:
     QVariantMap m_voice;
     QString m_loaded;
     QVariantMap m_memory;
+    bool m_clearSound = true;
     int m_keep = 10;
     bool m_looksUp = false;
     QVariantMap m_progress;

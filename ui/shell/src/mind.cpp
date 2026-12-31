@@ -96,6 +96,9 @@ bool Mind::start()
     if (m_looksUp) {
         order(u"look-up"_s, {{u"on"_s, true}});
     }
+    if (!m_clearSound) {
+        order(u"speaker"_s, {{u"clear"_s, false}});
+    }
     if (m_keep != 10) {
         order(u"keep"_s, {{u"seconds"_s, m_keep * 60}});
     }
@@ -225,6 +228,17 @@ void Mind::setLooksUp(bool looksUp)
         Q_EMIT modelChanged();
         if (m_process.state() != QProcess::NotRunning) {
             order(u"look-up"_s, {{u"on"_s, looksUp}});
+        }
+    }
+}
+
+void Mind::setClearSound(bool on)
+{
+    if (on != m_clearSound) {
+        m_clearSound = on;
+        Q_EMIT modelChanged();
+        if (m_process.state() != QProcess::NotRunning) {
+            order(u"speaker"_s, {{u"clear"_s, on}});
         }
     }
 }

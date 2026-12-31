@@ -360,7 +360,7 @@ class Mind:
             text = self.heard(ears.one_order(ear, self.stop.is_set))
             self.tell("heard", text=text)
             if text and not self.stop.is_set():
-                ear.hold()
+                ear.pause()
                 self.answer(text, aloud)
             else:
                 self.tell("phase", name="idle")
@@ -383,11 +383,12 @@ class Mind:
                 ears.chime()
                 while text := self.heard(ears.one_order(ear, lambda: over.is_set() or self.stop.is_set())):
                     self.tell("heard", text=text)
-                    ear.hold()
+                    ear.pause()
                     self.answer(text, True)
-                    ear.resume()
                     if self.over or self.stop.is_set() or over.is_set():
                         break
+                    if ear.resume():
+                        self.tell("phase", name="opening")
                 self.tell("phase", name="idle")
             except store.Trouble as error:
                 self.tell("phase", name="idle")
@@ -541,6 +542,8 @@ class Mind:
             self.strength = order.get("strength") if order.get("strength") in voice.STRENGTHS else "normal"
             if self.voice:
                 self.voice.sing_like(self._who(self.singer), self.strength)
+        elif kind == "speaker":
+            voice.SPEAKER.clear = bool(order.get("clear", True))
         elif kind == "name":
             self.call_me(order.get("name", ""))
         elif kind == "clear":

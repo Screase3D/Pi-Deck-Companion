@@ -147,6 +147,8 @@ class Prefs : public QObject
     Q_PROPERTY(bool backupDaily MEMBER m_backupDaily NOTIFY changed)
     /// Program that opens whole projects, empty for the best one there is.
     Q_PROPERTY(QString editor MEMBER m_editor NOTIFY changed)
+    /// Not everybody writes programs on the deck.
+    Q_PROPERTY(bool projectsPage MEMBER m_projectsPage NOTIFY changed)
     /// Where to look for projects, empty for the usual places.
     Q_PROPERTY(QStringList projectFolders MEMBER m_projectFolders NOTIFY changed)
     /// Bits per second of the serial monitor.
@@ -235,6 +237,7 @@ class Prefs : public QObject
     Q_PROPERTY(QString mindLanguage MEMBER m_mindLanguage NOTIFY changed)
     Q_PROPERTY(QString mindHears MEMBER m_mindHears NOTIFY changed)
     /// Minutes the model stays in memory after the last question, 0 for always.
+    Q_PROPERTY(bool mindClear MEMBER m_mindClear NOTIFY changed)
     Q_PROPERTY(int mindKeep MEMBER m_mindKeep NOTIFY changed)
     /// The model may look things up in the Wikipedia.
     Q_PROPERTY(bool mindLooksUp MEMBER m_mindLooksUp NOTIFY changed)
@@ -371,6 +374,7 @@ private:
     int m_nightFrom = 20;
     int m_nightUntil = 7;
     QString m_background = QStringLiteral("sea");
+    bool m_projectsPage = true;
     bool m_loginFollows = true;
     qreal m_backgroundCut = 0.5;
     QString m_lockBackground;
@@ -404,6 +408,7 @@ private:
     QString m_mindName;
     QString m_mindLanguage;
     QString m_mindHears;
+    bool m_mindClear = true;
     int m_mindKeep = 10;
     bool m_mindLooksUp = false;
     bool m_mindAloud = false;

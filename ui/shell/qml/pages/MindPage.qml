@@ -436,6 +436,16 @@ Item {
                             onPicked: value => Prefs.mindName = value
                         }
                         ChoiceRow {
+                            objectName: "clear"
+                            width: parent.width
+                            visible: page.hears && (Mixer.outputs.some(o => o.wireless) || !Prefs.mindClear)
+                            label: qsTr("Bluetooth speaker with microphone")
+                            detail: Prefs.mindClear ? qsTr("Closes the microphone first, the answer comes a second later") : qsTr("Answers at once, but sounds like a telephone")
+                            options: [{ value: true, label: qsTr("Full sound") }, { value: false, label: qsTr("Quick") }]
+                            current: Prefs.mindClear
+                            onPicked: value => Prefs.mindClear = value
+                        }
+                        ChoiceRow {
                             width: parent.width
                             enabled: page.hears
                             label: qsTr("Reads aloud")

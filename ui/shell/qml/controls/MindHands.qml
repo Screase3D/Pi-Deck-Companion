@@ -26,6 +26,7 @@ Item {
     Binding { target: Mind; property: "language"; value: Prefs.mindLanguage }
     Binding { target: Mind; property: "hears"; value: Prefs.mindHears }
     Binding { target: Mind; property: "looksUp"; value: Prefs.mindLooksUp }
+    Binding { target: Mind; property: "clearSound"; value: Prefs.mindClear }
     Binding { target: Mind; property: "keep"; value: Prefs.mindKeep }
     Binding { target: Mind; property: "aloud"; value: Prefs.mindAloud }
     Binding { target: Mind; property: "singer"; value: Prefs.mindSinger }
