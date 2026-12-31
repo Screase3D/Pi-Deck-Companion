@@ -189,7 +189,7 @@ restart
 wait_for 90 "pgrep -u deck -f pideck-shell"
 sleep 15
 collect autologin
-look autologin Programm Starten
+look autologin Dateimanage Kabel
 # Programs that only know X11, such as those for Windows.
 in_deck "ls /tmp/.X11-unix/X0"
 
@@ -297,7 +297,7 @@ look back Zweite
 # Groups of windows, with the real keys.
 qmp key ctrl alt right
 sleep 3
-look workspace 'Starten\|Weiter'
+look workspace Kabel
 qmp key ctrl alt left
 sleep 3
 qmp shot "$pictures/again.png"
@@ -362,7 +362,7 @@ in_deck "command -v wayvnc wtype; sudo DEBIAN_FRONTEND=noninteractive apt-get in
 # A picture of the screen gets into the clipboard as one.
 qmp key meta_l shift p
 sleep 5
-look sketch Fertig Stift
+look sketch Marker Stift
 qmp key ret
 sleep 4
 in_session "timeout 10 wl-paste --list-types" | tee /dev/stderr | grep -q image/png
