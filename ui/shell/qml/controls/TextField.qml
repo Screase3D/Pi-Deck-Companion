@@ -5,6 +5,8 @@ import PiDeck
 Rectangle {
     id: field
 
+    // Lies on the background and not on a panel.
+    property bool floating: false
     property alias text: input.text
     property alias maximumLength: input.maximumLength
     readonly property alias input: input
@@ -16,8 +18,8 @@ Rectangle {
 
     implicitHeight: 52
     radius: Theme.buttonRadius
-    color: Theme.surface
-    border.color: input.activeFocus ? Theme.accent : Theme.line
+    color: field.floating ? Theme.pane : Theme.raised
+    border { color: input.activeFocus ? Theme.accent : "transparent"; width: 2 }
     clip: true
 
     TextInput {
@@ -52,7 +54,7 @@ Rectangle {
         visible: field.secret && input.text !== ""
         text: field.shownAnyway ? qsTr("Hide") : qsTr("Show")
         color: Theme.accent
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
         Tap { margin: 12; onHit: field.shownAnyway = !field.shownAnyway }
     }

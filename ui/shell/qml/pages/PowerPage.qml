@@ -21,7 +21,7 @@ Item {
         { label: qsTr("Processor"), watts: power.cpu_w, color: Theme.accent },
         { label: qsTr("RAM"), watts: power.ram_w, color: Theme.accentLight },
         { label: qsTr("Board"), watts: power.board_w, color: Theme.cool },
-        { label: qsTr("Display, USB, SSD"), watts: power.base_w, color: Theme.neutral }
+        { label: qsTr("The rest"), watts: power.base_w, color: Theme.neutral }
     ]
     // Cells have 3.7 V, about 85 % of their energy arrives as 5 V.
     readonly property real runtime: power.total_w > 0 ? Prefs.powerBank / 1000 * 3.7 * 0.85 / power.total_w * 3600 : NaN
@@ -48,9 +48,10 @@ Item {
     readonly property int historyPoints: 150
 
     Segmented {
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 10
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
         padding: 18
+        floating: true
         options: [{ value: "watts", label: qsTr("Power") }, { value: "volts", label: qsTr("Voltage") }]
         current: page.graph
         onPicked: value => page.graph = value
@@ -58,8 +59,7 @@ Item {
 
     Panel {
         id: monitor
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         Item {
             id: numbers
@@ -94,8 +94,7 @@ Item {
             }
         }
         HistoryGraph {
-            anchors { left: numbers.left; right: numbers.right; top: numbers.bottom; topMargin: 14 }
-            height: 126
+            anchors { left: numbers.left; right: numbers.right; top: numbers.bottom; topMargin: 14; bottom: split.top; bottomMargin: 14 }
             labelWidth: 52
             values: page.graph === "watts" ? Daemon.history.map(p => p.total_w) : Daemon.history.map(p => p.input_v)
             from: page.graph === "watts" ? 0 : 4.6
@@ -105,9 +104,9 @@ Item {
         }
         Item {
             id: split
-            anchors { left: numbers.left; right: numbers.right; top: numbers.bottom; topMargin: 158 }
+            anchors { left: numbers.left; right: numbers.right; bottom: profile.top; bottomMargin: 18 }
             height: 52
-            visible: page.power.total_w > 0
+            opacity: page.power.total_w > 0 ? 1 : 0
             Row {
                 x: 8
                 spacing: 4
@@ -125,20 +124,21 @@ Item {
             }
             Row {
                 y: 28
-                spacing: 18
+                spacing: 16
                 Repeater {
                     model: page.parts
                     Row {
                         required property var modelData
                         spacing: 6
                         Rectangle { width: 10; height: 10; color: parent.modelData.color; anchors.verticalCenter: parent.verticalCenter }
-                        DeckText { text: parent.modelData.label; color: Theme.quiet; font.pixelSize: 14 }
-                        DeckText { text: Fmt.watts(parent.modelData.watts); font.pixelSize: 14; font.weight: Font.DemiBold }
+                        DeckText { text: parent.modelData.label; color: Theme.quiet; font.pixelSize: 15 }
+                        DeckText { text: Fmt.watts(parent.modelData.watts); font.pixelSize: 15; font.weight: Font.DemiBold }
                     }
                 }
             }
         }
         ProfilePicker {
+            id: profile
             anchors { left: numbers.left; right: numbers.right; bottom: bank.top; bottomMargin: 14 }
             padding: 0
         }
@@ -175,9 +175,8 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: monitor.top }
-        width: 316
-        height: 422
+        anchors { right: parent.right; rightMargin: Theme.margin; top: monitor.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        width: 300
         Column {
             x: 16; y: 16
             width: parent.width - 32
@@ -221,7 +220,7 @@ Item {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
             color: Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
             lineHeight: 1.2
             text: qsTr("The deck cannot measure these parts, so set them to match a USB power meter. The runtime follows from the draw, the power module reports no charge.")
         }

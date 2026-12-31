@@ -16,8 +16,8 @@ Rectangle {
 
     implicitHeight: Math.max(64, words.height + 24)
     radius: Theme.radius
-    color: Theme.surface
-    border.color: notice.critical ? Theme.error : Theme.line
+    color: Theme.raised
+    border { color: notice.critical ? Theme.error : "transparent"; width: 2 }
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: (notice.title ?? "") + ", " + (notice.text ?? "")
@@ -45,13 +45,13 @@ Rectangle {
         id: words
         anchors { left: icon.right; leftMargin: 12; right: drop.left; rightMargin: 8; top: parent.top; topMargin: 11 }
         spacing: 2
-        DeckText { width: parent.width; text: row.notice.title ?? ""; font.pixelSize: 15; font.weight: Font.DemiBold }
+        DeckText { width: parent.width; text: row.notice.title ?? ""; font.pixelSize: 16; font.weight: Font.DemiBold }
         DeckText {
             width: parent.width
             visible: text !== ""
             text: row.notice.text ?? ""
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             wrapMode: Text.Wrap
             maximumLineCount: 3
         }
@@ -59,7 +59,7 @@ Rectangle {
             width: parent.width
             text: (row.program.name ?? row.notice.app ?? "") + " · " + Fmt.moment(row.notice.time)
             color: Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
     }
     Item {

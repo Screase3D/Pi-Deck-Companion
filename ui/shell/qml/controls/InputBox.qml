@@ -71,6 +71,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 520
@@ -102,7 +103,7 @@ Item {
                 height: 20
                 text: box.problem
                 color: Theme.errorText
-                font.pixelSize: 15
+                font.pixelSize: 16
             }
             Row {
                 spacing: 10

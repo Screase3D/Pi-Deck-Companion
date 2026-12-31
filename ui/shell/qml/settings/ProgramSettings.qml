@@ -12,7 +12,7 @@ Column {
     function nameOf(id: string): string { return Programs.list.find(p => p.id === id)?.name ?? id; }
 
     spacing: 8
-    Heading { text: qsTr("What opens what"); height: 30 }
+    Heading { leftPadding: 14; text: qsTr("What opens what"); height: 30 }
     Repeater {
         model: Programs.openers
         ActionRow {
@@ -40,7 +40,7 @@ Column {
         current: Prefs.webSearch
         onPicked: value => Prefs.webSearch = value
     }
-    Heading { text: qsTr("Projects"); height: 30 }
+    Heading { leftPadding: 14; text: qsTr("Projects"); height: 30 }
     ActionRow {
         width: parent.width
         height: 62
@@ -60,6 +60,7 @@ Column {
         onPicked: value => Prefs.serialSpeed = value
     }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: Desk.alone
         label: qsTr("Open sticks and cards by themselves")
@@ -67,8 +68,9 @@ Column {
         on: Prefs.mountDrives
         onToggled: Prefs.mountDrives = !on
     }
-    Heading { visible: Desk.alone; text: qsTr("After switching on"); height: 30 }
+    Heading { leftPadding: 14; visible: Desk.alone; text: qsTr("After switching on"); height: 30 }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: Desk.alone
         label: qsTr("Open what was open")
@@ -76,7 +78,7 @@ Column {
         on: Prefs.reopen
         onToggled: Prefs.reopen = !on
     }
-    Heading { visible: Desk.alone; text: qsTr("Start together with Pi-Deck"); height: 30 }
+    Heading { leftPadding: 14; visible: Desk.alone; text: qsTr("Start together with Pi-Deck"); height: 30 }
     Repeater {
         model: Desk.alone ? Prefs.companions : []
         ActionRow {

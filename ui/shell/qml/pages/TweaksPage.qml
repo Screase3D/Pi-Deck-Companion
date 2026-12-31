@@ -38,6 +38,7 @@ Item {
                 // Counts, so that the focus stays when a state changes.
                 model: optimiser.tweaks.length
                 SwitchRow {
+                    floating: true
                     required property int index
                     readonly property var one: optimiser.tweaks[index] ?? ({ id: "", on: false })
                     width: list.width
@@ -51,6 +52,7 @@ Item {
             Repeater {
                 model: optimiser.services.length
                 SwitchRow {
+                    floating: true
                     required property int index
                     readonly property var one: optimiser.services[index] ?? ({ unit: "", enabled: false, seconds: 0 })
                     width: list.width
@@ -67,7 +69,7 @@ Item {
 
     Column {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 68 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
         width: 340
         spacing: Theme.gap
         Panel {
@@ -91,7 +93,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: optimiser.count === 0 ? qsTr("Everything that helps this deck is on.") : qsTr("Each switch can be taken back on its own.")
                 }
                 DeckButton {
@@ -123,11 +125,11 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: boot.parent.saves ? qsTr("The bootloader cuts the power completely.")
                                             : qsTr("The deck still draws about a watt. These two lines in the bootloader change that:")
                 }
-                DeckText { visible: !boot.parent.saves; text: "POWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0"; font.family: Theme.display; font.pixelSize: 15; elide: Text.ElideNone; lineHeight: 1.2 }
+                DeckText { visible: !boot.parent.saves; text: "POWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0"; font.family: Theme.display; font.pixelSize: 16; elide: Text.ElideNone; lineHeight: 1.2 }
                 DeckButton {
                     width: parent.width
                     height: 50

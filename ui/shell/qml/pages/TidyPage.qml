@@ -100,9 +100,13 @@ Item {
     }
 
     Segmented {
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 10
-        padding: 16
+        id: kinds
+        x: Theme.margin
+        y: Theme.top
+        width: side.x - x - Theme.gap
+        stretch: true
+        floating: true
+        padding: 0
         options: [
             { value: "group", label: qsTr("Hardly needed") },
             { value: "program", label: qsTr("Programs") },
@@ -116,9 +120,9 @@ Item {
     }
     ListView {
         id: list
-        anchors { left: parent.left; leftMargin: Theme.margin - 6; right: side.left; rightMargin: Theme.gap - 6; top: parent.top; topMargin: 62; bottom: parent.bottom }
+        anchors { left: parent.left; leftMargin: Theme.margin - 6; right: side.left; rightMargin: Theme.gap - 6; top: kinds.bottom; topMargin: 2; bottom: parent.bottom }
         topMargin: 6
-        bottomMargin: 12
+        bottomMargin: Theme.bottom
         spacing: 8
         clip: true
         keyNavigationEnabled: false
@@ -143,6 +147,7 @@ Item {
                 return "";
             }
             PickRow {
+                floating: true
                 id: row
                 Component.onCompleted: if (line.index === 0) page.entry = row
                 x: 6
@@ -172,7 +177,7 @@ Item {
 
     Column {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 68 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
         width: 320
         spacing: Theme.gap
         Panel {
@@ -196,7 +201,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: page.chosen.length === 0 ? qsTr("Tick what may go. Before anything happens you see what else goes along.")
                                                    : qsTr("At least %1 become free.").arg(Fmt.bytes(page.sum))
                 }
@@ -238,7 +243,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: qsTr("Installation files, unused packages and old messages: %1").arg(Fmt.bytes(rest.size))
                 }
                 DeckButton {

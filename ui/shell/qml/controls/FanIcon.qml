@@ -9,9 +9,7 @@ Rectangle {
     width: 78
     height: 78
     radius: width / 2
-    color: Theme.raised
-    border.color: Theme.line
-    border.width: 2
+    color: Theme.solid
     Accessible.ignored: true
 
     Canvas {

@@ -10,6 +10,7 @@
 | Eingabe | Rii mini X1 (Funk, mit Touchpad) |
 | Strom | Geekworm PD Power Module, USB-C, kein Akku im Gerät |
 | Weitere | IO-Adapterplatine, Gehäuselüfter 4010, Power-Taster an J2, Kamera v1.3 (optional) |
+| Ton | Platine und Lautsprecher eines kleinen EasyAcc-Bluetooth-Lautsprechers in eigenem Gehäuse, mit Mikrofon (Angabe vom 30. Dezember 2026) |
 | System | Raspberry Pi OS Lite (Trixie), Oberfläche ist Pi-Deck. Bis zum 24. Dezember 2026 KDE Plasma |
 
 Andere Pi-5-Geräte sollen ebenfalls laufen. Fehlende Teile blendet die Ersteinrichtung aus.

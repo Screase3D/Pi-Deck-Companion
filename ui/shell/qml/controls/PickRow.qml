@@ -5,6 +5,8 @@ import PiDeck
 Rectangle {
     id: row
 
+    // Lies on the background and not on a panel.
+    property bool floating: false
     property string label
     // Smaller second line.
     property string detail
@@ -17,8 +19,8 @@ Rectangle {
 
     implicitHeight: 62
     radius: Theme.buttonRadius
-    color: Theme.raised
-    border.color: on ? Theme.accent : Theme.line
+    color: row.floating ? Theme.pane : Theme.raised
+    border { color: on ? Theme.accent : "transparent"; width: 2 }
     opacity: enabled ? 1 : 0.45
     scale: tap.down ? 0.985 : 1
     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
@@ -66,7 +68,7 @@ Rectangle {
         DeckText {
             width: parent.width
             text: row.label
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.Medium
         }
         DeckText {
@@ -74,7 +76,7 @@ Rectangle {
             visible: text !== ""
             text: row.detail
             color: Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
         }
     }
     DeckText {
@@ -83,7 +85,7 @@ Rectangle {
         text: row.value
         color: Theme.quiet
         font.family: Theme.display
-        font.pixelSize: 15
+        font.pixelSize: 16
     }
     Tap {
         id: tap

@@ -8,7 +8,7 @@ use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::Ancho
 
 use crate::card::Matrix;
 use crate::link::{Corner, Reading};
-use crate::paint::{Canvas, ERROR, Face, GROUND, LINE, QUIET, SURFACE, TEXT, Tone, width};
+use crate::paint::{Canvas, ERROR, Face, GROUND, QUIET, RAISED, SURFACE, TEXT, Tone, width};
 use crate::screen::Place;
 
 const SHOWN: Duration = Duration::from_millis(1600);
@@ -57,8 +57,7 @@ impl Level {
         }
         let (w, h) = (320.0, 60.0);
         let mut c = Canvas::new(w, h, scale);
-        c.fill(0.0, 0.0, w, h, 14.0, SURFACE);
-        c.frame(0.0, 0.0, w, h, 14.0, LINE);
+        c.fill(0.0, 0.0, w, h, 22.0, SURFACE);
         c.icon(&self.icon, 18.0, 17.0, 26.0, TEXT);
         c.slashes(60.0, 21.0, 180.0, 18.0, self.value, accent);
         c.text_right(Face::Display, 17.0, w - 18.0, 36.0, TEXT, &self.text);
@@ -72,15 +71,14 @@ impl Level {
         const GAP: f32 = 8.0;
         let (w, h) = (count as f32 * (SIDE + GAP) - GAP + 20.0, SIDE + 20.0);
         let mut c = Canvas::new(w, h, scale);
-        c.fill(0.0, 0.0, w, h, 14.0, SURFACE);
-        c.frame(0.0, 0.0, w, h, 14.0, LINE);
+        c.fill(0.0, 0.0, w, h, 22.0, SURFACE);
         for number in 1..=count {
             let x = 10.0 + (number - 1) as f32 * (SIDE + GAP);
             let here = number == now;
             if here {
-                c.fill(x, 10.0, SIDE, SIDE, 8.0, accent);
+                c.fill(x, 10.0, SIDE, SIDE, 13.0, accent);
             } else {
-                c.frame(x, 10.0, SIDE, SIDE, 8.0, LINE);
+                c.fill(x, 10.0, SIDE, SIDE, 13.0, RAISED);
             }
             let text = number.to_string();
             let left = x + (SIDE - width(Face::Display, 18.0, &text)) / 2.0;
@@ -128,7 +126,7 @@ impl Values {
         let sum: f32 = self.readings.iter().map(|r| wide(&r.text) + GAP).sum();
         let (w, h) = ((sum + 10.0).max(24.0), 30.0);
         let mut c = Canvas::new(w, h, scale);
-        c.fill(0.0, 0.0, w, h, 7.0, GROUND);
+        c.fill(0.0, 0.0, w, h, 11.0, GROUND);
         let mut x = 12.0;
         for reading in &self.readings {
             let tone = match reading.tone.as_deref() {

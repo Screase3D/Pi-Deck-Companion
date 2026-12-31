@@ -170,12 +170,12 @@ Item {
 
         Panel {
             id: board
-            anchors { left: parent.left; leftMargin: Theme.margin; right: now.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-            height: 222
+            anchors { left: parent.left; leftMargin: Theme.margin; right: now.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top }
+            height: 236
             Row {
                 id: levelRow
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                height: 126
+                height: 138
                 spacing: 8
                 enabled: page.usable && !page.busy
                 opacity: enabled ? 1 : 0.6
@@ -221,7 +221,7 @@ Item {
                 elide: Text.ElideRight
                 maximumLineCount: 3
                 lineHeight: 1.15
-                font.pixelSize: 14
+                font.pixelSize: 15
                 color: failed ? Theme.errorText : Theme.quiet
                 readonly property bool failed: !!page.test.verdict && !["passed", "cancelled"].includes(page.test.verdict) && page.trialRuns
                 text: {
@@ -304,8 +304,7 @@ Item {
 
         Panel {
             id: speed
-            anchors { left: board.left; right: board.right; top: board.bottom; topMargin: 12 }
-            height: 188
+            anchors { left: board.left; right: board.right; top: board.bottom; topMargin: Theme.gap; bottom: parent.bottom; bottomMargin: Theme.bottom }
             readonly property var result: Speed.results.find(r => r.arm_mhz === page.runningArm && r.gpu_mhz === page.runningGpu) ?? ({})
             readonly property var regular: Speed.results.find(r => r.arm_mhz === page.stockArm && r.gpu_mhz === page.stockGpu) ?? null
             // Without a measurement at the regular clock it can be worked out
@@ -320,14 +319,14 @@ Item {
             Heading { id: title; x: 16; y: 12; text: qsTr("What it brings"); font.pixelSize: 17 }
             DeckText {
                 anchors { left: title.right; leftMargin: 12; right: measure.left; rightMargin: 12; baseline: title.baseline }
-                font.pixelSize: 14
+                font.pixelSize: 15
                 readonly property bool slowed: (speed.result.held_mhz ?? 0) > 0 && speed.result.held_mhz < 0.96 * speed.result.clock_mhz
                 color: slowed || speed.result.errors > 0 ? Theme.errorText : Theme.quiet
                 text: Speed.running ? qsTr("Takes about 20 seconds …")
                     : speed.result.errors > 0 ? qsTr("Wrong results, this clock is too high")
                     : !speed.result.clock_mhz ? qsTr("Not measured yet at this clock")
                     : slowed ? qsTr("Really %1, only %2 under full load").arg(Fmt.unit(speed.result.clock_mhz, 0, "MHz")).arg(Fmt.unit(speed.result.held_mhz, 0, "MHz"))
-                    : qsTr("Counted: %1, also under full load").arg(Fmt.unit(speed.result.clock_mhz, 0, "MHz"))
+                    : qsTr("Holds %1 under full load").arg(Fmt.unit(speed.result.clock_mhz, 0, "MHz"))
             }
             DeckButton {
                 id: measure
@@ -340,8 +339,8 @@ Item {
                 onClicked: Speed.running ? Speed.stop() : Speed.measure()
             }
             Column {
-                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 16; rightMargin: 16; topMargin: 56 }
-                spacing: 1
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 16; rightMargin: 16; topMargin: 64 }
+                spacing: 8
                 SpeedRow {
                     width: parent.width
                     label: qsTr("One core")
@@ -383,9 +382,8 @@ Item {
 
         Panel {
             id: now
-            anchors { right: parent.right; rightMargin: Theme.margin; top: board.top }
-            width: 316
-            height: 422
+            anchors { right: parent.right; rightMargin: Theme.margin; top: board.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+            width: 300
             readonly property var cpu: Daemon.snapshot.cpu ?? {}
             readonly property var throttle: Daemon.snapshot.throttle ?? null
             // The last minute, only while somebody looks.
@@ -416,7 +414,7 @@ Item {
             HistoryGraph {
                 x: 10; y: 96
                 width: parent.width - 26
-                height: 96
+                height: 118
                 labelWidth: 34
                 from: 1
                 to: Math.max(2.4, (now.cpu.max_mhz ?? 2400) / 1000)
@@ -424,7 +422,7 @@ Item {
                 label: value => Fmt.number(value, 1)
             }
             Column {
-                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 16; rightMargin: 16; topMargin: 200 }
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 16; rightMargin: 16; topMargin: 224 }
                 ValueRow { width: parent.width; height: 34; label: qsTr("Load"); value: Fmt.percent(now.cpu.usage) }
                 ValueRow { width: parent.width; height: 34; label: qsTr("Temperature"); value: Fmt.temperature(Daemon.snapshot.temp_c) }
                 ValueRow {
@@ -445,7 +443,7 @@ Item {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; bottomMargin: 14 }
                 text: qsTr("The clock follows the work. Games that keep only one or two cores busy stay cool, even at the highest level.")
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
                 lineHeight: 1.15
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
@@ -465,8 +463,8 @@ Item {
         function takeFocus(): void { firstStep.focusTarget?.forceActiveFocus(); }
 
         Row {
-            anchors { right: parent.right; rightMargin: Theme.margin }
-            y: 10
+            anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+            y: 4
             spacing: 8
             DeckButton {
                 objectName: "search"
@@ -484,8 +482,7 @@ Item {
 
         Panel {
             id: main
-            anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-            height: 422
+            anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
             Item {
                 id: headline
@@ -591,7 +588,7 @@ Item {
                 Rectangle { x: 16; width: parent.width - 32; height: 1; color: Theme.line }
                 Column {
                     anchors { left: parent.left; leftMargin: 16; right: testButtons.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                    spacing: 4
+                    spacing: 1
                     DeckText {
                         width: parent.width
                         text: page.test.running ? qsTr("Stress test, %1 of %2 s").arg(page.test.elapsed).arg(page.test.seconds)
@@ -603,6 +600,8 @@ Item {
                         width: parent.width
                         text: page.test.rounds > 0 ? qsTr("%1 checks, %2 errors, at most %3").arg(Fmt.number(page.test.rounds, 0)).arg(page.test.errors).arg(Fmt.temperature(page.test.peak_c))
                                                    : qsTr("Loads all cores and checks their arithmetic")
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
                         color: Theme.quiet
                         font.pixelSize: 14
                     }
@@ -633,9 +632,8 @@ Item {
 
         Panel {
             id: side
-            anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
-            width: 316
-            height: 422
+            anchors { right: parent.right; rightMargin: Theme.margin; top: main.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+            width: 300
             Column {
                 x: 16; y: 12
                 width: parent.width - 32
@@ -684,7 +682,7 @@ Item {
                 }
                 SwitchRow {
                     width: parent.width; height: 44
-                    label: qsTr("USB with full current")
+                    label: qsTr("Full USB current")
                     on: page.usb
                     onToggled: page.edit(() => page.usb = !page.usb)
                 }

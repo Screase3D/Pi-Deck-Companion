@@ -27,6 +27,7 @@ Column {
         onPicked: value => Prefs.gameProfile = value
     }
     SwitchRow {
+        plain: true
         width: parent.width
         visible: Desk.alone || Session.simulated
         label: qsTr("Pause when you leave")
@@ -54,16 +55,18 @@ Column {
         }
     }
     SwitchRow {
+        plain: true
         width: parent.width
         label: qsTr("Covers from the network")
         detail: Covers.busy ? qsTr("Searching …") : Prefs.covers ? qsTr("%1 games have one, %2 do not").arg(Covers.there).arg(Covers.missing) : qsTr("From libretro.com, as in RetroArch. The server learns the names of your games.")
         on: Prefs.covers
         onToggled: Prefs.covers = !Prefs.covers
     }
-    Heading { topPadding: 10; text: qsTr("Emulators"); font.pixelSize: 18 }
+    Heading { leftPadding: 14; topPadding: 10; text: qsTr("Emulators"); font.pixelSize: 18 }
     Repeater {
         model: Emulators.list.length
         SwitchRow {
+            plain: true
             required property int index
             readonly property var emulator: Emulators.list[index] ?? ({})
             width: games.width
@@ -81,7 +84,7 @@ Column {
         wrapMode: Text.Wrap
         elide: Text.ElideNone
         color: Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         text: Emulators.list.length > 0 ? qsTr("Switched off, your own settings come back.") : qsTr("PPSSPP and RetroArch are in the catalogue.")
     }
 }

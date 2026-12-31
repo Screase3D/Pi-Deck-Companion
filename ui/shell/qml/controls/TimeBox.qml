@@ -45,6 +45,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 520
@@ -95,7 +96,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: box.days.length === 0 ? qsTr("Without a day it rings once. The deck has to be switched on.") : qsTr("The deck has to be switched on for it.")
                 color: Theme.quiet
-                font.pixelSize: 14
+                font.pixelSize: 15
                 wrapMode: Text.Wrap
             }
             TextField {

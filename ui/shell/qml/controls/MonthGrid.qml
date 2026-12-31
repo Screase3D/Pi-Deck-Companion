@@ -57,7 +57,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: index === 0 ? "" : Qt.locale().standaloneDayName((month.first + index - 1) % 7, Locale.ShortFormat).slice(0, 2)
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
         Repeater {

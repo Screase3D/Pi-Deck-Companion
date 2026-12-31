@@ -301,8 +301,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; right: side.left; rightMargin: Theme.gap; top: parent.top }
-        height: 374
+        anchors { left: parent.left; right: side.left; rightMargin: Theme.gap; top: parent.top; bottom: parent.bottom }
         ListView {
             id: list
             anchors { fill: parent; margins: 1 }
@@ -363,7 +362,7 @@ Item {
                     anchors { left: mark.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
                     width: 178
                     text: Fmt.check(row.modelData)
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     font.weight: Font.DemiBold
                     color: row.answer || row.running ? Theme.text : Theme.quiet
                 }
@@ -377,7 +376,7 @@ Item {
                         return row.answer.outcome === "passed" ? row.answer.facts : [why, row.answer.facts].filter(t => t).join(" ");
                     }
                     color: row.outcome === "failed" ? Theme.errorText : row.outcome === "doubt" ? Theme.text : Theme.quiet
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     lineHeight: 0.95
@@ -422,7 +421,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: !page.working && !page.finished ? qsTr("Takes about three minutes. The deck checks most of it alone, at the end it asks you about the screen, keys, sound, microphone and camera. Nothing is changed for good.")
                         : qsTr("%1 fine, %2 unclear, %3 failed, %4 left out").arg(page.count("passed")).arg(page.count("doubt")).arg(page.count("failed")).arg(page.count("skipped"))
                 }
@@ -455,7 +454,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                     text: qsTr("Results and hardware, without names, addresses or passwords. Touch a line to repeat it.")
                 }
                 Row {

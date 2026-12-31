@@ -68,6 +68,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 640
@@ -100,7 +101,6 @@ Item {
                 height: line.implicitHeight + 24
                 radius: Theme.buttonRadius
                 color: Theme.raised
-                border.color: Theme.line
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: line.text
@@ -127,7 +127,7 @@ Item {
                     textFormat: Text.PlainText
                     wrapMode: Text.WrapAnywhere
                     maximumLineCount: 3
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 Item {
                     anchors { left: parent.left; right: keep.left; top: parent.top; bottom: parent.bottom }

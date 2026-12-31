@@ -20,8 +20,8 @@ Rectangle {
 
     implicitHeight: 76
     radius: Theme.buttonRadius
-    color: Theme.surface
-    border.color: chosen ? Theme.accent : Theme.line
+    color: Theme.raised
+    border { color: chosen ? Theme.accent : "transparent"; width: 2 }
     Behavior on border.color { ColorAnimation { duration: Theme.quick } }
 
     Item {
@@ -42,7 +42,7 @@ Rectangle {
         DeckText {
             anchors { left: parent.left; leftMargin: 14; right: state.left; rightMargin: 10; verticalCenter: parent.verticalCenter; verticalCenterOffset: 3 }
             text: row.label
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
         DeckText {
@@ -51,7 +51,7 @@ Rectangle {
             visible: row.choosable
             text: row.chosen ? qsTr("In use") : qsTr("Use this")
             color: row.chosen ? Theme.accent : Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: Font.DemiBold
         }
         Tap {
@@ -101,7 +101,7 @@ Rectangle {
         width: 52
         horizontalAlignment: Text.AlignRight
         text: Fmt.percent(row.volume * 100)
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
     }
 }

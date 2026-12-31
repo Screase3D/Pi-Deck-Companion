@@ -13,6 +13,7 @@ set(qml_files
     qml/Tint.qml
     qml/Setup.qml
     qml/Backdrop.qml
+    qml/Ground.qml
     qml/QuickMenu.qml
     qml/controls/ActionRow.qml
     qml/controls/AppTile.qml
@@ -31,6 +32,7 @@ set(qml_files
     qml/controls/FilePane.qml
     qml/controls/Findings.qml
     qml/controls/MindStatus.qml
+    qml/controls/MindWave.qml
     qml/controls/SelfTest.qml
     qml/controls/VoicePicker.qml
     qml/controls/FooterBar.qml
@@ -62,6 +64,8 @@ set(qml_files
     qml/controls/RoundPicture.qml
     qml/controls/PickRow.qml
     qml/controls/Pivot.qml
+    qml/controls/RailBar.qml
+    qml/controls/InfoTile.qml
     qml/controls/PowerMenu.qml
     qml/controls/ProfilePicker.qml
     qml/controls/ProgramIcon.qml
@@ -94,6 +98,7 @@ set(qml_files
     qml/controls/Toast.qml
     qml/controls/TrialBanner.qml
     qml/controls/ValueRow.qml
+    qml/controls/WideSlider.qml
     qml/controls/WifiList.qml
     qml/controls/WindowCard.qml
     qml/controls/Dial.qml
@@ -130,6 +135,7 @@ set(qml_files
     qml/pages/StartPage.qml
     qml/pages/StoragePage.qml
     qml/pages/StreamPage.qml
+    qml/pages/SystemPage.qml
     qml/pages/TidyPage.qml
     qml/pages/TransferPage.qml
     qml/pages/ColoursPage.qml
@@ -220,6 +226,7 @@ qt_add_qml_module(deckshell
         src/projects.cpp src/projects.h
         src/recorder.cpp src/recorder.h
         src/regions.cpp src/regions.h
+        src/roundimage.cpp src/roundimage.h
         src/camera.cpp src/camera.h
         src/cameraview.cpp src/cameraview.h
         src/sections.h

@@ -9,6 +9,7 @@ Row {
     property var current
     property int buttonHeight: Theme.touch
     property int padding: 20
+    property bool floating: false
     // Share the width evenly instead of following the text.
     property bool stretch: false
     signal picked(var value)
@@ -28,6 +29,7 @@ Row {
             text: modelData.label
             selected: modelData.value === group.current
             padding: group.padding
+            floating: group.floating
             implicitHeight: group.buttonHeight
             width: group.stretch ? (group.width - group.spacing * (group.options.length - 1)) / group.options.length
                                  : implicitWidth

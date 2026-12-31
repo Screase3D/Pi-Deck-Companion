@@ -64,18 +64,18 @@ Item {
 
     Rectangle {
         id: screen
-        anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: 68 }
-        width: 632
-        height: 370
+        anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
+        width: 596
+        height: 349
         radius: Theme.radius
-        color: Theme.raised
+        color: Theme.solid
         clip: true
         readonly property real k: width / 1024
-        Image {
+        RoundPicture {
             anchors.fill: parent
-            source: page.game?.cover || Scenes.source("sea-small.jpg")
-            fillMode: Image.PreserveAspectCrop
-            opacity: 0.75
+            source: page.game?.scene || page.game?.cover || Scenes.source("sea.jpg")
+            radius: screen.radius
+            opacity: ready ? 0.75 : 0
         }
         Repeater {
             model: grid.on ? 24 : 0
@@ -146,16 +146,16 @@ Item {
         }
     }
     Row {
-        anchors { left: screen.left; right: screen.right; top: screen.bottom; topMargin: 8 }
+        anchors { left: screen.left; right: screen.right; top: screen.bottom; topMargin: Theme.gap }
         spacing: 8
-        DeckButton { height: 48; text: qsTr("Usual"); onClicked: page.take(PadLayouts.usual(page.system)) }
-        DeckButton { height: 48; text: qsTr("Mirrored"); onClicked: page.take(PadLayouts.mirrored(page.layout)) }
-        DeckButton { height: 48; text: qsTr("Larger"); onClicked: page.take(PadLayouts.sized(page.layout, 1.15)) }
-        DeckButton { height: 48; text: qsTr("Smaller"); onClicked: page.take(PadLayouts.sized(page.layout, 0.87)) }
-        DeckButton { id: grid; property bool on: true; height: 48; text: qsTr("Grid"); selected: on; onClicked: on = !on }
+        DeckButton { floating: true; height: 48; text: qsTr("Usual"); onClicked: page.take(PadLayouts.usual(page.system)) }
+        DeckButton { floating: true; height: 48; text: qsTr("Mirrored"); onClicked: page.take(PadLayouts.mirrored(page.layout)) }
+        DeckButton { floating: true; height: 48; text: qsTr("Larger"); onClicked: page.take(PadLayouts.sized(page.layout, 1.15)) }
+        DeckButton { floating: true; height: 48; text: qsTr("Smaller"); onClicked: page.take(PadLayouts.sized(page.layout, 0.87)) }
+        DeckButton { id: grid; floating: true; property bool on: true; height: 48; text: qsTr("Grid"); selected: on; onClicked: on = !on }
     }
     Panel {
-        anchors { left: screen.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin; top: screen.top; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { left: screen.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin; top: screen.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Column {
             x: 16; y: 12
             width: parent.width - 32
@@ -210,7 +210,9 @@ Item {
         }
     }
     DeckButton {
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 10 }
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        floating: true
         text: qsTr("For: %1").arg(page.targetName)
         onClicked: {
             const consoles = Games.consoles.map(c => ({ id: c.id, label: qsTr("All of %1").arg(c.name), icon: "game", marked: c.id === page.target }));

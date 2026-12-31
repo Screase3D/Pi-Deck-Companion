@@ -7,10 +7,26 @@ QtObject {
 
     // Set by the window.
     property bool bright: false
+    // The background shines through what lies on a page. Set by the window,
+    // which knows whether there is one.
+    property bool clear: false
+    // The picture is bright in the dark look or the other way round. Then less
+    // of it may shine through.
+    property bool against: false
+    // Name of the colour that goes with the background, see Scenes.
+    property string pictureAccent: "orange"
 
     component Palette: QtObject {
+        // Below everything, and for whole screens that cover it.
         property color ground
+        // Boxes that lie on top of a page.
         property color surface
+        // Bars and messages that may lie on anything.
+        property color solid
+        // What is part of a page, on the background.
+        property color pane
+        property color dense
+        // Lifts something from whatever is below, such as a button.
         property color raised
         property color line
         property color text
@@ -26,12 +42,15 @@ QtObject {
     }
     readonly property Palette night: Palette {
         ground: "#141413"
-        surface: "#1E1D1B"
-        raised: "#2B2A27"
-        line: "#45423C"
+        surface: "#201E1C"
+        solid: "#2E2C29"
+        pane: "#A8141312"
+        dense: "#D4141312"
+        raised: "#18FAF9F5"
+        line: "#22FAF9F5"
         text: "#FAF9F5"
-        quiet: "#BDB8AB"
-        empty: "#3A3833"
+        quiet: "#CDC7BB"
+        empty: "#29FAF9F5"
         accent: theme.chosen.color
         accentText: "#1A0E07"
         accentLight: "#F2C29A"
@@ -45,11 +64,14 @@ QtObject {
     readonly property Palette day: Palette {
         ground: "#F3EFE7"
         surface: "#FCFAF6"
-        raised: "#E9E3D8"
-        line: "#CCC4B5"
+        solid: "#E9E3D8"
+        pane: "#C8FCFAF6"
+        dense: "#E4FCFAF6"
+        raised: "#161F1C18"
+        line: "#261F1C18"
         text: "#1F1C18"
-        quiet: "#5E584D"
-        empty: "#DAD3C5"
+        quiet: "#544E44"
+        empty: "#241F1C18"
         accent: theme.chosen.day
         accentText: "#FFFFFF"
         accentLight: "#B8691F"
@@ -62,6 +84,8 @@ QtObject {
 
     readonly property color ground: now.ground
     readonly property color surface: now.surface
+    readonly property color solid: now.solid
+    readonly property color pane: !clear ? now.surface : against ? now.dense : now.pane
     readonly property color raised: now.raised
     readonly property color line: now.line
     readonly property color text: now.text
@@ -85,7 +109,7 @@ QtObject {
         { value: "violet", label: qsTr("Violet"), color: "#AE97F5", day: "#6A4DC2" },
         { value: "rose", label: qsTr("Rose"), color: "#EC84AC", day: "#B4366D" }
     ]
-    readonly property var chosen: colours.find(a => a.value === accentName) ?? colours[1]
+    readonly property var chosen: colours.find(a => a.value === (accentName === "picture" ? pictureAccent : accentName)) ?? colours[1]
     // For a choice, in the colours of now.
     readonly property var accents: colours.map(c => ({ value: c.value, label: c.label, color: bright ? c.day : c.color }))
 
@@ -103,12 +127,21 @@ QtObject {
     readonly property string display: "JetBrains Mono"
     readonly property string body: "Inter"
 
-    readonly property int radius: 10
-    readonly property int buttonRadius: 8
+    readonly property int radius: 22
+    readonly property int buttonRadius: 16
     readonly property int margin: 24
-    readonly property int inner: 16
-    readonly property int gap: 20
-    readonly property int buttonGap: 6
+    readonly property int inner: 18
+    readonly property int gap: 14
+    readonly property int buttonGap: 8
+    // The bar with the areas and what is left of it.
+    readonly property int rail: 82
+    // Where the content of a page begins, the title is above.
+    readonly property int top: 68
+    // What the search and the clock take at the right end of the title line.
+    // Set by the window. A page may use what is left of them.
+    property real aside: 250
+    // Space below everything.
+    readonly property int bottom: 14
     readonly property int touch: 48
 
     // Durations in milliseconds. Without motion everything happens at once.

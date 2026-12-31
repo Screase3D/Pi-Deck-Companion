@@ -189,7 +189,7 @@ restart
 wait_for 90 "pgrep -u deck -f pideck-shell"
 sleep 15
 collect autologin
-look autologin Programme Dateien
+look autologin Dateimanage Kabel
 # Programs that only know X11, such as those for Windows.
 in_deck "ls /tmp/.X11-unix/X0"
 
@@ -205,7 +205,7 @@ echo "   brightness of the program: $light %"
 # With the keys of a real keyboard, the way the compositor sees them.
 qmp key meta_l a
 sleep 4
-look menu Schnellmen Mousepad
+look menu Arbeitsfl Mousepad
 in_session "ls -l \$XDG_RUNTIME_DIR/pideck/windows" | grep ppm
 qmp key meta_l a
 sleep 2
@@ -247,7 +247,7 @@ sleep 2
 look again Zweite
 qmp hold 0.995 0.5 0.1
 sleep 4
-look tapped Schnellmen
+look tapped Arbeitsfl
 qmp key esc
 sleep 2
 qmp key meta_l right
@@ -297,7 +297,7 @@ look back Zweite
 # Groups of windows, with the real keys.
 qmp key ctrl alt right
 sleep 3
-look workspace Schnellmen
+look workspace Kabel
 qmp key ctrl alt left
 sleep 3
 qmp shot "$pictures/again.png"
@@ -334,7 +334,7 @@ echo "== a controller"
 in_deck "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3-evdev >/dev/null 2>&1; sudo modprobe uinput"
 scp -q -i "$work/key" -P 2242 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tests/controller.py deck@127.0.0.1:
 in_deck "sudo python3 controller.py" || { collect controller; grep -iE 'controller|uinput|mapping' "$pictures/controller.log" | tail -n 20; exit 1; }
-look guide Schnellmen
+look guide Arbeitsfl
 qmp key esc
 sleep 2
 
@@ -362,7 +362,7 @@ in_deck "command -v wayvnc wtype; sudo DEBIAN_FRONTEND=noninteractive apt-get in
 # A picture of the screen gets into the clipboard as one.
 qmp key meta_l shift p
 sleep 5
-look sketch Fertig Stift
+look sketch Marker Stift
 qmp key ret
 sleep 4
 in_session "timeout 10 wl-paste --list-types" | tee /dev/stderr | grep -q image/png

@@ -1,7 +1,7 @@
 import QtQuick
 import PiDeck
 
-// The picture behind the start page. Everything in it comes to rest after a
+// The picture of the start page. Everything in it comes to rest after a
 // moment, so that nothing is drawn while the deck is idle.
 Item {
     id: backdrop
@@ -30,12 +30,14 @@ Item {
     clip: true
     Rectangle { anchors.fill: parent; color: Theme.ground }
 
-    // Drawn for 1024 wide, wider windows enlarge the whole picture.
+    // Drawn 1024 wide and 410 high. The screen is not that wide, so it shows a
+    // part of it, as large as possible.
     Item {
         visible: !!backdrop.picture.id
         width: 1024
         height: 410
-        scale: parent.width / width
+        scale: Math.max(parent.width / width, parent.height / height)
+        x: -Scenes.shift(backdrop.picture, width * scale, parent.width)
         transformOrigin: Item.TopLeft
         Image {
             width: 1024; height: 410
@@ -119,18 +121,18 @@ Item {
         visible: !backdrop.bare
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: backdrop.veil(0.9) }
-            GradientStop { position: 0.55; color: backdrop.veil(backdrop.picture.own ? 0.25 : 0) }
+            GradientStop { position: 0; color: backdrop.veil(0.74) }
+            GradientStop { position: 0.5; color: backdrop.veil(backdrop.picture.own ? 0.42 : 0.3) }
+            GradientStop { position: 1; color: backdrop.veil(backdrop.picture.own ? 0.24 : 0.1) }
         }
     }
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         visible: !backdrop.bare
-        // Text stands in here, so a change from dark to bright has to be short.
-        height: backdrop.ink === Theme.now ? 130 : 44
+        height: parent.height * 0.4
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
-            GradientStop { position: 1; color: Theme.ground }
+            GradientStop { position: 0; color: backdrop.veil(0) }
+            GradientStop { position: 1; color: backdrop.veil(0.62) }
         }
     }
 }

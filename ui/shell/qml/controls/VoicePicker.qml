@@ -22,8 +22,8 @@ Panel {
             Column {
                 anchors { left: parent.left; right: strength.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 spacing: 2
-                DeckText { width: parent.width; text: qsTr("Its voice"); font.pixelSize: 15; font.weight: Font.Medium }
-                DeckText { width: parent.width; text: qsTr("Touch one to hear it. On the right is how loud it speaks."); color: Theme.quiet; font.pixelSize: 13 }
+                DeckText { width: parent.width; text: qsTr("Its voice"); font.pixelSize: 16; font.weight: Font.Medium }
+                DeckText { width: parent.width; text: qsTr("Touch one to hear it. On the right is how loud it speaks."); color: Theme.quiet; font.pixelSize: 14 }
             }
             Segmented {
                 id: strength
@@ -49,7 +49,7 @@ Panel {
                     objectName: "singer-" + modelData.id
                     height: 44
                     padding: 14
-                    fontSize: 15
+                    fontSize: 16
                     text: modelData.name
                     selected: Prefs.mindSinger === modelData.id || !modelData.id && !picker.choir.installed
                     Accessible.role: Accessible.RadioButton
@@ -65,7 +65,7 @@ Panel {
                 visible: !picker.choir.installed
                 height: 44
                 padding: 16
-                fontSize: 15
+                fontSize: 16
                 icon: picker.loading ? "stop" : "download"
                 enabled: picker.loading || Mind.progress.what === undefined
                 text: picker.loading ? qsTr("%1 of %2").arg(Fmt.bytes(Mind.progress.done)).arg(Fmt.bytes(Mind.progress.total)) : qsTr("Ten more voices, %1").arg(Fmt.bytes(picker.choir.size))

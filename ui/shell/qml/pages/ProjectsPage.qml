@@ -18,7 +18,7 @@ Item {
         { key: "N", label: qsTr("New") },
         { key: "Esc", label: qsTr("Back") }
     ]
-    readonly property string note: Projects.busy ? qsTr("Git is working …") : Projects.looking ? qsTr("Looking for projects …") : ""
+    readonly property string going: Projects.busy ? qsTr("Git is working …") : Projects.looking ? qsTr("Looking for projects …") : ""
     readonly property Item entry: list.contentHeight > 0 ? list.itemAtIndex(Math.max(0, Projects.list.findIndex(p => p.path === project.path))) : null
     onShownChanged: if (shown) Projects.refresh()
     Timer {
@@ -92,13 +92,13 @@ Item {
 
     Item {
         id: top
-        anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin; top: parent.top }
-        height: 68
+        anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
+        height: 48
         Heading {
             anchors.verticalCenter: parent.verticalCenter
             text: Projects.list.length === 1 ? qsTr("One project") : qsTr("%1 projects").arg(Projects.list.length)
             visible: Projects.list.length > 0
-            font.pixelSize: 24
+            font.pixelSize: 22
         }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -107,6 +107,7 @@ Item {
                 model: Projects.boards
                 DeckButton {
                     required property var modelData
+                    floating: true
                     icon: "usb"
                     text: modelData.name
                     Accessible.description: qsTr("Serial monitor")
@@ -114,12 +115,12 @@ Item {
                     onClicked: page.listen(modelData)
                 }
             }
-            DeckButton { icon: "plus"; text: qsTr("New project"); visible: Projects.list.length > 0; onClicked: page.add() }
+            DeckButton { floating: true; icon: "plus"; text: qsTr("New project"); visible: Projects.list.length > 0; onClicked: page.add() }
         }
     }
     ListView {
         id: list
-        anchors { left: parent.left; leftMargin: Theme.margin - 6; right: side.left; rightMargin: 10; top: top.bottom; bottom: parent.bottom }
+        anchors { left: parent.left; leftMargin: Theme.margin - 6; right: side.left; rightMargin: 10; top: top.bottom; topMargin: 6; bottom: parent.bottom }
         leftMargin: 6
         rightMargin: 6
         topMargin: 6
@@ -139,8 +140,8 @@ Item {
             width: list.width - 12
             height: 72
             radius: Theme.buttonRadius
-            color: selected ? Theme.raised : Theme.surface
-            border.color: selected ? Theme.accent : Theme.line
+            color: Theme.pane
+            border { color: selected ? Theme.accent : "transparent"; width: 2 }
             Behavior on border.color { ColorAnimation { duration: Theme.quick } }
             activeFocusOnTab: true
             onActiveFocusChanged: if (activeFocus) page.chosen = one.path
@@ -171,7 +172,7 @@ Item {
                 anchors { left: name.left; right: name.right; top: name.bottom; topMargin: 3 }
                 text: row.one.subject || qsTr("Nothing committed yet")
                 color: Theme.quiet
-                font.pixelSize: 14
+                font.pixelSize: 15
             }
             Row {
                 id: marks
@@ -186,7 +187,7 @@ Item {
                 text: Fmt.moment(row.one.time)
                 visible: !!row.one.time
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
     }
@@ -198,12 +199,12 @@ Item {
         visible: count > 0
         spacing: 4
         Glyph { anchors.verticalCenter: parent.verticalCenter; name: mark.icon; tone: mark.tone; size: 16 }
-        DeckText { anchors.verticalCenter: parent.verticalCenter; text: mark.count; font.family: Theme.display; font.weight: Font.Bold; font.pixelSize: 14 }
+        DeckText { anchors.verticalCenter: parent.verticalCenter; text: mark.count; font.family: Theme.display; font.weight: Font.Bold; font.pixelSize: 15 }
     }
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: top.bottom; topMargin: 6; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: top.bottom; topMargin: 12; bottom: parent.bottom; bottomMargin: Theme.bottom }
         width: 336
         visible: Projects.list.length > 0
         Column {
@@ -224,7 +225,7 @@ Item {
                         const state = p.changes === 1 ? qsTr("one file changed") : p.changes > 1 ? qsTr("%1 files changed").arg(p.changes) : qsTr("everything committed");
                         return p.branch + ", " + state;
                     }
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
             }
             Item { width: 1; height: 2 }

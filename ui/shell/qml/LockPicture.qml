@@ -38,10 +38,7 @@ Item {
             id: sheet
             clip: true
             Backdrop {
-                // The scenes are wide, their middle stays.
-                width: Math.max(parent.width, parent.height * 1024 / 410)
-                height: Math.max(parent.height, width * 410 / 1024)
-                anchors.centerIn: parent
+                anchors.fill: parent
                 choice: painter.picture
                 cut: painter.cut
                 day: painter.day

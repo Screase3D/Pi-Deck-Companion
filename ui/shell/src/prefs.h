@@ -16,7 +16,11 @@ class Prefs : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    /// A value of `Theme.colours`, or `picture` for the one that goes with the
+    /// background.
     Q_PROPERTY(QString accent MEMBER m_accent NOTIFY changed)
+    /// `clear` lets the background shine through, `solid` does not.
+    Q_PROPERTY(QString surfaces MEMBER m_surfaces NOTIFY changed)
     /// `system`, `de` or `en`. Counts from the next start of the program.
     Q_PROPERTY(QString language MEMBER m_language NOTIFY changed)
     /// Animations in the interface.
@@ -271,7 +275,8 @@ private:
     void take(const QVariantHash &values);
     void save();
 
-    QString m_accent = QStringLiteral("orange");
+    QString m_accent = QStringLiteral("picture");
+    QString m_surfaces = QStringLiteral("clear");
     QString m_language = QStringLiteral("system");
     bool m_motion = true;
     bool m_lively = true;

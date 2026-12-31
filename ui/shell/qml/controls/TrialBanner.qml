@@ -13,13 +13,14 @@ Rectangle {
     signal openRequested
 
     height: 64
-    color: Theme.raised
+    radius: Theme.radius
+    color: Theme.solid
+    border { color: Theme.accent; width: 2 }
     visible: shown || opacity > 0
     opacity: wanted ? 1 : 0
     transform: Translate { y: (1 - banner.opacity) * 32 }
     Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
 
-    Rectangle { width: parent.width; height: 2; color: Theme.accent }
     MouseArea { anchors.fill: parent }
     DeckText {
         anchors { left: parent.left; leftMargin: Theme.margin; right: buttons.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
@@ -30,7 +31,7 @@ Rectangle {
     }
     Row {
         id: buttons
-        anchors { right: parent.right; rightMargin: Theme.margin; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 8
         DeckButton {
             visible: banner.restarting || banner.searching

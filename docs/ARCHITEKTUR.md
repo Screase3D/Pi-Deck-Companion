@@ -219,13 +219,14 @@ Der Bericht landet unter `~/Documents`, mit den Fakten aus `pideckctl doctor` un
 
 `pideck-shell` ist ein normales Programm ohne besondere Rechte. Alles am System läuft über `pideckd`.
 
-- Der C++-Teil unter `ui/shell/src` ist klein: Verbindung zum Dienst (`Daemon`), installierte Programme (`Programs`, `launcher`), Sitzung und offene Fenster (`Desk`), WLAN (`Network`), eigene Hintergründe (`Pictures`), Einstellungen der Oberfläche (`Prefs`), Abmelden und Ausschalten über logind (`Session`), Fokus mit den Pfeiltasten (`Navigator`), Abdunkeln und Mauszeiger (`Idle`) und zwei gezeichnete Elemente (`LineShape`, `Meter`). Alles Sichtbare ist QML.
+- Der C++-Teil unter `ui/shell/src` ist klein: Verbindung zum Dienst (`Daemon`), installierte Programme (`Programs`, `launcher`), Sitzung und offene Fenster (`Desk`), WLAN (`Network`), eigene Hintergründe (`Pictures`), Einstellungen der Oberfläche (`Prefs`), Abmelden und Ausschalten über logind (`Session`), Fokus mit den Pfeiltasten (`Navigator`), Abdunkeln und Mauszeiger (`Idle`) und drei gezeichnete Elemente (`LineShape`, `Meter`, `RoundImage` für Bilder mit runden Ecken). Alles Sichtbare ist QML.
 - `Theme.qml` enthält als einzige Datei Farben und Maße, `Fmt.qml` macht aus Werten Text.
 - Alle Aufrufe an den Dienst sind asynchron. Dateien liest und schreibt ein eigener Thread. Einzige Ausnahme sind die Einstellungen der Oberfläche, die einmal vor dem ersten Bild geladen werden.
 - Gezeichnet wird für 1024 × 600, größere Bildschirme vergrößern das Ganze.
 - Liegt ein anderes Programm davor, fragt die Oberfläche keine Messwerte ab.
 - Antwortet der Dienst nicht, verschwinden die Messwerte. Alte Zahlen sehen nie aus wie aktuelle.
 - Hintergründe der Startseite bestehen aus einem Bild und Teilen davor, die sich kurz bewegen und dann ruhen. `docs/design/hintergruende/zeichnen.py` erzeugt sie. Was in `Scenes.qml` als `bright` markiert ist, trägt dunkle Schrift. Eigene Bilder werden verkleinert nach `~/.local/share/pideck/backgrounds` kopiert.
+- Hinter allen anderen Seiten liegt derselbe Hintergrund weich gezeichnet (`Ground.qml`). Die Fassungen der mitgelieferten Bilder heißen `*-calm.jpg`, für eigene rechnet `Pictures` sie einmal in einem eigenen Thread und legt sie unter `~/.cache/pideck/calm` ab, zusammen mit der passenden Akzentfarbe. Gezeichnet wird also nur ein Bild mit halb durchsichtigen Flächen darauf, kein Weichzeichner zur Laufzeit.
 - Nach einem Update läuft das Fenster noch mit der alten Version und bietet den Neustart an.
 - `tests/interface.sh` öffnet jede Seite mit simuliertem Pi, speichert Bilder und schlägt bei jeder QML-Warnung fehl.
 

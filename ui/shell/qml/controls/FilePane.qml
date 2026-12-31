@@ -82,8 +82,8 @@ Rectangle {
     }
 
     radius: Theme.radius
-    color: Theme.surface
-    border.color: active ? Theme.accent : Theme.line
+    color: Theme.pane
+    border { color: active ? Theme.accent : "transparent"; width: 2 }
     Behavior on border.color { ColorAnimation { duration: Theme.quick } }
 
     Folder {
@@ -152,7 +152,7 @@ Rectangle {
             anchors { right: view.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
             text: folder.free >= 0 && !folder.trash ? qsTr("%1 free").arg(Fmt.bytes(folder.free)) : ""
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
         }
         DeckButton {
             id: view
@@ -209,7 +209,7 @@ Rectangle {
             readonly property bool pictured: thumb.status === Image.Ready && thumb.implicitWidth > 1
             width: list.cellWidth
             height: list.cellHeight
-            radius: tile ? Theme.buttonRadius : 0
+            radius: tile ? Theme.buttonRadius : 12
             color: chosen ? Theme.accent : tap.down ? Theme.raised : "transparent"
             activeFocusOnTab: true
             readonly property int focusMargin: -3
@@ -279,7 +279,7 @@ Rectangle {
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 text: row.origin ? row.origin.split("/").slice(-2, -1)[0] || "/" : row.folder ? "" : Fmt.bytes(row.size)
                 color: row.chosen ? Theme.accentText : Theme.quiet
-                font.pixelSize: 14
+                font.pixelSize: 15
                 font.weight: Font.Medium
             }
             Rectangle { visible: !row.tile; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line; opacity: 0.5 }

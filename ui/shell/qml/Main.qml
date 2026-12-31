@@ -25,15 +25,14 @@ Window {
     }
 
     readonly property var areas: [
-        { id: "start", label: qsTr("Start"), pages: [{ id: "start", label: qsTr("Start") }] },
-        { id: "games", label: qsTr("Games"), pages: [{ id: "games", label: qsTr("Library") }, { id: "stream", label: qsTr("Streaming") }, { id: "layouts", label: qsTr("Touch buttons") }] },
-        { id: "apps", label: qsTr("Programs"), pages: [{ id: "apps", label: qsTr("Installed") }, { id: "catalog", label: qsTr("Discover") }, { id: "tidy", label: qsTr("Tidy up") }].concat(Wine.installed ? [{ id: "windows", label: "Windows" }] : []) },
-        { id: "files", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
-        { id: "code", label: qsTr("Code"), pages: [{ id: "projects", label: qsTr("Projects") }] },
-        { id: "tuning", label: qsTr("Tuning"), pages: [{ id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }] },
-        { id: "system", label: qsTr("System"), mark: Daemon.findings.length > 0, pages: [{ id: "monitor", label: qsTr("Monitor") }, { id: "check", mark: Daemon.findings.length > 0, label: qsTr("Diagnostics") }, { id: "processes", label: qsTr("Processes") }, { id: "network", label: qsTr("Network") }, { id: "tunnel", label: "VPN" }, { id: "remote", label: qsTr("Remote") }, { id: "storage", label: qsTr("Storage") }, { id: "history", label: qsTr("History") }, { id: "updates", label: qsTr("Updates") }] },
+        { id: "start", icon: "home", label: qsTr("Start"), pages: [{ id: "start", label: qsTr("Start") }] },
+        { id: "games", icon: "game", label: qsTr("Games"), pages: [{ id: "games", label: qsTr("Library") }, { id: "stream", label: qsTr("Streaming") }, { id: "layouts", label: qsTr("Touch buttons") }] },
+        { id: "apps", icon: "grid", label: qsTr("Programs"), pages: [{ id: "apps", label: qsTr("Installed") }, { id: "catalog", label: qsTr("Discover") }, { id: "tidy", label: qsTr("Tidy up") }].concat(Wine.installed ? [{ id: "windows", label: "Windows" }] : [], [{ id: "projects", label: qsTr("Projects") }]) },
+        { id: "files", icon: "folder", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
+        // One overview with tiles, each of them leads to a page.
+        { id: "system", icon: "pulse", label: qsTr("System"), overview: true, mark: Daemon.findings.length > 0, pages: [{ id: "system", label: qsTr("System") }, { id: "monitor", label: qsTr("Monitor") }, { id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "processes", label: qsTr("Processes") }, { id: "storage", label: qsTr("Storage") }, { id: "network", label: qsTr("Network") }, { id: "check", label: qsTr("Diagnostics") }, { id: "updates", label: qsTr("Updates") }, { id: "history", label: qsTr("History") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }, { id: "remote", label: qsTr("Remote") }, { id: "tunnel", label: "VPN" }] },
         { id: "assistant", icon: "assistant", label: qsTr("AI"), pages: [{ id: "mind", label: qsTr("Local AI") }, { id: "chat", label: "Claude" }] },
-        { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours of the screen") }] : []) }
+        { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours") }] : []) }
     ]
     // Installing goes on while the user is on other pages.
     readonly property string jobNote: jobText === "" || wayOut === "" ? jobText : jobText + " · " + (wayOut === "off" ? qsTr("then off") : qsTr("then a restart"))
@@ -183,7 +182,7 @@ Window {
             qsTr("Restart"), () => Daemon.tryBoot(Object.assign({}, Daemon.boot.saved, { "small-pages": true })), true);
     }
     readonly property var pages: ({
-        start: "pages/StartPage.qml", clock: "pages/ClockPage.qml", fan: "pages/FanPage.qml", power: "pages/PowerPage.qml", tweaks: "pages/TweaksPage.qml", apps: "pages/AppsPage.qml", catalog: "pages/CatalogPage.qml", tidy: "pages/TidyPage.qml", windows: "pages/WindowsPage.qml", services: "pages/ServicesPage.qml",
+        start: "pages/StartPage.qml", system: "pages/SystemPage.qml", clock: "pages/ClockPage.qml", fan: "pages/FanPage.qml", power: "pages/PowerPage.qml", tweaks: "pages/TweaksPage.qml", apps: "pages/AppsPage.qml", catalog: "pages/CatalogPage.qml", tidy: "pages/TidyPage.qml", windows: "pages/WindowsPage.qml", services: "pages/ServicesPage.qml",
         games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
         monitor: "pages/MonitorPage.qml", processes: "pages/ProcessPage.qml", network: "pages/NetworkPage.qml", tunnel: "pages/TunnelPage.qml", settings: "pages/SettingsPage.qml", storage: "pages/StoragePage.qml", history: "pages/HistoryPage.qml", colours: "pages/ColoursPage.qml", updates: "pages/UpdatePage.qml"
     })
@@ -462,7 +461,10 @@ Window {
         if (exam.shown)
             exam.close();
     }
-    function openArea(id: string): void { open(id === area.id ? id : lastPages[id] ?? id); }
+    function openArea(id: string): void { open(id === area.id || areas.find(a => a.id === id)?.overview ? id : lastPages[id] ?? id); }
+    // Where a page came from, for those that have no other way back.
+    readonly property string above: area.overview && route !== area.id ? area.id : ""
+    function goBack(): void { open(host.page?.above || above || "start"); }
     function step(by: int): void {
         const all = areas.reduce((ids, a) => ids.concat(a.pages.map(p => p.id)), []);
         open(all[(all.indexOf(route) + by + all.length) % all.length]);
@@ -489,7 +491,9 @@ Window {
             return;
         const last = remembered[route];
         const entry = host.page?.entry;
-        if (last && last.visible && last.enabled)
+        // A row that is just being taken away has no parent any more and counts as
+        // visible, but nobody can be in it.
+        if (last && last.visible && last.enabled && Navigator.contains(host.page, last))
             last.forceActiveFocus();
         else if (host.page?.land)
             // Knows better than a property where to go, see the files.
@@ -783,6 +787,27 @@ Window {
         property: "accentName"
         value: Prefs.accent
     }
+    Binding {
+        target: Theme
+        property: "aside"
+        value: header.aside
+    }
+    Binding {
+        target: Theme
+        property: "pictureAccent"
+        value: ground.accent
+    }
+    Binding {
+        target: Theme
+        property: "clear"
+        value: Prefs.surfaces === "clear" && ground.there
+    }
+    Binding {
+        target: Theme
+        property: "against"
+        // Own pictures lie under a dark veil.
+        value: ground.there && (ground.picture.bright ?? false) !== Theme.bright
+    }
     readonly property bool wantsBright: Prefs.look === "bright" || Prefs.look === "day" && window.byDay
     Component.onCompleted: {
         Theme.bright = wantsBright;
@@ -900,7 +925,7 @@ Window {
                 else if (quickMenu.shown)
                     quickMenu.close();
                 else if (!setup.active && !host.page?.stepBack?.())
-                    window.open(host.page?.above ?? "start");
+                    window.goBack();
                 break;
             case Qt.Key_M:
             case Qt.Key_Menu:
@@ -935,15 +960,23 @@ Window {
             event.accepted = true;
         }
 
+        Ground {
+            id: ground
+            anchors.fill: parent
+            // The start page has the picture itself.
+            visible: !host.alone
+        }
         PageHost {
             id: host
             still: curtain.drawn
             objectName: "host"
             // Notices at the bottom make the page shorter, nothing hides below.
             readonly property real covered: footer.y - Math.min(trial.wanted ? trial.y : footer.y, proposal.wanted ? proposal.y : footer.y, lost.visible ? lost.y : footer.y)
-            clip: covered > 0
+            // The picture of the start page covers everything else.
+            readonly property bool alone: window.route === "start" && !moving && covered === 0
             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: footer.top; bottomMargin: covered }
-            headerHeight: header.height
+            headerHeight: 16
+            side: Theme.rail
             sources: window.pages
             order: window.areas.reduce((ids, a) => ids.concat(a.pages.map(p => p.id)), [])
             route: window.route
@@ -955,6 +988,12 @@ Window {
             // Lists may take a moment until there is something to choose.
             function onEntryChanged(): void { Qt.callLater(window.settleFocus); }
             function onOpenRequested(id: string): void { window.open(id); }
+            // The page comes out of the tile that was touched.
+            function onGrowRequested(id: string, tile: Item): void {
+                const at = tile.mapToItem(host, 0, 0);
+                host.origin = Qt.rect(at.x, at.y, tile.width, tile.height);
+                window.open(id);
+            }
             function onTodayRequested(): void { today.open(); }
             function onTalkRequested(): void { window.talk(); }
             function onSettingsRequested(group: string): void { window.openSettings(group); }
@@ -1002,22 +1041,29 @@ Window {
             function onEditRequested(path: string): void { sketchBox.open(path, 0, true); }
             function onFolderRequested(path: string, name: string): void { window.openFolder(path, name); }
         }
+        RailBar {
+            id: rail
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.bottom }
+            areas: window.areas.filter(a => a.id !== "assistant")
+            current: window.area.id
+            onOpened: id => window.openArea(id)
+            onTalkRequested: window.talk()
+        }
         HeaderBar {
             id: header
-            width: parent.width
-            tabs: window.areas
-            current: window.area.id
-            picture: window.route === "start" ? host.page?.ink ?? null : null
-            onOpened: id => window.openArea(id)
+            objectName: "header"
+            anchors { left: rail.right; leftMargin: Theme.margin; right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 20 }
+            pages: window.area.overview ? window.area.pages.filter(p => p.id === window.route) : window.area.pages
+            current: window.route
+            home: window.route === "start"
+            back: window.above !== ""
+            picture: home ? host.page?.ink ?? null : null
+            onOpened: id => window.open(id)
+            onBackRequested: if (!host.page?.stepBack?.()) window.goBack()
             onUpdateRequested: window.open("updates")
             onMenuRequested: quickMenu.open()
             onSearchRequested: window.openSearch()
             onTodayRequested: today.open()
-        }
-        // The names of the pages are longer in some languages than in others.
-        function tellRoom(): void {
-            if (host.page?.taken !== undefined)
-                host.page.taken = pivot.x + pivot.width;
         }
         function tellQueue(): void {
             if (host.page?.queue !== undefined)
@@ -1025,49 +1071,27 @@ Window {
         }
         Connections {
             target: host
-            function onPageChanged(): void {
-                stage.tellRoom();
-                stage.tellQueue();
-            }
+            function onPageChanged(): void { stage.tellQueue(); }
         }
         Connections { target: window; function onQueueChanged(): void { stage.tellQueue(); } }
-        Pivot {
-            id: pivot
-            objectName: "pivot"
-            x: Theme.margin
-            onWidthChanged: stage.tellRoom()
-            y: header.height + 10
-            // Keeps its entries while it fades out.
-            // The files and the settings need the room, their pages lead to each other.
-            readonly property bool needed: window.area.pages.length > 1 && !["files", "settings"].includes(window.area.id)
-            property var last: []
-            onNeededChanged: if (needed) last = window.area.pages
-            opacity: needed ? 1 : 0
-            visible: opacity > 0
-            enabled: needed
-            Behavior on opacity { NumberAnimation { duration: Theme.normal } }
-            pages: needed ? window.area.pages : last
-            current: window.route
-            onOpened: id => window.open(id)
-        }
         FooterBar {
             id: footer
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors { left: rail.right; right: parent.right; bottom: parent.bottom }
             hints: host.page?.hints ?? []
-            note: window.jobNote || (host.page?.note ?? "")
-            onMenuRequested: quickMenu.open()
+            note: host.page?.note ?? ""
+            going: window.jobNote || (host.page?.going ?? "")
         }
 
         TrialBanner {
             id: trial
-            anchors { left: parent.left; right: parent.right; bottom: footer.top }
+            anchors { left: header.left; right: header.right; bottom: footer.top; bottomMargin: Theme.bottom }
             shown: window.route !== "clock" && !setup.active && Daemon.connected
             onOpenRequested: window.open("clock")
         }
 
         ProposalBanner {
             id: proposal
-            anchors { left: parent.left; right: parent.right; bottom: trial.wanted ? trial.top : footer.top }
+            anchors { left: header.left; right: header.right; bottom: trial.wanted ? trial.top : footer.top; bottomMargin: Theme.bottom }
             shown: !setup.active && Daemon.connected
         }
 
@@ -1075,10 +1099,11 @@ Window {
         Rectangle {
             id: lost
             visible: Daemon.asked && !Daemon.connected && !setup.active
-            anchors { left: parent.left; right: parent.right; bottom: footer.top }
+            anchors { left: header.left; right: header.right; bottom: footer.top; bottomMargin: Theme.bottom }
             height: 64
-            color: Theme.raised
-            Rectangle { width: parent.width; height: 2; color: Theme.error }
+            radius: Theme.radius
+            color: Theme.solid
+            border { color: Theme.error; width: 2 }
             DeckText {
                 anchors { left: parent.left; leftMargin: Theme.margin; right: again.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 text: qsTr("The system service does not answer. The kernel takes care of the fan.")
@@ -1403,7 +1428,7 @@ Window {
                 anchors.centerIn: parent
                 text: meter.rate > 0 ? qsTr("%1 fps, longest %2 ms").arg(meter.rate).arg(meter.longest) : qsTr("At rest")
                 font.family: Theme.display
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
         VoiceSheet {
@@ -1602,7 +1627,7 @@ Window {
             case "files": case "code":
                 if (quickMenu.shown)
                     quickMenu.leave();
-                window.openArea(name);
+                window.openArea(name === "code" ? "projects" : name);
                 break;
             }
         }

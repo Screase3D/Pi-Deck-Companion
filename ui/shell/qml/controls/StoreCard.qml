@@ -27,8 +27,8 @@ Rectangle {
     readonly property string mood: installed ? "✓ " + qsTr("Installed") : waiting ? qsTr("Waits for its turn") : ""
 
     radius: Theme.radius
-    color: Theme.surface
-    border.color: working ? Theme.accent : Theme.line
+    color: Theme.pane
+    border { color: working ? Theme.accent : "transparent"; width: 2 }
     scale: tap.down ? 0.98 : 1
     activeFocusOnTab: true
     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
@@ -68,7 +68,7 @@ Rectangle {
             width: parent.width
             text: card.app.about ?? ""
             color: Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
             // The line below tells what is going on instead.
             maximumLineCount: card.mood || card.working ? 1 : 2
             wrapMode: card.mood || card.working ? Text.NoWrap : Text.Wrap
@@ -79,7 +79,7 @@ Rectangle {
             visible: text !== ""
             text: card.working ? (typeof card.job.progress === "number" ? Fmt.unit(card.job.progress, 0, "%") : qsTr("One moment …")) : card.mood
             color: card.working ? Theme.accent : Theme.quiet
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: Font.DemiBold
         }
     }

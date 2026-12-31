@@ -21,14 +21,14 @@ Panel {
         id: title
         anchors { left: parent.left; leftMargin: 14; right: buttons.left; rightMargin: 12; top: parent.top; topMargin: 12 }
         text: qsTr("Try the microphone")
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.DemiBold
     }
     DeckText {
         id: words
         anchors { left: title.left; right: title.right; top: title.bottom; topMargin: 2 }
         color: ["nothing", "missing"].includes(Microphone.verdict) && !test.busy ? Theme.errorText : Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         wrapMode: Text.Wrap
         elide: Text.ElideRight
         maximumLineCount: 2

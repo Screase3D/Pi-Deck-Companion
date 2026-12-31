@@ -21,8 +21,8 @@ Rectangle {
     implicitWidth: 110
     implicitHeight: 168
     radius: Theme.radius
-    color: Theme.surface
-    border.color: activeFocus ? Theme.accent : Theme.line
+    color: Theme.pane
+    border { color: activeFocus ? Theme.accent : "transparent"; width: 2 }
     activeFocusOnTab: true
     clip: true
     Accessible.role: Accessible.SpinBox

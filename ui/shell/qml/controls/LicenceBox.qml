@@ -57,6 +57,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 960
@@ -102,8 +103,8 @@ Item {
                     onActiveFocusChanged: if (activeFocus && box.shown) box.choose(index)
                     Accessible.role: Accessible.ListItem
                     Accessible.name: modelData.name + ", " + modelData.licence
-                    DeckText { x: 12; y: 5; width: parent.width - 20; text: entry.modelData.name; font.pixelSize: 15; font.weight: Font.Medium }
-                    DeckText { x: 12; y: 25; width: parent.width - 20; text: entry.modelData.licence; color: Theme.quiet; font.pixelSize: 13 }
+                    DeckText { x: 12; y: 5; width: parent.width - 20; text: entry.modelData.name; font.pixelSize: 16; font.weight: Font.Medium }
+                    DeckText { x: 12; y: 25; width: parent.width - 20; text: entry.modelData.licence; color: Theme.quiet; font.pixelSize: 14 }
                     Tap { onHit: entry.forceActiveFocus() }
                 }
             }
@@ -122,7 +123,7 @@ Item {
                 spacing: 4
                 bottomPadding: 16
                 DeckText { width: parent.width; text: box.part.about; wrapMode: Text.Wrap; elide: Text.ElideNone; lineHeight: 1.15; font.pixelSize: 16 }
-                DeckText { width: parent.width; text: box.part.from; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.accent; font.pixelSize: 14 }
+                DeckText { width: parent.width; text: box.part.from; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.accent; font.pixelSize: 15 }
             }
             delegate: DeckText {
                 required property string modelData
@@ -133,7 +134,7 @@ Item {
                 elide: Text.ElideNone
                 color: Theme.quiet
                 lineHeight: 1.15
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
     }

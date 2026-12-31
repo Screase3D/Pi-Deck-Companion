@@ -149,12 +149,13 @@ Item {
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.normal } }
 
+        Panel { anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom } width: 174 }
         Column {
             id: areas
-            x: Theme.margin
-            y: 62
-            width: 168
-            spacing: 3
+            x: Theme.margin + 6
+            y: Theme.top + 6
+            width: 162
+            spacing: 4
             Repeater {
                 model: page.groups
                 Rectangle {
@@ -165,7 +166,6 @@ Item {
                     height: 43
                     radius: Theme.buttonRadius
                     color: on ? Theme.raised : "transparent"
-                    border.color: on ? Theme.line : "transparent"
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: modelData.label
@@ -203,9 +203,10 @@ Item {
 
         TextField {
             id: field
-            anchors { left: areas.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin }
-            y: 62
-            implicitHeight: 46
+            anchors { left: areas.right; leftMargin: Theme.gap + 6; right: parent.right; rightMargin: Theme.margin }
+            y: Theme.top
+            implicitHeight: 48
+            floating: true
             placeholder: qsTr("Search all programs of Debian and Flathub")
             onEdited: Store.search(text)
             onAccepted: {
@@ -224,7 +225,7 @@ Item {
                 visible: Store.busy && field.text !== ""
                 text: qsTr("Searching …")
                 color: Theme.quiet
-                font.pixelSize: 14
+                font.pixelSize: 15
             }
         }
         ListView {
@@ -233,7 +234,7 @@ Item {
             property Item first: null
             anchors { left: field.left; leftMargin: -6; right: parent.right; rightMargin: Theme.margin - 6; top: field.bottom; topMargin: 8; bottom: parent.bottom }
             topMargin: 4
-            bottomMargin: 14
+            bottomMargin: Theme.bottom
             clip: true
             keyNavigationEnabled: false
             boundsBehavior: Flickable.StopAtBounds
@@ -288,7 +289,7 @@ Item {
                     color: Theme.quiet
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 DeckButton {
                     id: fetch

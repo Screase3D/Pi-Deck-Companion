@@ -59,7 +59,7 @@ Item {
         readonly property bool down: picture.held(place)
         readonly property bool chosen: picture.selected === place
         radius: height / 2
-        color: down ? Theme.accent : Theme.raised
+        color: down ? Theme.accent : Theme.solid
         border.width: chosen ? 3 : picture.changed.includes(place) ? 2 : 1
         border.color: chosen || picture.changed.includes(place) ? Theme.accent : Theme.line
         Accessible.role: Accessible.Button
@@ -75,7 +75,7 @@ Item {
         width: 116; height: 34
         radius: 12
         clip: true
-        color: Theme.raised
+        color: Theme.solid
         border.width: chosen ? 3 : picture.changed.includes(place) ? 2 : 1
         border.color: chosen || picture.changed.includes(place) ? Theme.accent : Theme.line
         Accessible.role: Accessible.Button
@@ -102,7 +102,7 @@ Item {
             radius: 24
             x: 15 + 14 * stick.at.x
             y: 15 + 14 * stick.at.y
-            color: picture.held(stick.pressed) || Math.hypot(stick.at.x, stick.at.y) > 0.14 ? Theme.accent : Theme.raised
+            color: picture.held(stick.pressed) || Math.hypot(stick.at.x, stick.at.y) > 0.14 ? Theme.accent : Theme.solid
             border.color: Theme.line
         }
         Tap { enabled: !picture.still; onHit: picture.picked(stick.place) }
@@ -140,7 +140,7 @@ Item {
         x: plate?.[0] ?? 0; y: plate?.[1] ?? 0
         width: plate?.[2] ?? 0; height: plate?.[3] ?? 0
         radius: 12
-        color: Theme.raised
+        color: Theme.solid
         border.color: Theme.line
     }
     Repeater {
@@ -150,7 +150,7 @@ Item {
             x: modelData[0]; y: modelData[1]
             width: 76; height: 76
             radius: 14
-            color: Theme.raised
+            color: Theme.solid
             border.color: Theme.line
         }
     }

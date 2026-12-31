@@ -82,7 +82,7 @@ Item {
         width: Math.min(implicitWidth, bar.width + 14)
         text: bar.active ? Fmt.percent(bar.progress * 100) : bar.failed ? Fmt.verdict(bar.step.verdict) : bar.passed ? Fmt.temperature(bar.step.peak_c) : ""
         color: bar.failed ? Theme.errorText : Theme.text
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
     DeckText {

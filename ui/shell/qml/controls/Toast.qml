@@ -16,9 +16,8 @@ Rectangle {
     width: Math.min(label.implicitWidth + 40, parent.width - 48)
     height: label.height + 28
     radius: Theme.radius
-    color: Theme.raised
-    border.color: bad ? Theme.error : Theme.line
-    border.width: bad ? 2 : 1
+    color: Theme.solid
+    border { color: bad ? Theme.error : "transparent"; width: 2 }
     opacity: 0
     visible: opacity > 0
     transform: Translate { y: (Theme.pop(toast.opacity) - 1) * (Theme.lively ? 56 : 24) }

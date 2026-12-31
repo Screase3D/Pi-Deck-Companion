@@ -199,7 +199,7 @@ impl Keys {
                 y,
                 w,
                 HIGH,
-                7.0,
+                12.0,
                 if lit {
                     accent
                 } else if normal {
@@ -208,9 +208,6 @@ impl Keys {
                     SURFACE
                 },
             );
-            if !lit {
-                c.frame(x, y, w, HIGH, 7.0, LINE);
-            }
             let ink = if lit { Tone(26, 14, 7, 255) } else { TEXT };
             let [low, up, third] = key.marks;
             let mark = match mods {

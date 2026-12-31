@@ -77,10 +77,6 @@
         <translation>System</translation>
     </message>
     <message>
-        <source>Which programs?</source>
-        <translation>Welche Programme?</translation>
-    </message>
-    <message>
         <source>Search</source>
         <translation>Suchen</translation>
     </message>
@@ -815,14 +811,6 @@
         <source>Self test</source>
         <translation>Selbsttest</translation>
     </message>
-    <message>
-        <source>Tries out every part of the deck once.</source>
-        <translation>Probiert jeden Teil des Decks einmal aus.</translation>
-    </message>
-    <message>
-        <source>The deck checks itself with fixed rules. No AI is involved.</source>
-        <translation>Das Deck prüft sich selbst nach festen Regeln, ganz ohne KI.</translation>
-    </message>
 </context>
 <context>
     <name>ClipBox</name>
@@ -1005,10 +993,6 @@
         <translation>GPU-Takt</translation>
     </message>
     <message>
-        <source>USB with full current</source>
-        <translation>USB mit vollem Strom</translation>
-    </message>
-    <message>
         <source>Stop the restart (%1)</source>
         <translation>Neustart abbrechen (%1)</translation>
     </message>
@@ -1078,7 +1062,7 @@
     </message>
     <message>
         <source>Very fast</source>
-        <translation>Sehr schnell</translation>
+        <translation>Schneller</translation>
     </message>
     <message>
         <source>Maximum</source>
@@ -1193,10 +1177,6 @@
         <translation>Wirklich %1, unter Volllast nur %2</translation>
     </message>
     <message>
-        <source>Counted: %1, also under full load</source>
-        <translation>Gezählt: %1, auch unter Volllast</translation>
-    </message>
-    <message>
         <source>Measure</source>
         <translation>Messen</translation>
     </message>
@@ -1272,6 +1252,21 @@
         <source>Now</source>
         <translation>Jetzt</translation>
     </message>
+    <message>
+        <source>Full USB current</source>
+        <translation>Voller USB-Strom</translation>
+    </message>
+    <message>
+        <source>Holds %1 under full load</source>
+        <translation>Hält %1 unter Volllast</translation>
+    </message>
+</context>
+<context>
+    <name>ColourPicker</name>
+    <message>
+        <source>From the picture</source>
+        <translation>Aus dem Bild</translation>
+    </message>
 </context>
 <context>
     <name>ColoursPage</name>
@@ -1286,14 +1281,6 @@
     <message>
         <source>Counts for everything on the screen, also for games</source>
         <translation>Gilt für alles auf dem Bildschirm, auch für Spiele</translation>
-    </message>
-    <message>
-        <source>To the settings</source>
-        <translation>Zu den Einstellungen</translation>
-    </message>
-    <message>
-        <source>Colours of the screen</source>
-        <translation>Farben des Bildschirms</translation>
     </message>
     <message>
         <source>This is how the screen shows it by itself</source>
@@ -1332,10 +1319,6 @@
         <translation>Pegel auf dem HDMI-Kabel</translation>
     </message>
     <message>
-        <source>Automatic</source>
-        <translation>Automatisch</translation>
-    </message>
-    <message>
         <source>Applies the next time you log in or switch on.</source>
         <translation>Gilt ab dem nächsten Anmelden oder Einschalten.</translation>
     </message>
@@ -1358,6 +1341,10 @@
     <message>
         <source>Saturation</source>
         <translation>Sättigung</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
     </message>
 </context>
 <context>
@@ -2423,10 +2410,6 @@
         <translation>So funktioniert es</translation>
     </message>
     <message>
-        <source>Readings, logs and settings are compared with what a healthy deck shows.</source>
-        <translation>Messwerte, Protokolle und Einstellungen werden mit denen eines gesunden Decks verglichen.</translation>
-    </message>
-    <message>
         <source>Delete: gone until it happens again.</source>
         <translation>Löschen: weg, bis es wieder passiert.</translation>
     </message>
@@ -2441,6 +2424,10 @@
     <message>
         <source>Check now</source>
         <translation>Jetzt nachsehen</translation>
+    </message>
+    <message>
+        <source>Fixed rules compare readings, logs and settings with what a healthy deck shows. No AI is involved.</source>
+        <translation>Feste Regeln vergleichen Messwerte, Protokolle und Einstellungen mit denen eines gesunden Decks, ganz ohne KI.</translation>
     </message>
 </context>
 <context>
@@ -2992,10 +2979,6 @@
         <translation>Ausgeschaltet zieht das Deck noch Strom</translation>
     </message>
     <message>
-        <source>About a watt. Tuning, Optimise shows how the bootloader cuts it.</source>
-        <translation>Rund ein Watt. Unter Tuning, Optimieren steht, wie der Bootloader ihn abschaltet.</translation>
-    </message>
-    <message>
         <source>Streaming and SSH answer quicker, costs a little power</source>
         <translation>Streaming und SSH reagieren schneller, kostet etwas Strom</translation>
     </message>
@@ -3524,16 +3507,8 @@
         <translation>Keine config.txt gefunden.</translation>
     </message>
     <message>
-        <source>Never used so far, see Tuning, Clock.</source>
-        <translation>Noch nie benutzt, siehe Tuning, Takt.</translation>
-    </message>
-    <message>
         <source>Not found.</source>
         <translation>Nicht gefunden.</translation>
-    </message>
-    <message>
-        <source>Off, see Tuning, Optimise.</source>
-        <translation>Aus, siehe Tuning, Optimieren.</translation>
     </message>
     <message>
         <source>None found.</source>
@@ -3884,10 +3859,6 @@
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <source>It does not reach the clock that is set, see Tuning, Performance.</source>
-        <translation>Erreicht den eingestellten Takt nicht, siehe Tuning, Leistung.</translation>
-    </message>
-    <message>
         <source>The processor makes mistakes at this clock!</source>
         <translation>Der Prozessor verrechnet sich bei diesem Takt!</translation>
     </message>
@@ -4122,6 +4093,22 @@
     <message>
         <source>Wake up</source>
         <translation>Aufwachen</translation>
+    </message>
+    <message>
+        <source>Never used so far, see System, Performance.</source>
+        <translation>Bisher nie benutzt, siehe System, Leistung.</translation>
+    </message>
+    <message>
+        <source>Off, see System, Optimise.</source>
+        <translation>Aus, siehe System, Optimieren.</translation>
+    </message>
+    <message>
+        <source>It does not reach the clock that is set, see System, Performance.</source>
+        <translation>Der eingestellte Takt wird nicht erreicht, siehe System, Leistung.</translation>
+    </message>
+    <message>
+        <source>About a watt. System, Optimise shows how the bootloader cuts it.</source>
+        <translation>Rund ein Watt. Unter System, Optimieren steht, wie der Bootloader ihn abschaltet.</translation>
     </message>
 </context>
 <context>
@@ -4387,6 +4374,10 @@
         <source>is being fetched</source>
         <translation>wird geholt</translation>
     </message>
+    <message>
+        <source>Settings of this game</source>
+        <translation>Einstellungen dieses Spiels</translation>
+    </message>
 </context>
 <context>
     <name>HeaderBar</name>
@@ -4406,12 +4397,20 @@
         <source>Day, weather and timers</source>
         <translation>Tag, Wetter und Timer</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Quick menu</source>
+        <translation>Schnellmenü</translation>
+    </message>
 </context>
 <context>
     <name>HistoryGraph</name>
     <message>
         <source>Collecting readings …</source>
-        <translation>Messwerte werden gesammelt …</translation>
+        <translation>Sammelt Messwerte …</translation>
     </message>
 </context>
 <context>
@@ -4954,10 +4953,6 @@
         <translation>Start</translation>
     </message>
     <message>
-        <source>Tuning</source>
-        <translation>Tuning</translation>
-    </message>
-    <message>
         <source>Fan</source>
         <translation>Lüfter</translation>
     </message>
@@ -5213,10 +5208,6 @@
         <translation>Zeigen</translation>
     </message>
     <message>
-        <source>Code</source>
-        <translation>Code</translation>
-    </message>
-    <message>
         <source>Projects</source>
         <translation>Projekte</translation>
     </message>
@@ -5454,10 +5445,6 @@
     <message>
         <source>%1, then it plays from there</source>
         <translation>%1, dann läuft es von dort</translation>
-    </message>
-    <message>
-        <source>Colours of the screen</source>
-        <translation>Farben des Bildschirms</translation>
     </message>
     <message>
         <source>Tidy up</source>
@@ -5806,6 +5793,10 @@
     <message>
         <source>Diagnostics</source>
         <translation>Diagnose</translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation>Farben</translation>
     </message>
 </context>
 <context>
@@ -6505,12 +6496,12 @@
         <translation>Hört auf „%1“</translation>
     </message>
     <message>
-        <source>%1 is awake and answers at once</source>
-        <translation>%1 ist wach und antwortet sofort</translation>
-    </message>
-    <message>
         <source>The next question wakes %1 up</source>
         <translation>Die nächste Frage weckt %1 auf</translation>
+    </message>
+    <message>
+        <source>%1 is awake</source>
+        <translation>%1 ist wach</translation>
     </message>
 </context>
 <context>
@@ -7028,6 +7019,10 @@
         <source>The deck cannot measure these parts, so set them to match a USB power meter. The runtime follows from the draw, the power module reports no charge.</source>
         <translation>Diese Teile kann das Deck nicht messen. Gleiche den Wert mit einem USB-Messgerät ab. Die Laufzeit folgt aus dem Verbrauch, das PD-Modul meldet keinen Ladestand.</translation>
     </message>
+    <message>
+        <source>The rest</source>
+        <translation>Rest</translation>
+    </message>
 </context>
 <context>
     <name>ProcessPage</name>
@@ -7375,10 +7370,6 @@
 <context>
     <name>QuickMenu</name>
     <message>
-        <source>Quick menu</source>
-        <translation>Schnellmenü</translation>
-    </message>
-    <message>
         <source>To the desktop</source>
         <translation>Zum Desktop</translation>
     </message>
@@ -7457,6 +7448,21 @@
     <message>
         <source>Workspaces</source>
         <translation>Arbeitsflächen</translation>
+    </message>
+    <message>
+        <source>Desktop</source>
+        <translation>Schreibtisch</translation>
+    </message>
+</context>
+<context>
+    <name>RailBar</name>
+    <message>
+        <source>AI</source>
+        <translation>KI</translation>
+    </message>
+    <message>
+        <source>Hold to talk</source>
+        <translation>Gedrückt halten zum Sprechen</translation>
     </message>
 </context>
 <context>
@@ -7617,7 +7623,7 @@
     </message>
     <message>
         <source>Stays on after a restart</source>
-        <translation>Bleibt nach einem Neustart an</translation>
+        <translation>Auch nach einem Neustart</translation>
     </message>
     <message>
         <source>Known devices</source>
@@ -9554,6 +9560,30 @@
         <source>Local AI</source>
         <translation>Lokale KI</translation>
     </message>
+    <message>
+        <source>Goes with the picture</source>
+        <translation>Passend zum Bild</translation>
+    </message>
+    <message>
+        <source>Surfaces</source>
+        <translation>Flächen</translation>
+    </message>
+    <message>
+        <source>The background shines through</source>
+        <translation>Der Hintergrund scheint durch</translation>
+    </message>
+    <message>
+        <source>Nothing shines through, a little less work for the graphics</source>
+        <translation>Nichts scheint durch, etwas weniger Arbeit für die Grafik</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Deckend</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>Glas</translation>
+    </message>
 </context>
 <context>
     <name>Setup</name>
@@ -9886,8 +9916,8 @@
         <translation>System für ein Handheld einrichten</translation>
     </message>
     <message>
-        <source>Quicker start and network, more memory for games. Tuning, Optimise shows each switch.</source>
-        <translation>Schnellerer Start und Netz, mehr Speicher für Spiele. Alles einzeln unter Optimieren.</translation>
+        <source>Quicker start and network, more memory for games. System, Optimise shows each switch.</source>
+        <translation>Schnellerer Start, schnelleres Netz, mehr Speicher für Spiele. Unter System, Optimieren steht jeder Schalter.</translation>
     </message>
 </context>
 <context>
@@ -10191,10 +10221,6 @@
         <translation>Kein Netzwerk</translation>
     </message>
     <message>
-        <source>awake · %1</source>
-        <translation>wach · %1</translation>
-    </message>
-    <message>
         <source>hears its name</source>
         <translation>hört auf Namen</translation>
     </message>
@@ -10225,6 +10251,10 @@
     <message>
         <source>Local AI</source>
         <translation>Lokale KI</translation>
+    </message>
+    <message>
+        <source>%1 RAM</source>
+        <translation>%1 RAM</translation>
     </message>
 </context>
 <context>
@@ -10288,6 +10318,30 @@
     <message>
         <source>on %1</source>
         <translation>auf %1</translation>
+    </message>
+    <message>
+        <source>Welcome</source>
+        <translation>Willkommen</translation>
+    </message>
+    <message>
+        <source>Open right now</source>
+        <translation>Gerade offen</translation>
+    </message>
+    <message>
+        <source>Continue playing</source>
+        <translation>Weiterspielen</translation>
+    </message>
+    <message>
+        <source>Used last</source>
+        <translation>Zuletzt benutzt</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Spielen</translation>
+    </message>
+    <message>
+        <source>More about %1</source>
+        <translation>Mehr zu %1</translation>
     </message>
 </context>
 <context>
@@ -10419,7 +10473,7 @@
     </message>
     <message>
         <source>Settings of removed packages</source>
-        <translation>Einstellungen entfernter Pakete</translation>
+        <translation>Reste entfernter Pakete</translation>
     </message>
     <message>
         <source>Delete the settings?</source>
@@ -10540,10 +10594,6 @@
         <translation>Installiert</translation>
     </message>
     <message>
-        <source>%1 to download, %2 on the disk</source>
-        <translation>%1 laden, %2 belegt</translation>
-    </message>
-    <message>
         <source>Being removed</source>
         <translation>Wird entfernt</translation>
     </message>
@@ -10598,6 +10648,10 @@
     <message>
         <source>%1 to download</source>
         <translation>%1 laden</translation>
+    </message>
+    <message>
+        <source>%1, installed %2</source>
+        <translation>%1, installiert %2</translation>
     </message>
 </context>
 <context>
@@ -10720,6 +10774,223 @@
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+</context>
+<context>
+    <name>SystemPage</name>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Simulated readings</source>
+        <translation>Simulierte Messwerte</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Prozessor</translation>
+    </message>
+    <message>
+        <source>last 10 minutes</source>
+        <translation>letzte 10 Minuten</translation>
+    </message>
+    <message>
+        <source>%1 busy</source>
+        <translation>%1 Last</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Arbeitsspeicher</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <translation>von %1</translation>
+    </message>
+    <message>
+        <source>local AI is awake</source>
+        <translation>lokale KI ist wach</translation>
+    </message>
+    <message>
+        <source>programs and processes</source>
+        <translation>alle Prozesse</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Lüfter</translation>
+    </message>
+    <message>
+        <source>%1 rpm</source>
+        <translation>%1 U/min</translation>
+    </message>
+    <message>
+        <source>follows the heat</source>
+        <translation>folgt der Wärme</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>Speicher</translation>
+    </message>
+    <message>
+        <source>GB free</source>
+        <translation>GB frei</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Netzwerk</translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation>Kabel</translation>
+    </message>
+    <message>
+        <source>No network</source>
+        <translation>Kein Netzwerk</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnose</translation>
+    </message>
+    <message>
+        <source>is looking …</source>
+        <translation>sieht nach …</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) to look at</source>
+        <translation>
+            <numerusform>%n Punkt ansehen</numerusform>
+            <numerusform>%n Punkte ansehen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Everything is fine</source>
+        <translation>Alles in Ordnung</translation>
+    </message>
+    <message>
+        <source>Tap to see what helps</source>
+        <translation>Antippen zeigt, was hilft</translation>
+    </message>
+    <message>
+        <source>Scripts look for known problems every half hour</source>
+        <translation>Skripte prüfen das jede halbe Stunde</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>Leistung</translation>
+    </message>
+    <message>
+        <source>too hot, slowed down</source>
+        <translation>zu heiß, gedrosselt</translation>
+    </message>
+    <message>
+        <source>up to %1</source>
+        <translation>bis %1</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Strom</translation>
+    </message>
+    <message>
+        <source>voltage too low</source>
+        <translation>Unterspannung</translation>
+    </message>
+    <message>
+        <source>voltage was too low</source>
+        <translation>war zu niedrig</translation>
+    </message>
+    <message>
+        <source>voltage is fine</source>
+        <translation>Spannung passt</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Up to date</source>
+        <translation>Aktuell</translation>
+    </message>
+    <message>
+        <source>ready to install</source>
+        <translation>bereit zum Installieren</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n change(s)</source>
+        <translation>
+            <numerusform>%n Änderung</numerusform>
+            <numerusform>%n Änderungen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No changes</source>
+        <translation>Keine Änderung</translation>
+    </message>
+    <message>
+        <source>this week</source>
+        <translation>diese Woche</translation>
+    </message>
+    <message>
+        <source>Optimise</source>
+        <translation>Optimieren</translation>
+    </message>
+    <message>
+        <source>Switches</source>
+        <translation>Schalter</translation>
+    </message>
+    <message>
+        <source>that fit a handheld</source>
+        <translation>passend zum Handheld</translation>
+    </message>
+    <message>
+        <source>Services</source>
+        <translation>Dienste</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Hintergrund</translation>
+    </message>
+    <message>
+        <source>start and stop</source>
+        <translation>starten und beenden</translation>
+    </message>
+    <message>
+        <source>Remote</source>
+        <translation>Fernzugriff</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>An</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>this screen in a browser</source>
+        <translation>im Browser</translation>
+    </message>
+    <message>
+        <source>No tunnel</source>
+        <translation>Kein Tunnel</translation>
+    </message>
+    <message>
+        <source>everything goes through it</source>
+        <translation>alles läuft hindurch</translation>
+    </message>
+    <message>
+        <source>into your own network</source>
+        <translation>ins eigene Netz</translation>
     </message>
 </context>
 <context>
@@ -11204,14 +11475,6 @@
     <message>
         <source>Downloads</source>
         <translation>Downloads</translation>
-    </message>
-    <message>
-        <source>To the files</source>
-        <translation>Zu den Dateien</translation>
-    </message>
-    <message>
-        <source>From phone to deck and back</source>
-        <translation>Vom Handy aufs Deck und zurück</translation>
     </message>
     <message>
         <source>Code for the camera of the phone</source>

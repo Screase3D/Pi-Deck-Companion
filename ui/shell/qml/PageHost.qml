@@ -11,13 +11,17 @@ Item {
     // Decides in which direction a change moves.
     property var order: []
     property string route
-    // Space above every page but the start page, which reaches behind the header.
+    // Space above and left of every page but the start page, which reaches
+    // behind everything.
     property real headerHeight: 0
+    property real side: 0
     // Something else needs every frame right now.
     property bool still: false
 
     property Item front: null
     readonly property Item page: front?.item ?? null
+    // One page still goes and the next one comes.
+    readonly property bool moving: change.running || grow.running
     signal arrived
 
     function loaderOf(name: string): Item {
@@ -27,21 +31,46 @@ Item {
         }
         return null;
     }
+    // The tile a page grows out of and shrinks back into, in the coordinates of
+    // the host. Set right before the route changes.
+    property rect origin
+    // Pages that came out of a tile, and where it was.
+    property var origins: ({})
+
     function show(name: string): void {
         const next = loaderOf(name);
         if (!next || next === front)
             return;
         change.complete();
+        grow.complete();
         const last = front;
+        // A copy, the property itself is a reference.
+        const tile = origin.width > 0 ? Qt.rect(origin.x, origin.y, origin.width, origin.height) : null;
+        origin = Qt.rect(0, 0, 0, 0);
+        // On the way back it is the page that is left which has a tile.
+        const home = !tile && last ? origins[last.modelData] : undefined;
+        const back = home !== undefined && home.from === name;
+        if (tile && last)
+            origins[name] = { from: last.modelData, tile: tile };
         next.asynchronous = false;
         next.wanted = true;
         front = next;
-        if (last && Theme.motion) {
-            const side = order.indexOf(next.modelData) > order.indexOf(last.modelData) ? 1 : -1;
+        if (last && Theme.lively && (tile || back)) {
+            const inner = back ? last : next, outer = back ? next : last;
+            outer.x = outer.rest;
+            inner.x = inner.rest;
+            outer.scale = 1;
+            // Only visible items can take the focus.
+            next.opacity = 0.01;
+            grow.begin(back ? home.tile : tile, inner, outer, back);
+        } else if (last && Theme.motion) {
+            const way = order.indexOf(next.modelData) > order.indexOf(last.modelData) ? 1 : -1;
             leaveFade.target = leaveMove.target = last;
             enterFade.target = enterMove.target = next;
-            enterMove.from = side * 44;
-            leaveMove.to = side * -30;
+            // The picture of the start page does not move.
+            enterMove.to = next.rest;
+            enterMove.from = next.whole ? next.rest : next.rest + way * 44;
+            leaveMove.to = last.whole ? last.rest : last.rest - way * 30;
             next.x = enterMove.from;
             // Only visible items can take the focus.
             next.opacity = 0.01;
@@ -51,7 +80,7 @@ Item {
         } else {
             if (last)
                 last.opacity = 0;
-            next.x = 0;
+            next.x = next.rest;
             next.opacity = 1;
         }
         arrived();
@@ -116,13 +145,56 @@ Item {
             property bool wanted: false
             active: wanted
             source: host.sources[modelData]
-            y: modelData === "start" ? 0 : host.headerHeight
-            width: host.width
+            readonly property bool whole: modelData === "start"
+            readonly property real rest: whole ? 0 : host.side
+            x: rest
+            y: whole ? 0 : host.headerHeight
+            width: host.width - rest
             height: host.height - y
             opacity: 0
             visible: opacity > 0
             enabled: host.front === loader
             onLoaded: item.shown = Qt.binding(() => host.front === loader)
+        }
+    }
+
+    // A pane that is a tile at one end and as large as a page at the other.
+    Rectangle {
+        id: pane
+        property rect tile
+        property real grown: 0
+        readonly property rect page: Qt.rect(host.side + Theme.margin, host.headerHeight + Theme.top, host.width - host.side - 2 * Theme.margin, host.height - host.headerHeight - Theme.top - Theme.bottom)
+        x: tile.x + (page.x - tile.x) * grown
+        y: tile.y + (page.y - tile.y) * grown
+        width: tile.width + (page.width - tile.width) * grown
+        height: tile.height + (page.height - tile.height) * grown
+        radius: Theme.radius
+        color: Theme.pane
+        visible: grow.running
+        // Dissolves in the page, and on the way back in the tile.
+        opacity: (1 - Math.max(0, (grown - 0.55) / 0.45)) * (grow.back ? Math.min(1, grown / 0.3) : 1)
+    }
+    SequentialAnimation {
+        id: grow
+        property Item inner
+        property Item outer
+        property bool back: false
+        function begin(tile: rect, inner: Item, outer: Item, back: bool): void {
+            grow.inner = inner;
+            grow.outer = outer;
+            grow.back = back;
+            pane.tile = tile;
+            pane.grown = back ? 1 : 0;
+            inner.transformOrigin = Item.TopLeft;
+            start();
+        }
+        ParallelAnimation {
+            NumberAnimation { target: pane; property: "grown"; to: grow.back ? 0 : 1; duration: Theme.slow * 0.9; easing.type: Easing.OutCubic }
+            NumberAnimation { target: grow.outer; property: "opacity"; to: grow.back ? 1 : 0; duration: Theme.normal; easing.type: Easing.OutQuad }
+            SequentialAnimation {
+                PauseAnimation { duration: grow.back ? 0 : Theme.quick * 0.7 }
+                NumberAnimation { target: grow.inner; property: "opacity"; to: grow.back ? 0 : 1; duration: grow.back ? Theme.quick : Theme.normal; easing.type: Easing.OutQuad }
+            }
         }
     }
 
@@ -134,7 +206,7 @@ Item {
             PauseAnimation { duration: Theme.quick / 3 }
             ParallelAnimation {
                 NumberAnimation { id: enterFade; property: "opacity"; to: 1; duration: Theme.normal; easing.type: Easing.OutQuad }
-                NumberAnimation { id: enterMove; property: "x"; to: 0; duration: Theme.normal * 1.3; easing.type: Easing.OutCubic }
+                NumberAnimation { id: enterMove; property: "x"; duration: Theme.normal * 1.3; easing.type: Easing.OutCubic }
             }
         }
     }

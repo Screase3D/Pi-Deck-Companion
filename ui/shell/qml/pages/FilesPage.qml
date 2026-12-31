@@ -427,7 +427,7 @@ Item {
         id: side
         property bool onRight: false
         width: (page.width - 2 * Theme.margin - Theme.gap) / 2
-        anchors { top: parent.top; topMargin: 10; bottom: bar.top; bottomMargin: 10 }
+        anchors { top: parent.top; topMargin: Theme.top; bottom: bar.top; bottomMargin: 10 }
         title: page.titleOf(path)
         active: page.rightSide === onRight
         onActivated: page.rightSide = onRight
@@ -441,7 +441,7 @@ Item {
 
     Item {
         id: bar
-        anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin; bottom: parent.bottom; bottomMargin: 8 }
+        anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin; bottom: parent.bottom; bottomMargin: Theme.bottom }
         height: 52
         // What is being copied takes the place of the count.
         Item {
@@ -458,7 +458,7 @@ Item {
                 anchors { left: parent.left; right: stop.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 visible: page.job.id !== undefined
                 spacing: 7
-                DeckText { width: parent.width; font.pixelSize: 14; font.weight: Font.Medium; elide: Text.ElideMiddle; text: Fmt.transfer(page.job) }
+                DeckText { width: parent.width; font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideMiddle; text: Fmt.transfer(page.job) }
                 SlashMeter { width: parent.width; height: 14; bars: 30; colors: [Theme.accent, Theme.accent, Theme.accent, Theme.accent]; value: Math.max(0, page.job.progress ?? 0) }
             }
             DeckButton {
@@ -477,11 +477,11 @@ Item {
             anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
             spacing: 8
             readonly property bool some: page.folder.chosen > 0
-            DeckButton { height: 52; icon: "more"; padding: 14; text: ""; Accessible.name: qsTr("More"); onClicked: page.showMore() }
-            DeckButton { height: 52; visible: !page.folder.trash; enabled: buttons.some && page.folder.writable; text: qsTr("Trash"); onClicked: page.run("trash") }
-            DeckButton { height: 52; visible: !page.folder.trash; enabled: buttons.some && page.folder.writable && !page.there.folder.trash; text: qsTr("Move"); onClicked: page.run("move") }
+            DeckButton { height: 52; floating: true; icon: "more"; padding: 14; text: ""; Accessible.name: qsTr("More"); onClicked: page.showMore() }
+            DeckButton { height: 52; floating: true; visible: !page.folder.trash; enabled: buttons.some && page.folder.writable; text: qsTr("Trash"); onClicked: page.run("trash") }
+            DeckButton { height: 52; floating: true; visible: !page.folder.trash; enabled: buttons.some && page.folder.writable && !page.there.folder.trash; text: qsTr("Move"); onClicked: page.run("move") }
             DeckButton { height: 52; visible: !page.folder.trash; enabled: buttons.some && !page.there.folder.trash; primary: true; text: page.rightSide ? qsTr("Copy to the left") : qsTr("Copy to the right"); onClicked: page.run("copy") }
-            DeckButton { height: 52; visible: page.folder.trash; enabled: buttons.some; danger: true; text: qsTr("Delete"); onClicked: page.run("remove") }
+            DeckButton { height: 52; floating: true; visible: page.folder.trash; enabled: buttons.some; danger: true; text: qsTr("Delete"); onClicked: page.run("remove") }
             DeckButton { height: 52; visible: page.folder.trash; enabled: buttons.some; primary: true; text: qsTr("Put back"); onClicked: page.run("restore") }
         }
     }

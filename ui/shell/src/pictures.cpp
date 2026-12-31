@@ -1,5 +1,6 @@
 #include "pictures.h"
 
+#include <QColor>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -10,6 +11,9 @@
 #include <QStorageInfo>
 #include <QThreadPool>
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <vector>
 
 using namespace Qt::StringLiterals;
 
@@ -23,6 +27,12 @@ constexpr int depth = 3;
 QString directory()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/pideck/backgrounds"_s;
+}
+
+/// May be deleted at any time.
+QString calmDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + u"/pideck/calm"_s;
 }
 
 QStringList endings()
@@ -89,6 +99,90 @@ QImage fitting(const QString &file)
 
 } // namespace
 
+QImage pictures::blurred(const QImage &image)
+{
+    constexpr int across = 320;
+    auto soft = image.scaledToWidth(across, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+    const int w = soft.width(), h = soft.height();
+    // Three passes with a box are close to a real blur.
+    constexpr int reach = 9;
+    std::vector<QRgb> line(size_t(std::max(w, h)));
+    const auto pass = [&](int length, const auto &at) {
+        for (int i = 0; i < length; ++i) {
+            line[size_t(i)] = *at(i);
+        }
+        int r = 0, g = 0, b = 0;
+        const auto take = [&](int i, int sign) {
+            const auto c = line[size_t(std::clamp(i, 0, length - 1))];
+            r += sign * qRed(c);
+            g += sign * qGreen(c);
+            b += sign * qBlue(c);
+        };
+        for (int i = -reach; i <= reach; ++i) {
+            take(i, 1);
+        }
+        constexpr int many = 2 * reach + 1;
+        for (int i = 0; i < length; ++i) {
+            *at(i) = qRgb((r + many / 2) / many, (g + many / 2) / many, (b + many / 2) / many);
+            take(i + reach + 1, 1);
+            take(i - reach, -1);
+        }
+    };
+    auto *bits = reinterpret_cast<QRgb *>(soft.bits());
+    const int stride = int(soft.bytesPerLine() / qsizetype(sizeof(QRgb)));
+    for (int round = 0; round < 3; ++round) {
+        for (int y = 0; y < h; ++y) {
+            pass(w, [&](int i) { return bits + y * stride + i; });
+        }
+        for (int x = 0; x < w; ++x) {
+            pass(h, [&](int i) { return bits + i * stride + x; });
+        }
+    }
+    return soft;
+}
+
+QString pictures::tint(const QImage &image)
+{
+    // The hues of `Theme.colours`.
+    static const std::array<std::pair<QLatin1StringView, int>, 8> known{{{"ember"_L1, 12},
+                                                                         {"orange"_L1, 22},
+                                                                         {"amber"_L1, 36},
+                                                                         {"moss"_L1, 95},
+                                                                         {"teal"_L1, 168},
+                                                                         {"sky"_L1, 209},
+                                                                         {"violet"_L1, 255},
+                                                                         {"rose"_L1, 337}}};
+    const auto small = image.scaledToWidth(96, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+    std::array<double, known.size()> votes{};
+    double all = 0;
+    for (int y = 0; y < small.height(); ++y) {
+        for (int x = 0; x < small.width(); ++x) {
+            const QColor colour(small.pixel(x, y));
+            // Bright and strong colours count, a dark sea does not.
+            const double weight = std::pow(colour.hsvSaturationF(), 2) * std::pow(colour.valueF(), 1.5);
+            if (weight < 0.02) {
+                continue;
+            }
+            const int hue = colour.hsvHue();
+            size_t best = 0;
+            int closest = 360;
+            for (size_t i = 0; i < known.size(); ++i) {
+                const int apart = std::abs(hue - known[i].second);
+                if (std::min(apart, 360 - apart) < closest) {
+                    closest = std::min(apart, 360 - apart);
+                    best = i;
+                }
+            }
+            votes[best] += weight;
+            all += weight;
+        }
+    }
+    if (all < 0.01 * small.width() * small.height()) {
+        return u"orange"_s;
+    }
+    return known[size_t(std::max_element(votes.begin(), votes.end()) - votes.begin())].first;
+}
+
 Pictures *Pictures::create(QQmlEngine *, QJSEngine *)
 {
     static auto *pictures = new Pictures(QCoreApplication::instance());
@@ -107,6 +201,40 @@ QUrl Pictures::url(const QString &name)
     return QUrl::fromLocalFile(directory() + u'/' + name);
 }
 
+QUrl Pictures::calm(const QString &name)
+{
+    return QUrl::fromLocalFile(calmDirectory() + u'/' + name);
+}
+
+void Pictures::soften(const QStringList &names)
+{
+    QThreadPool::globalInstance()->start([this, names] {
+        QDir().mkpath(calmDirectory());
+        for (const auto &name : names) {
+            const auto file = calmDirectory() + u'/' + name;
+            QImage calm(file);
+            if (calm.isNull()) {
+                QImageReader reader(directory() + u'/' + name);
+                const auto size = reader.size();
+                if (size.width() > 640) {
+                    reader.setScaledSize(size.scaled(640, 640 * size.height() / size.width(), Qt::KeepAspectRatio));
+                }
+                const auto image = reader.read();
+                if (image.isNull()) {
+                    continue;
+                }
+                calm = pictures::blurred(image);
+                calm.save(file, "JPG", 92);
+            }
+            const auto tint = pictures::tint(calm);
+            QMetaObject::invokeMethod(this, [this, name, tint] {
+                m_tints.insert(name, tint);
+                Q_EMIT tintsChanged();
+            });
+        }
+    });
+}
+
 void Pictures::readOwn()
 {
     QThreadPool::globalInstance()->start([this] {
@@ -114,6 +242,7 @@ void Pictures::readOwn()
         QMetaObject::invokeMethod(this, [this, names] {
             m_own = names;
             Q_EMIT ownChanged();
+            soften(names);
         });
     });
 }
@@ -170,6 +299,7 @@ void Pictures::add(const QUrl &picture)
             m_own.prepend(name);
             Q_EMIT ownChanged();
             Q_EMIT added(name);
+            soften({name});
         });
     });
 }
@@ -177,7 +307,11 @@ void Pictures::add(const QUrl &picture)
 void Pictures::remove(const QString &name)
 {
     if (m_own.removeOne(name)) {
-        QThreadPool::globalInstance()->start([name] { QFile::remove(directory() + u'/' + name); });
+        QThreadPool::globalInstance()->start([name] {
+            QFile::remove(directory() + u'/' + name);
+            QFile::remove(calmDirectory() + u'/' + name);
+        });
+        m_tints.remove(name);
         Q_EMIT ownChanged();
     }
 }

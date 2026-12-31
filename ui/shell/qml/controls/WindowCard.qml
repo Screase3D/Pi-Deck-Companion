@@ -21,6 +21,7 @@ Rectangle {
     // There is another one it could share the screen with, or already does.
     property bool company: false
     readonly property bool shared: Desk.pair.includes(window.id)
+    readonly property real third: (width - 8) / (beside.visible ? 3 : 2)
     readonly property bool tiny: window.small ?? false
     signal chosen
     signal closeRequested
@@ -30,9 +31,8 @@ Rectangle {
 
     implicitHeight: Math.round(width * 0.5) + 56
     radius: Theme.radius
-    color: Theme.surface
-    border.color: current ? Theme.accent : Theme.line
-    border.width: current ? 2 : 1
+    color: Theme.raised
+    border { color: current ? Theme.accent : "transparent"; width: 2 }
     activeFocusOnTab: true
     scale: tap.down ? 0.98 : 1
     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
@@ -60,7 +60,7 @@ Rectangle {
         Rectangle {
             anchors.fill: parent
             visible: !picture.ready
-            radius: 6
+            radius: 16
             color: Theme.tone(card.name)
             ProgramIcon {
                 anchors.centerIn: parent
@@ -72,13 +72,27 @@ Rectangle {
         RoundPicture {
             id: picture
             anchors.fill: parent
-            ground: card.color
             source: Desk.pictures[card.window.id] ?? ""
             // The upper end of a program says more than its middle.
-            verticalAlignment: Image.AlignTop
+            cut: 0
+            radius: 16
         }
         Rectangle {
             anchors { left: parent.left; bottom: parent.bottom; margins: 8 }
+            width: Math.min(label.implicitWidth + 20, parent.width - 16); height: 28
+            radius: 14
+            color: Qt.rgba(0, 0, 0, 0.72)
+            DeckText {
+                id: label
+                anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                text: card.name
+                color: "white"
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+        }
+        Rectangle {
+            anchors { left: parent.left; top: parent.top; margins: 8 }
             visible: state.text !== ""
             width: state.implicitWidth + 16; height: 26
             radius: 13
@@ -88,38 +102,20 @@ Rectangle {
                 anchors.centerIn: parent
                 text: (card.window.space ?? Desk.space) !== Desk.space ? qsTr("Workspace %1").arg(card.window.space) : card.tiny ? qsTr("In the corner") : card.paused ? qsTr("Paused") : card.game ? qsTr("Runs") : card.shared ? qsTr("Side by side") : ""
                 color: "white"
-                font.pixelSize: 13
+                font.pixelSize: 14
             }
         }
-    }
-    ProgramIcon {
-        id: icon
-        anchors { left: parent.left; leftMargin: 12; verticalCenter: end.verticalCenter }
-        width: 26; height: 26
-        program: card.program
-        ink: Theme.text
-        name: card.name
-    }
-    DeckText {
-        anchors { left: icon.right; leftMargin: 10; right: corner.left; rightMargin: 4; verticalCenter: end.verticalCenter }
-        text: card.name
-        font.pixelSize: 15
-        font.weight: Font.DemiBold
     }
     // Ends before the buttons, which would count for both otherwise.
     Item {
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: end.top }
         Tap { id: tap; onHit: card.chosen() }
     }
-    Item {
-        anchors { left: parent.left; right: corner.left; top: end.top; bottom: parent.bottom }
-        Tap { onHit: card.chosen() }
-    }
     DeckButton {
         id: beside
         anchors { right: end.left; bottom: parent.bottom; bottomMargin: 4 }
         visible: card.company || card.shared || card.tiny
-        width: visible ? 44 : 0; height: 44
+        width: visible ? card.third : 0; height: 44
         padding: 0
         icon: card.shared || card.tiny ? "fill" : "split"
         color: "transparent"
@@ -130,7 +126,7 @@ Rectangle {
     DeckButton {
         id: corner
         anchors { right: beside.left; bottom: parent.bottom; bottomMargin: 4 }
-        width: 44; height: 44
+        width: card.third; height: 44
         padding: 0
         icon: "small"
         color: "transparent"
@@ -141,7 +137,7 @@ Rectangle {
     DeckButton {
         id: end
         anchors { right: parent.right; rightMargin: 4; bottom: parent.bottom; bottomMargin: 4 }
-        width: 44; height: 44
+        width: card.third; height: 44
         padding: 0
         icon: "close"
         color: "transparent"

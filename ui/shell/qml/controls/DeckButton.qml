@@ -4,6 +4,8 @@ import PiDeck
 Rectangle {
     id: button
 
+    // Lies on the background and not on a panel.
+    property bool floating: false
     property string text
     // Name of an icon in front of the text.
     property string icon
@@ -11,19 +13,19 @@ Rectangle {
     property bool danger: false
     // Marks the chosen one of a group.
     property bool selected: false
-    property int fontSize: 15
+    property int fontSize: 16
     property int padding: 20
     readonly property bool filled: primary || selected
     signal clicked
 
-    readonly property color tone: filled ? Theme.accentText : danger ? Theme.errorText : Theme.text
+    property color tone: filled ? Theme.accentText : danger ? Theme.errorText : Theme.text
     readonly property int iconSpace: icon ? glyph.width + (text ? 9 : 0) : 0
     implicitWidth: label.implicitWidth + iconSpace + 2 * padding
     implicitHeight: Theme.touch
     radius: Theme.buttonRadius
-    color: filled ? Theme.accent : Theme.raised
-    border.color: danger ? Theme.error : Theme.line
-    border.width: filled ? 0 : 1
+    color: filled ? Theme.accent : floating ? Theme.pane : Theme.raised
+    border.color: Theme.error
+    border.width: danger && !filled ? 1 : 0
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
     scale: tap.down ? 0.96 : 1

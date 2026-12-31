@@ -65,18 +65,19 @@ Item {
     opacity: 0
     Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
 
-    Rectangle { anchors.fill: parent; color: Theme.ground }
+    Ground { anchors.fill: parent }
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
-    Heading { id: head; x: Theme.margin; y: 18; text: qsTr("Workspaces"); font.pixelSize: 22 }
+    Heading { id: head; x: Theme.margin; y: 18; text: qsTr("Workspaces"); font.pixelSize: 26 }
     DeckText {
         anchors { left: head.right; leftMargin: 18; right: done.left; rightMargin: 12; baseline: head.baseline }
         text: qsTr("Drag a window to where it belongs")
         color: Theme.quiet
-        font.pixelSize: 15
+        font.pixelSize: 16
     }
     DeckButton {
         id: done
+        floating: true
         anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 12 }
         implicitHeight: 44
         text: qsTr("Close")
@@ -120,9 +121,8 @@ Item {
                 width: grid.wide
                 height: Math.round(width / 1.7) + 34
                 radius: Theme.radius
-                color: target ? Theme.raised : Theme.surface
-                border.color: target || here ? Theme.accent : Theme.line
-                border.width: target || here ? 2 : 1
+                color: target ? Theme.raised : Theme.pane
+                border { color: target || here ? Theme.accent : "transparent"; width: 2 }
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: fresh ? qsTr("New workspace") : qsTr("Workspace %1").arg(number)
@@ -157,7 +157,7 @@ Item {
                             y: Math.floor(index / view.columns) * (height + view.gap)
                             width: (view.width - (view.columns - 1) * view.gap) / view.columns
                             height: (view.height - (view.lines - 1) * view.gap) / view.lines
-                            radius: 6
+                            radius: 15
                             color: Theme.tone(name)
                             opacity: ghost.window?.id === window.id ? 0.35 : 1
                             activeFocusOnTab: true
@@ -191,9 +191,9 @@ Item {
                             RoundPicture {
                                 id: picture
                                 anchors.fill: parent
-                                ground: card.color
                                 source: Desk.pictures[tile.window.id] ?? ""
-                                verticalAlignment: Image.AlignTop
+                                cut: 0
+                                radius: tile.radius
                             }
                             Rectangle {
                                 anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
@@ -205,7 +205,7 @@ Item {
                                     anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                     text: tile.name
                                     color: "white"
-                                    font.pixelSize: 13
+                                    font.pixelSize: 14
                                 }
                             }
                             MouseArea {
@@ -273,7 +273,7 @@ Item {
                         color: card.here ? Theme.accent : Theme.quiet
                         font.family: card.fresh ? Theme.body : Theme.display
                         font.weight: Font.Bold
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                 }
             }
@@ -330,9 +330,9 @@ Item {
         rotation: -2
         RoundPicture {
             anchors { fill: parent; margins: 2 }
-            ground: Theme.ground
+            radius: Theme.buttonRadius - 2
             source: ghost.window ? Desk.pictures[ghost.window.id] ?? "" : ""
-            verticalAlignment: Image.AlignTop
+            cut: 0
         }
         DeckText {
             anchors.centerIn: parent

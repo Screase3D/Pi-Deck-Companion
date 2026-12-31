@@ -34,7 +34,7 @@ Item {
     opacity: 0
     Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
 
-    Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.92 }
+    Ground { anchors.fill: parent }
     MouseArea { anchors.fill: parent }
 
     Column {

@@ -86,7 +86,6 @@ Item {
             width: 112; height: 26
             radius: 5
             color: Theme.raised
-            border.color: Theme.line
             DeckText {
                 anchors.centerIn: parent
                 width: parent.width - 10
@@ -94,7 +93,7 @@ Item {
                 text: parent.parent.modelData.key
                 font.family: Theme.display
                 font.weight: Font.Medium
-                font.pixelSize: 13
+                font.pixelSize: 14
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 10
             }
@@ -108,6 +107,7 @@ Item {
     }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: Math.min(960, box.width - 32)

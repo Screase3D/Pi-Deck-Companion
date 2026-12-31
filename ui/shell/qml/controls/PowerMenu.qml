@@ -42,7 +42,7 @@ Item {
     opacity: 0
     Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
 
-    Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.9 }
+    Ground { anchors.fill: parent }
     MouseArea { anchors.fill: parent; enabled: menu.shown; onClicked: menu.close() }
 
     Column {
@@ -70,10 +70,8 @@ Item {
                     required property int index
                     width: 168
                     height: 168
-                    radius: 14
-                    color: index === 0 ? Theme.accent : Theme.raised
-                    border.color: Theme.line
-                    border.width: index === 0 ? 0 : 1
+                    radius: 30
+                    color: index === 0 ? Theme.accent : Theme.pane
                     scale: tap.down ? 0.95 : 1
                     Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
                     activeFocusOnTab: true
@@ -114,6 +112,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             DeckButton {
+                floating: true
                 height: 52
                 icon: "timer"
                 text: Timers.offAt > 0 ? qsTr("Off at %1").arg(Qt.formatTime(new Date(Timers.offAt), "hh:mm")) : qsTr("Switch off later …")
@@ -121,6 +120,7 @@ Item {
                 MouseArea { anchors.fill: parent; z: -1 }
             }
             DeckButton {
+                floating: true
                 height: 52
                 text: qsTr("Cancel")
                 onClicked: menu.close()

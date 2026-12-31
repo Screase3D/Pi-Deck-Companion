@@ -2,7 +2,7 @@ import QtQuick
 import PiDeck
 
 // The pictures to choose from, for the start page or the lock screen.
-Panel {
+Item {
     id: row
 
     property alias label: title.text
@@ -12,10 +12,11 @@ Panel {
     signal picked(string value)
     signal pictureWanted
 
-    height: 148
-    DeckText { id: title; x: 14; y: 10; font.pixelSize: 15; font.weight: Font.Medium }
+    height: 152
+    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
+    DeckText { id: title; x: 14; y: 10; font.pixelSize: 16; font.weight: Font.Medium }
     ListView {
-        anchors { left: parent.left; right: parent.right; margins: 2; bottom: parent.bottom; bottomMargin: 4 }
+        anchors { left: parent.left; right: parent.right; margins: 2; bottom: parent.bottom; bottomMargin: 8 }
         height: 110
         leftMargin: 12
         rightMargin: 12

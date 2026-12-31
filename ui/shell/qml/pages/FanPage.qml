@@ -86,8 +86,9 @@ Item {
     }
 
     Segmented {
-        anchors { right: parent.right; rightMargin: Theme.margin }
-        y: 10
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
+        floating: true
         enabled: plot.usable && Daemon.connected
         options: [
             { value: "quiet", label: qsTr("Quiet") },
@@ -100,8 +101,7 @@ Item {
 
     Panel {
         id: curvePanel
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         Item {
             id: plot
@@ -171,7 +171,7 @@ Item {
                         horizontalAlignment: Text.AlignRight
                         text: parent.modelData + " %"
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                     }
                 }
             }
@@ -186,7 +186,7 @@ Item {
                         y: plot.y0 + 10
                         text: parent.modelData + "°"
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                     }
                 }
             }
@@ -323,9 +323,8 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: curvePanel.top }
-        width: 316
-        height: 422
+        anchors { right: parent.right; rightMargin: Theme.margin; top: curvePanel.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        width: 300
 
         Item {
             id: now
@@ -390,7 +389,7 @@ Item {
             anchors { left: now.left; right: now.right; bottom: applyButton.top; bottomMargin: 10 }
             wrapMode: Text.Wrap
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             text: page.mode === "firmware" ? qsTr("The kernel uses its own four steps.")
                                            : qsTr("From 80 °C on it always runs at full speed.")
         }

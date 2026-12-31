@@ -12,7 +12,7 @@ Item {
         { key: "Enter", label: qsTr("Choose") },
         { key: "Esc", label: qsTr("Back") }
     ]
-    readonly property string note: Storage.counting ? qsTr("Counting …") : ""
+    readonly property string going: Storage.counting ? qsTr("Counting …") : ""
     readonly property var system: Storage.volumes.find(v => v.kind === "system")
     readonly property real most: Storage.largest[0]?.size ?? 1
     onShownChanged: if (shown) look()
@@ -28,7 +28,7 @@ Item {
 
     Column {
         id: disks
-        anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: 68 }
+        anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
         width: 470
         spacing: Theme.gap
         Repeater {
@@ -55,7 +55,7 @@ Item {
                     anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 18 }
                     text: qsTr("%1 of %2 free").arg(Fmt.bytes(disk.modelData.free)).arg(Fmt.bytes(disk.modelData.total))
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 SlashMeter {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
@@ -67,7 +67,7 @@ Item {
         }
         Panel {
             width: disks.width
-            height: 422 - y
+            height: page.height - 68 - Theme.bottom - y
             Heading { x: 16; y: 12; text: qsTr("Largest in your folder") }
             ListView {
                 id: largest
@@ -92,14 +92,14 @@ Item {
                     DeckText {
                         anchors { left: parent.left; leftMargin: 8; right: size.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         text: line.modelData.name
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                     DeckText {
                         id: size
                         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         text: Fmt.bytes(line.modelData.size)
                         color: Theme.quiet
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
                 }
             }
@@ -108,20 +108,17 @@ Item {
     }
 
     Panel {
-        anchors { left: disks.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin; top: disks.top }
-        height: 422
+        anchors { left: disks.right; leftMargin: Theme.gap; right: parent.right; rightMargin: Theme.margin; top: disks.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Heading { x: 16; y: 12; text: qsTr("Make room") }
         Column {
             id: rows
             x: 12; y: 46
             width: parent.width - 24
-            spacing: leftBehind.visible ? 4 : 6
+            spacing: 2
 
             component Rubbish: ActionRow {
                 property real size: -1
                 width: rows.width
-                // One more has to fit.
-                height: leftBehind.visible ? 58 : implicitHeight
                 enabled: size > 1e6 && !Storage.counting && Daemon.appStatus.phase === "idle"
                 value: size < 0 ? "…" : Fmt.bytes(size)
                 action: qsTr("Delete")
@@ -186,7 +183,7 @@ Item {
             elide: Text.ElideNone
             lineHeight: 1.2
             color: Theme.quiet
-            font.pixelSize: 14
+            font.pixelSize: 15
             text: Daemon.appStatus.phase === "cleaning" ? qsTr("Making room …") : ""
         }
     }

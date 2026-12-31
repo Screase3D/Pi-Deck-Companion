@@ -45,6 +45,7 @@ Column {
     Repeater {
         model: ["games", "projects", "documents", "pictures"]
         SwitchRow {
+            plain: true
             required property string modelData
             width: backup.width
             label: backup.names[modelData]
@@ -54,6 +55,7 @@ Column {
         }
     }
     SwitchRow {
+        plain: true
         width: parent.width
         enabled: Backup.target !== ""
         label: qsTr("Every day by itself")
@@ -79,7 +81,7 @@ Column {
             width: 360
             spacing: 6
             visible: backup.working
-            DeckText { text: Backup.state === "check" ? qsTr("Reading it back …") : Backup.state === "restore" ? qsTr("Bringing back …") : qsTr("Saving …"); color: Theme.quiet; font.pixelSize: 15 }
+            DeckText { text: Backup.state === "check" ? qsTr("Reading it back …") : Backup.state === "restore" ? qsTr("Bringing back …") : qsTr("Saving …"); color: Theme.quiet; font.pixelSize: 16 }
             SlashMeter { width: parent.width; height: 16; bars: 36; value: Backup.progress; limits: [0, 0, 1.1] }
         }
     }
@@ -87,12 +89,12 @@ Column {
         width: parent.width
         text: qsTr("The settings of Pi-Deck and the list of your programs are always in it. Not in it: the games themselves, films and music, passwords, Wi-Fi and VPN, logins in browsers. Before you set up the deck anew, copy those by hand.")
         color: Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         wrapMode: Text.Wrap
         elide: Text.ElideNone
         lineHeight: 1.2
     }
-    Heading { text: qsTr("Backups"); height: 30; visible: Backup.list.length > 0 }
+    Heading { leftPadding: 14; text: qsTr("Backups"); height: 30; visible: Backup.list.length > 0 }
     Repeater {
         model: Backup.list
         ActionRow {

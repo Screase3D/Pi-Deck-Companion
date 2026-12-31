@@ -51,6 +51,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors.centerIn: parent
         scale: 0.94 + 0.06 * Theme.pop(box.opacity)
         width: 800
@@ -88,7 +89,7 @@ Item {
                 anchors { left: parent.left; leftMargin: 18; right: fetch.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 spacing: 2
                 DeckText { width: parent.width; text: box.fetching ? qsTr("The packages are being installed") : qsTr("Some of it needs more packages from Debian"); font.pixelSize: 16; font.weight: Font.DemiBold }
-                DeckText { width: parent.width; text: box.missing; color: Theme.quiet; font.pixelSize: 14 }
+                DeckText { width: parent.width; text: box.missing; color: Theme.quiet; font.pixelSize: 15 }
             }
             DeckButton {
                 id: fetch
@@ -103,7 +104,7 @@ Item {
         }
         Flickable {
             id: scroll
-            anchors { left: parent.left; right: parent.right; top: title.bottom; bottom: more.visible ? more.top : parent.bottom; leftMargin: 28; rightMargin: 20; topMargin: 16; bottomMargin: 6 }
+            anchors { left: parent.left; right: parent.right; top: title.bottom; bottom: more.visible ? more.top : parent.bottom; leftMargin: 28; rightMargin: 20; topMargin: 16; bottomMargin: 14 }
             contentWidth: width
             contentHeight: list.height + 20
             clip: true
@@ -121,8 +122,9 @@ Item {
                         readonly property var news: box.versions[index] ?? ({ points: [] })
                         width: list.width
                         spacing: 6
-                        Row {
-                            spacing: 12
+                        Item {
+                            width: parent.width
+                            height: Math.max(number.height, about.height)
                             DeckText {
                                 id: number
                                 text: entry.news.version ?? ""
@@ -132,7 +134,10 @@ Item {
                                 font.pixelSize: 19
                             }
                             DeckText {
-                                anchors.baseline: number.baseline
+                                id: about
+                                anchors { left: number.right; leftMargin: 12; right: parent.right; baseline: number.baseline }
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 3
                                 text: entry.news.title ?? ""
                                 font.weight: Font.DemiBold
                                 font.pixelSize: 18

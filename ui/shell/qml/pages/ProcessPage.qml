@@ -61,7 +61,7 @@ Item {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             text: column.label
             color: column.active ? Theme.accent : Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
             font.weight: Font.DemiBold
         }
         Glyph {
@@ -75,15 +75,14 @@ Item {
     }
 
     Panel {
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         DeckText {
             x: 17
             height: 44
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Program")
             color: Theme.quiet
-            font.pixelSize: 15
+            font.pixelSize: 16
         }
         // Above the numbers of the list below.
         Head { id: ram; anchors { right: parent.right; rightMargin: 147 } label: qsTr("RAM"); memory: true }
@@ -133,7 +132,7 @@ Item {
                     text: Fmt.unit(row.cpu, 1, "%")
                     font.family: Theme.display
                     font.weight: Font.Bold
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 DeckText {
                     id: size
@@ -143,7 +142,7 @@ Item {
                     text: Fmt.unit(row.memory, 0, "MB")
                     color: Theme.quiet
                     font.family: Theme.display
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                 }
                 DeckButton {
                     id: quit

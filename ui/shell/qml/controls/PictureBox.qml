@@ -32,6 +32,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: box.shown; onClicked: box.close() }
 
     Panel {
+        box: true
         anchors { fill: parent; margins: 24 }
         MouseArea { anchors.fill: parent }
         Heading { id: head; x: 24; y: 22; text: qsTr("Choose a picture"); font.pixelSize: 22 }

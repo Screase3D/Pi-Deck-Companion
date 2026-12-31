@@ -28,8 +28,8 @@ Column {
         width: bluetooth.width
         height: 62
         radius: Theme.buttonRadius
-        color: Theme.surface
-        border.color: modelData.connected ? Theme.accent : Theme.line
+        color: Theme.raised
+        border { color: modelData.connected ? Theme.accent : "transparent"; width: 2 }
         Glyph {
             id: glyph
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
@@ -40,11 +40,11 @@ Column {
         Column {
             anchors { left: glyph.right; leftMargin: 14; right: buttons.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 2
-            DeckText { width: parent.width; text: device.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold }
+            DeckText { width: parent.width; text: device.modelData.name; font.pixelSize: 16; font.weight: Font.DemiBold }
             DeckText {
                 width: parent.width
                 color: Theme.quiet
-                font.pixelSize: 13
+                font.pixelSize: 14
                 text: {
                     const d = device.modelData;
                     const state = d.busy ? qsTr("Connecting …") : d.connected ? qsTr("Connected") : d.known ? qsTr("Known") : qsTr("New");
@@ -77,6 +77,7 @@ Column {
     }
 
     SwitchRow {
+        plain: true
         width: parent.width
         enabled: Bluetooth.present
         label: qsTr("Bluetooth")
@@ -85,13 +86,13 @@ Column {
         onToggled: Bluetooth.on = !on
         onOnChanged: if (on) Qt.callLater(bluetooth.search, true)
     }
-    Heading { visible: bluetooth.known.length > 0; text: qsTr("Your devices"); height: 30 }
+    Heading { leftPadding: 14; visible: bluetooth.known.length > 0; text: qsTr("Your devices"); height: 30 }
     Repeater { model: Bluetooth.on ? bluetooth.known : []; Device {} }
     Item {
         width: parent.width
         height: 44
         visible: Bluetooth.on
-        Heading { anchors.verticalCenter: parent.verticalCenter; text: qsTr("In reach") }
+        Heading { leftPadding: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("In reach") }
         DeckButton {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             icon: Bluetooth.searching ? "stop" : "search"
@@ -107,7 +108,7 @@ Column {
         elide: Text.ElideNone
         lineHeight: 1.2
         color: Theme.quiet
-        font.pixelSize: 15
+        font.pixelSize: 16
         text: qsTr("Put the device into pairing mode. On an Xbox controller hold the small button at the top, on a PlayStation controller hold Share and PS together until the light flashes.")
     }
 }

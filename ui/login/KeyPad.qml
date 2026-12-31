@@ -18,8 +18,7 @@ Rectangle {
     readonly property var others: ["1234567890=", "!\"§$%&/()[]", "{}<>|\\~*+#'", "^°`´?@€;:_"]
 
     height: 268
-    color: "#1E1D1B"
-    border.color: "#45423C"
+    color: "#F0201E1C"
 
     // Between the keys nothing below may be hit.
     MouseArea { anchors.fill: parent }
@@ -36,6 +35,7 @@ Rectangle {
                 Repeater {
                     model: (pad.signs ? pad.others : pad.letters)[line.index].split("")
                     Key {
+                        ground: "#3A3734"
                         required property string modelData
                         width: 80
                         height: 47
@@ -51,11 +51,11 @@ Rectangle {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 5
-            Key { width: 100; height: 47; icon: "up"; label: "Shift"; on: pad.upper; enabled: !pad.signs; onUsed: pad.upper = !pad.upper }
-            Key { width: 100; height: 47; text: pad.signs ? "abc" : "#+="; onUsed: pad.signs = !pad.signs }
-            Key { width: 420; height: 47; label: "Space"; onUsed: pad.typed(" ") }
-            Key { width: 100; height: 47; icon: "backspace"; label: "Backspace"; onUsed: pad.erased() }
-            Key { width: 100; height: 47; icon: "forward"; label: "Enter"; strong: true; onUsed: pad.finished() }
+            Key { ground: "#3A3734"; width: 100; height: 47; icon: "up"; label: "Shift"; on: pad.upper; enabled: !pad.signs; onUsed: pad.upper = !pad.upper }
+            Key { ground: "#3A3734"; width: 100; height: 47; text: pad.signs ? "abc" : "#+="; onUsed: pad.signs = !pad.signs }
+            Key { ground: "#3A3734"; width: 420; height: 47; label: "Space"; onUsed: pad.typed(" ") }
+            Key { ground: "#3A3734"; width: 100; height: 47; icon: "backspace"; label: "Backspace"; onUsed: pad.erased() }
+            Key { ground: "#3A3734"; width: 100; height: 47; icon: "forward"; label: "Enter"; strong: true; onUsed: pad.finished() }
         }
     }
 }

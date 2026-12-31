@@ -5,7 +5,7 @@ import PiDeck
 Item {
     id: test
 
-    component Caption: DeckText { color: Theme.quiet; font.pixelSize: 13 }
+    component Caption: DeckText { color: Theme.quiet; font.pixelSize: 14 }
     // Fields that hardly differ from what they lie on.
     component Steps: Rectangle {
         id: steps
@@ -76,7 +76,7 @@ Item {
                 }
             }
         }
-        Caption { width: parent.width; text: qsTr("The more of the twelve fields you see, the better. Black should be black, not grey.") }
+        Caption { width: parent.width; wrapMode: Text.WordWrap; text: qsTr("The more of the twelve fields you see, the better. Black should be black, not grey.") }
         Row {
             width: parent.width
             Steps { width: parent.width / 2; base: 0; step: 0.025 }

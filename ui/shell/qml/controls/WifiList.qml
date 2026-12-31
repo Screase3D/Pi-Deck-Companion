@@ -56,7 +56,7 @@ Item {
             height: 60
             radius: Theme.buttonRadius
             color: modelData.active ? Theme.raised : "transparent"
-            border.color: modelData.active ? Theme.accent : Theme.line
+            border { color: modelData.active ? Theme.accent : "transparent"; width: 2 }
             opacity: modelData.usable ? 1 : 0.5
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -92,7 +92,7 @@ Item {
             DeckText {
                 id: state
                 anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                font.pixelSize: 15
+                font.pixelSize: 16
                 color: entry.modelData.active ? Theme.accent : Theme.quiet
                 text: entry.busy ? qsTr("Connecting …") : entry.modelData.active ? qsTr("Connected") : !entry.modelData.usable ? qsTr("Company network")
                     : entry.modelData.known ? qsTr("Known") : entry.modelData.secured ? qsTr("With password") : qsTr("Open")

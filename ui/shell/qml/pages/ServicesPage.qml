@@ -52,6 +52,7 @@ Item {
                 // Counts, so that the focus stays when a state changes.
                 model: page.units.length
                 SwitchRow {
+                    floating: true
                     required property int index
                     readonly property var one: page.units[index] ?? ({ unit: "", about: "", enabled: false, seconds: 0, memory: 0 })
                     readonly property var words: Fmt.service(one.unit)
@@ -74,7 +75,7 @@ Item {
 
     Column {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: 68 }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
         width: 320
         spacing: Theme.gap
         Panel {
@@ -96,7 +97,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: qsTr("Off ends a service and leaves it out at the next start. What the deck needs for picture, sound, network and SSH is not on the list.")
                 }
             }
@@ -116,7 +117,7 @@ Item {
                     elide: Text.ElideNone
                     lineHeight: 1.2
                     color: Theme.quiet
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     text: qsTr("Security updates at night, the deck in a browser, Docker and others.")
                 }
                 DeckButton {

@@ -49,8 +49,7 @@ Item {
 
     // Before the first conversation.
     Panel {
-        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; right: parent.right; margins: Theme.margin; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         visible: !page.ready
         Column {
             anchors.centerIn: parent
@@ -196,8 +195,8 @@ Item {
             anchors { left: fresh.visible ? fresh.right : parent.left; leftMargin: fresh.visible ? 8 : 0; right: go.left; rightMargin: 8 }
             height: 52
             radius: Theme.buttonRadius
-            color: Theme.surface
-            border.color: input.activeFocus ? Theme.accent : Theme.line
+            color: Theme.pane
+            border { color: input.activeFocus ? Theme.accent : "transparent"; width: 2 }
             clip: true
             TextInput {
                 id: input

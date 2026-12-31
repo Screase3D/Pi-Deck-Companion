@@ -31,9 +31,10 @@ Item {
     Segmented {
         id: parts
         objectName: "parts"
-        anchors { left: parent.left; leftMargin: Theme.margin; top: parent.top; topMargin: 64 }
-        buttonHeight: 44
+        anchors { right: parent.right; rightMargin: Theme.margin + Theme.aside + 10 }
+        y: 4
         padding: 18
+        floating: true
         options: [
             { value: "findings", label: Daemon.findings.length > 0 ? qsTr("Findings (%1)").arg(Daemon.findings.length) : qsTr("Findings") },
             { value: "selftest", label: qsTr("Self test") }
@@ -41,17 +42,9 @@ Item {
         current: page.part
         onPicked: value => page.part = value
     }
-    DeckText {
-        anchors { left: parts.right; leftMargin: 16; right: parent.right; rightMargin: Theme.margin; verticalCenter: parts.verticalCenter }
-        wrapMode: Text.Wrap
-        maximumLineCount: 2
-        color: Theme.quiet
-        font.pixelSize: 14
-        text: page.testing ? qsTr("Tries out every part of the deck once.") : qsTr("The deck checks itself with fixed rules. No AI is involved.")
-    }
     Findings {
         id: list
-        anchors { fill: parent; topMargin: 116; leftMargin: Theme.margin; rightMargin: Theme.margin }
+        anchors { fill: parent; topMargin: Theme.top; bottomMargin: Theme.bottom; leftMargin: Theme.margin; rightMargin: Theme.margin }
         visible: !page.testing
         shown: page.shown && !page.testing
         onConfirmRequested: (title, text, action, callback) => page.confirmRequested(title, text, action, callback)
@@ -60,7 +53,7 @@ Item {
     SelfTest {
         id: test
         objectName: "selfTest"
-        anchors { fill: parent; topMargin: 116; leftMargin: Theme.margin; rightMargin: Theme.margin }
+        anchors { fill: parent; topMargin: Theme.top; bottomMargin: Theme.bottom; leftMargin: Theme.margin; rightMargin: Theme.margin }
         visible: page.testing
         shown: page.shown && page.testing
         onOpenRequested: id => page.openRequested(id)

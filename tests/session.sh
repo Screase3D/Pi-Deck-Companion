@@ -85,7 +85,7 @@ fi
 # any programs yet.
 for _ in $(seq 8); do
     wlrctl pointer move -5000 -5000
-    wlrctl pointer move 117 423
+    wlrctl pointer move 225 382
     wlrctl pointer click
     for _ in $(seq 30); do
         [ -n "$(wlrctl toplevel list app_id:foot)" ] && break 2

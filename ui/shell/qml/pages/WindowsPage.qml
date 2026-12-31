@@ -17,7 +17,7 @@ Item {
         { key: "Enter", label: qsTr("Choose") },
         { key: "Esc", label: qsTr("Back") }
     ]
-    readonly property string note: Wine.busy ? qsTr("Wine is preparing its folder …") : ""
+    readonly property string going: Wine.busy ? qsTr("Wine is preparing its folder …") : ""
     readonly property Item entry: install
     onShownChanged: {
         if (shown) {
@@ -32,7 +32,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68; bottom: parent.bottom; bottomMargin: 10 }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
         Heading { x: 20; y: 16; text: qsTr("Installed Windows programs"); font.pixelSize: 20 }
         DeckText {
             anchors { left: parent.left; right: parent.right; margins: 20; top: parent.top; topMargin: 54 }
@@ -70,7 +70,7 @@ Item {
     Flickable {
         id: side
         anchors { right: parent.right; rightMargin: Theme.margin - 6; top: main.top; bottom: main.bottom }
-        width: 332
+        width: 312
         contentHeight: list.height + 12
         clip: true
         interactive: contentHeight > height
@@ -78,7 +78,7 @@ Item {
         Column {
             id: list
             x: 6
-            width: 320
+            width: 300
             spacing: 8
             Panel {
                 width: parent.width
@@ -88,23 +88,24 @@ Item {
                     id: warning
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
                     spacing: 10
-                    Heading { width: parent.width; text: qsTr("Another kernel first"); font.pixelSize: 18 }
+                    Heading { width: parent.width; text: qsTr("Another kernel first"); font.pixelSize: 18; wrapMode: Text.Wrap }
                     DeckText {
                         width: parent.width
                         text: qsTr("Windows programs need the kernel with 4K pages. The deck tries it for one start, after that you decide.")
                         color: Theme.quiet
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
                     }
                     DeckButton { objectName: "kernel"; width: parent.width; height: 48; primary: true; text: qsTr("Try the 4K kernel"); onClicked: page.kernelRequested() }
                 }
             }
-            DeckButton { id: install; width: parent.width; height: 52; icon: "folder"; text: qsTr("Choose a file"); onClicked: page.folderRequested(Places.folders.find(f => f.id === "downloads")?.path ?? Places.home, "") }
-            DeckButton { width: parent.width; height: 48; icon: "trash"; text: qsTr("Uninstall programs"); enabled: !Wine.busy; onClicked: Wine.show("uninstall") }
-            DeckButton { width: parent.width; height: 48; icon: "settings"; text: qsTr("Settings of Wine"); enabled: !Wine.busy; onClicked: Wine.show("settings") }
-            DeckButton { width: parent.width; height: 48; icon: "drive"; text: qsTr("Drive C"); enabled: Wine.ready; onClicked: page.folderRequested(Wine.drive, "") }
+            DeckButton { id: install; floating: true; width: parent.width; height: 52; icon: "folder"; text: qsTr("Choose a file"); onClicked: page.folderRequested(Places.folders.find(f => f.id === "downloads")?.path ?? Places.home, "") }
+            DeckButton { floating: true; width: parent.width; height: 48; icon: "trash"; text: qsTr("Uninstall programs"); enabled: !Wine.busy; onClicked: Wine.show("uninstall") }
+            DeckButton { floating: true; width: parent.width; height: 48; icon: "settings"; text: qsTr("Settings of Wine"); enabled: !Wine.busy; onClicked: Wine.show("settings") }
+            DeckButton { floating: true; width: parent.width; height: 48; icon: "drive"; text: qsTr("Drive C"); enabled: Wine.ready; onClicked: page.folderRequested(Wine.drive, "") }
             DeckButton {
+                floating: true
                 width: parent.width; height: 48
                 icon: "restart"
                 text: qsTr("Start all over")

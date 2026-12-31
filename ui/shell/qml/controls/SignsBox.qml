@@ -126,6 +126,7 @@ Item {
     }
 
     Panel {
+        box: true
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 - 14 * (1 - box.opacity) }
         width: box.columns * 58 + 28
         height: 540

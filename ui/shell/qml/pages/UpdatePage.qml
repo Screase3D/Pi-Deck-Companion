@@ -29,8 +29,7 @@ Item {
 
     Panel {
         id: main
-        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: 68 }
-        height: 422
+        anchors { left: parent.left; leftMargin: Theme.margin; right: side.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         Column {
             id: title
@@ -135,9 +134,8 @@ Item {
 
     Panel {
         id: side
-        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
-        width: 316
-        height: 422
+        anchors { right: parent.right; rightMargin: Theme.margin; top: main.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        width: 300
         Column {
             x: 16; y: 14
             width: parent.width - 32

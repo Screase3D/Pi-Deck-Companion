@@ -27,7 +27,7 @@ Item {
         width: 92
         text: row.label
         color: row.busy ? Theme.accent : Theme.text
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: row.busy ? Font.DemiBold : Font.Normal
     }
     Rectangle {
@@ -67,7 +67,7 @@ Item {
         width: 92
         horizontalAlignment: Text.AlignRight
         text: row.known ? row.text : Fmt.none
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
     DeckText {
@@ -78,7 +78,7 @@ Item {
         readonly property int share: Math.round(row.gain * 100)
         text: share > 0 ? "+" + share + " %" : share < 0 ? "−" + -share + " %" : ""
         color: share > 0 ? Theme.accent : Theme.quiet
-        font.pixelSize: 14
+        font.pixelSize: 15
         font.weight: Font.DemiBold
     }
 }
