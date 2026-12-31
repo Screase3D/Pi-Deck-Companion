@@ -170,7 +170,7 @@ if "others" in more:
     nodes.append(props(node_name="call", media_class="Stream/Input/Audio"))
 can = [("off", 0, 0), ("a2dp-sink-sbc", 131, 18), ("a2dp-sink", 132, 16), ("headset-head-unit-cvsd", 256, 2), ("headset-head-unit", 257, 3)]
 print(json.dumps([
-    {"id": 40, "info": {"props": {"device.api": "bluez5"}, "params": {"Profile": [{"index": 0, "name": now}],
+    {"id": 40, "info": {"props": {"device.api": "bluez5", "api.bluez5.address": "00:11"}, "params": {"Profile": [{"index": 0, "name": now}],
      "EnumProfile": [{"name": n, "index": i, "priority": p, "available": "yes"} for n, i, p in can]}}}] + nodes + [
     {"id": 44, "type": "PipeWire:Interface:Metadata", "props": {"metadata.name": "default"}, "metadata": [
         {"key": "default.audio.sink", "value": {"name": "hdmi" if "hdmi" in more else sink}},
@@ -178,9 +178,15 @@ print(json.dumps([
 """
 FAKE_CONTROL = """#!/usr/bin/env python3
 import os, sys
-names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink", "257": "headset-head-unit"}
+names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink", "256": "headset-head-unit-cvsd", "257": "headset-head-unit"}
 if sys.argv[1:3] == ["set-profile", "40"]:
     open(os.environ["FAKE_CARD"], "w").write(names[sys.argv[3]])
+"""
+FAKE_BLUETOOTH = """#!/usr/bin/env python3
+import os, sys
+open(os.environ["FAKE_PLAN"] + ".anew", "a").write(sys.argv[1] + " " + sys.argv[2] + "\\n")
+if sys.argv[1] == "connect":
+    open(os.environ["FAKE_CARD"], "w").write("a2dp-sink")
 """
 # Does with each start what the next word says.
 FAKE_RECORD = """#!/usr/bin/env python3
@@ -200,7 +206,7 @@ def telephone():
     A recording that brings nothing does not keep anybody waiting."""
     import speaker  # pylint: disable=import-outside-toplevel
     folder = tempfile.mkdtemp()
-    for name, text in (("pw-dump", FAKE_DUMP), ("wpctl", FAKE_CONTROL), ("pw-record", FAKE_RECORD)):
+    for name, text in (("pw-dump", FAKE_DUMP), ("wpctl", FAKE_CONTROL), ("pw-record", FAKE_RECORD), ("bluetoothctl", FAKE_BLUETOOTH)):
         with open(os.path.join(folder, name), "w", encoding="utf-8") as file:
             file.write(text)
         os.chmod(file.name, 0o755)
@@ -284,8 +290,17 @@ def telephone():
     found = record("stuck", 5, lambda: True)
     check("can be stopped while nothing arrives", found[0] is False and found[2] < 3, found)
     become("a2dp-sink")
+    voice.SPEAKER.call = ""
     found = record("silence sound", 130)
-    check("begins again if a wireless one brings only silence", found[:2] == (True, 1) and now() == "a2dp-sink", (found, now()))
+    check("calls in another way if a wireless one brings only silence", found[:2] == (True, 1) and now() == "a2dp-sink" and voice.SPEAKER.call == "headset-head-unit-cvsd", (found, now()))
+    check("remembers what has worked", voice.SPEAKER.to_talk() and now() == "headset-head-unit-cvsd", now())
+    voice.SPEAKER.to_music()
+    voice.SPEAKER.wait()
+    check("without a new connection", not os.path.exists(plan + ".anew"))
+    found = record("silence silence sound", 260)
+    with open(plan + ".anew", encoding="utf-8") as file:
+        orders = file.read().split("\n")
+    check("connects it anew if that does not help either", found[:2] == (True, 2) and orders[:-1] == ["disconnect 00:11", "connect 00:11"] and now() == "a2dp-sink", (found, orders, now()))
     os.environ["PATH"] = path
 
 

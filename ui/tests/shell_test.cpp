@@ -1617,11 +1617,14 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(tile, "chosen");
         QTRY_COMPARE(style(), u"terminal"_s);
         // The kernel of this deck does not know about it, so it asks for a
-        // trial.
+        // trial by itself, and only once.
+        auto *box = item("confirm");
+        QTRY_VERIFY(box->property("shown").toBool());
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!box->property("shown").toBool());
         auto *action = below(page(), "startScreenAction");
         QTRY_VERIFY(action->isVisible());
         QMetaObject::invokeMethod(action, "clicked");
-        auto *box = item("confirm");
         QTRY_VERIFY(box->property("shown").toBool());
         key(Qt::Key_Escape);
         QTRY_VERIFY(!box->property("shown").toBool());
@@ -1631,6 +1634,9 @@ private Q_SLOTS:
         if (QProcess::execute(u"ffmpeg"_s, {u"-v"_s, u"error"_s, u"-f"_s, u"lavfi"_s, u"-i"_s, u"testsrc2=size=200x100:rate=12:duration=1"_s, film}) == 0) {
             Film::create(nullptr, nullptr)->make(QUrl::fromLocalFile(film));
             QTRY_COMPARE_WITH_TIMEOUT(style(), u"own"_s, 20000);
+            QTRY_VERIFY(box->property("shown").toBool());
+            key(Qt::Key_Escape);
+            QTRY_VERIFY(!box->property("shown").toBool());
         }
         QMetaObject::invokeMethod(below(page(), "splash-off"), "chosen");
         QTRY_COMPARE(style(), u"off"_s);

@@ -5,16 +5,22 @@ and thin. For music there is another way, but then its microphone is closed.
 WirePlumber changes between the two when a recording begins and ends, but it
 waits before both, and now and then it misses one: then a recording runs and
 nothing but silence arrives. So the change is made here, before and after, and
-nobody listens or speaks until the speaker is there again."""
+nobody listens or speaks until the speaker is there again.
+
+After a few changes some speakers stay silent although everything looks right.
+Then they are asked in another way, and if that does not help, connected anew."""
 
 import json
 import subprocess
+import sys
 import threading
 import time
 
 # How long a change may take.
 CHANGE = 5.0
 OPENS = 3.0
+# How long it may be away when it is connected anew.
+RETURNS = 15.0
 
 
 def _dump():
@@ -67,7 +73,7 @@ def look(dump):
         return [(p["name"], p["index"]) for p in sorted(some, key=lambda p: -p.get("priority", 0))]
 
     mine = [_props(one) for one in nodes if _props(one).get("device.id") == card["id"]]
-    return {"card": card["id"], "profile": now, "music": now.startswith("a2dp"), "speaks": "speaks" in found, "hears": "hears" in found,
+    return {"card": card["id"], "address": _props(card).get("api.bluez5.address", ""), "profile": now, "music": now.startswith("a2dp"), "speaks": "speaks" in found, "hears": "hears" in found,
             "ways": best("a2dp-sink"), "calls": best("headset-head-unit"),
             "open": any("Source" in p["media.class"] and str(p.get("api.bluez5.profile", "")).startswith("headset") for p in mine),
             "others": any(_props(one)["media.class"] == "Stream/Input/Audio" for one in nodes)}
@@ -90,6 +96,8 @@ class Speaker:
         # It is a telephone because of us, so we have to take that back.
         self.switched = False
         self.change = None
+        # The kind of call that has worked last.
+        self.call = ""
 
     def notice(self):
         """Looks where the sound goes."""
@@ -110,17 +118,63 @@ class Speaker:
             # Left like this by somebody who is gone.
             self.switched = self.switched or not now["others"]
             return now["open"]
+        return self._call(now, self.call)
+
+    def _call(self, now, kind):
+        """Connects it like a telephone, the best way if `kind` is not there."""
         if not now["calls"]:
             return False
         self.switched = True
-        _become(now, now["calls"][0][1])
-        end = time.monotonic() + OPENS
+        _become(now, dict(now["calls"]).get(kind, now["calls"][0][1]))
+        return self._until(lambda now: not now["music"] and now["open"], OPENS) is not None
+
+    @staticmethod
+    def _until(right, seconds):
+        """How it is connected as soon as that is right, or nothing."""
+        end = time.monotonic() + seconds
         while time.monotonic() < end:
             time.sleep(0.1)
             now = look(_dump())
-            if now and not now["music"] and now["open"]:
-                return True
-        return False
+            if now and right(now):
+                return now
+        return None
+
+    def recover(self, step):
+        """Its microphone is open, but nothing arrives. The first time it hangs
+        up and calls in the other way there is, then it is connected anew."""
+        now = look(_dump())
+        if not now or not now["hears"]:
+            return False
+        if step > 1:
+            now = self._reconnect(now)
+            return now is not None and self._call(now, self.call)
+        kinds = [name for name, _ in now["calls"]]
+        after = kinds.index(now["profile"]) + 1 if now["profile"] in kinds else 0
+        if now["ways"]:
+            _become(now, dict(now["ways"]).get(self.before, now["ways"][0][1]))
+            now = self._until(lambda now: now["music"], OPENS)
+            if now is None:
+                return False
+            time.sleep(0.5)
+        self.call = kinds[after % len(kinds)] if kinds else ""
+        return self._call(now, self.call)
+
+    def _reconnect(self, now):
+        address = now["address"]
+        if not address:
+            return None
+        print("microphone: connects the Bluetooth speaker anew", file=sys.stderr, flush=True)
+        for order in ("disconnect", "connect"):
+            try:
+                subprocess.run(["bluetoothctl", order, address], capture_output=True, timeout=RETURNS, check=False)
+            except (OSError, subprocess.TimeoutExpired):
+                return None
+            time.sleep(1.5 if order == "disconnect" else 0)
+        # Its microphone becomes the one in use a moment after it is there.
+        now = self._until(lambda now: now["hears"] and now["calls"], RETURNS)
+        if now:
+            time.sleep(1)
+        return now
 
     def to_music(self):
         """Begins to change back. Nobody may be recording any more."""

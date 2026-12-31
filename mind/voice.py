@@ -201,9 +201,10 @@ class Microphone:
     STUCK = 1.5
     DEAF = 3.0
 
-    def __init__(self, numpy, stopped=lambda: False):
+    def __init__(self, numpy, stopped=lambda: False, tell=lambda *_, **__: None):
         self.numpy = numpy
         self.stopped = stopped
+        self.tell = tell
         self.process = None
         self.buffer = b""
         self.rest = None
@@ -281,7 +282,11 @@ class Microphone:
             return False
         print(f"microphone: nothing arrives, try {self.tries + 1}", file=sys.stderr, flush=True)
         self._end()
-        SPEAKER.to_talk()
+        if SPEAKER.hears:
+            self.tell("phase", name="mending")
+            SPEAKER.recover(self.tries)
+        else:
+            SPEAKER.to_talk()
         self._begin()
         return True
 
@@ -307,7 +312,7 @@ class Microphone:
         sound = any(data)
         if sound and self.first is None:
             self.first = round(time.monotonic() - self.began, 1)
-        if self.first is None and SPEAKER.hears and self.tries == 0 and time.monotonic() - self.began > self.DEAF:
+        if self.first is None and SPEAKER.hears and self.tries < 2 and time.monotonic() - self.began > self.DEAF:
             self._again()
         # Now the speaker has changed how it is connected. Before the user has
         # said anything, or this would take back «quieter».
@@ -453,6 +458,7 @@ class Voice:
         opened = time.monotonic()
         begin = None
         silent = not before
+        tries = microphone.tries
         shown = last = 0.0
         self.missed, self.loudness.peak = "", 0.0
         # As it has arrived, the detector only gets it louder.
@@ -466,6 +472,10 @@ class Voice:
             block = microphone.read()
             if block is None:
                 raise store.Trouble("microphone")
+            if microphone.tries != tries:
+                # It was mended meanwhile, so the time to speak begins now.
+                tries, opened, begin = microphone.tries, time.monotonic(), None
+                whole, marks = [], []
             clean, loud = self.loudness.hear(block)
             silent = silent and not block.any()
             if begin is None:

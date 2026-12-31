@@ -14,19 +14,32 @@ Item {
     readonly property bool tried: !!boot.trial?.running && !!boot.trial.config.splash && !boot.saved?.splash
     readonly property bool working: Film.busy || keeping || (present.busy ?? false)
     property bool keeping: false
+    // Chosen just now: asks for the trial as soon as exactly that is set up,
+    // or it would look finished although nothing will be seen.
+    property string chosen: ""
+    readonly property bool due: wanting && chosen !== "" && chosen === present.style + (present.own ?? "")
     readonly property bool wanting: present.style !== "off" && !present.shown && !tried && !working && (boot.available ?? false)
 
+    onDueChanged: if (due) Qt.callLater(ask)
+
+    function ask(): void {
+        if (!due)
+            return;
+        chosen = "";
+        tryIt();
+    }
     function choose(style: string): void {
         if (style === "own") {
             filmRequested(url => Film.make(url));
             return;
         }
+        chosen = style === "off" ? "" : style;
         Daemon.change("start-screen", { style: style });
         if (style === "off" && boot.saved?.splash)
             Daemon.change("boot", Object.assign({}, boot.saved, { splash: false }));
     }
     function tryIt(): void {
-        confirmRequested(qsTr("Restart to try the boot animation?"), qsTr("So far the kernel shows its messages while it starts. The new way counts for one start only: if something goes wrong, switch the deck off and on again and everything is as before."),
+        confirmRequested(qsTr("Restart now for the boot animation?"), qsTr("It only appears after this trial start. If you like it, touch «Keep» afterwards, or the messages of the kernel are back the next time."),
             qsTr("Trial start"), () => Daemon.tryBoot(Object.assign({}, row.boot.saved, { splash: true })));
     }
 
@@ -46,6 +59,7 @@ Item {
         target: Daemon
         function onFramesKept(id: string): void {
             row.keeping = false;
+            row.chosen = "own" + id;
             Daemon.change("start-screen", { style: "own", own: id });
         }
         function onFailed(action: string): void { if (action === "frames") row.keeping = false; }
@@ -63,7 +77,7 @@ Item {
             text: Film.busy ? qsTr("Reading the film …")
                 : row.working ? qsTr("Being set up, please do not pull the cable now")
                 : row.tried ? qsTr("On trial for this start")
-                : row.wanting ? qsTr("Is set up, the kernel still has to be told to show it")
+                : row.wanting ? qsTr("Not active yet, that takes one trial start")
                 : qsTr("From switching on until the interface is there, and when switching off")
         }
     }
@@ -75,7 +89,7 @@ Item {
         width: visible ? implicitWidth : 0
         height: 44
         primary: true
-        text: row.tried ? qsTr("Keep") : qsTr("Try it")
+        text: row.tried ? qsTr("Keep") : qsTr("Activate")
         onClicked: row.tried ? Daemon.keepBoot() : row.tryIt()
     }
     Row {
