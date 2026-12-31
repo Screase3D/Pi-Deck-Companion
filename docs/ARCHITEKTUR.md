@@ -392,6 +392,22 @@ Boards kommen aus `/dev/serial/by-id`, ihren Namen nennt der USB-Eintrag. Der se
 - **Grenze:** Die Übertragung ist nicht verschlüsselt, denn für eine Adresse im Heimnetz gibt es kein Zertifikat, dem ein Handy ohne Warnung traut. Wer im selben WLAN mitliest, kann den Inhalt sehen. Der Assistent hat keinen Zugriff darauf
 - Den Code zeichnet `qrcode.*` selbst, geprüft mit zwei Lesern für die Versionen 1 bis 10
 
+## Tools
+
+`pideck-session scout` (`crates/pideck-session/src/scout`) misst, die Oberfläche (`ui/shell/src/scout.*`) zeigt es an. Beide sprechen in JSON-Zeilen. Der Dienst läuft als normaler Benutzer, startet mit der ersten Seite, die ihn braucht, und endet eine Minute nach der letzten.
+
+- **Nur was jemand sieht:** Jede Seite meldet ihre Themen (`air`, `link`, `blue`, `lan`, `path`), der Dienst misst genau diese. Liegt ein Programm vor Pi-Deck, ruht alles
+- **WLAN** (`card.rs`, `wifi.rs`): liest `iw dev … scan dump` und bittet NetworkManager um neue Suchläufe. Der Chip nimmt während einer Verbindung nur alle acht Sekunden einen an. Die Auslastung steht in den Beacons der Router (BSS Load), nicht jeder sendet sie
+- **Bluetooth** (`blue.rs`, `signs.rs`, `look.rs`): lauscht über BlueZ. `signs.rs` übersetzt, was Geräte ausrufen, ohne eine Verbindung. Verbunden wird nur nach Rückfrage, und dabei wird nur gelesen, nie geschrieben oder gekoppelt
+- **Heimnetz** (`lan.rs`, `dns.rs`): klopft bei jeder Adresse des eigenen Netzes an, liest die Nachbarn des Kernels und fragt mit mDNS, SSDP und beim Router nach Namen. Antworten zwei Geräte auf eine Adresse, gilt sie als doppelt vergeben. Dienste werden nur auf Knopfdruck und nur im eigenen Netz geprüft
+- **Verbindung** (`path.rs`): `ping` zum Router und nach draußen, Zeit für eine Namensauflösung, eine Testseite von Debian gegen Hotel-Anmeldungen. Das Tempo misst `curl` gegen speed.cloudflare.com, nur auf Knopfdruck
+- **Hersteller** kommen aus der Datenbank von systemd (`systemd-hwdb`), nichts wird nachgeschlagen
+- **Privat:** Fremde Bluetooth-Geräte werden nirgends gespeichert. Das Buch der Geräte im Heimnetz liegt unter `~/.local/share/pideck/scout` mit den Rechten 700. Der MCP-Server hat keinen Zugriff auf die Tools, damit Namen fremder Netze das Deck nicht verlassen
+- **Was der Chip nicht kann:** fremden Datenverkehr mitlesen (kein Monitor-Modus), 6 GHz, und klassische Bluetooth-Geräte, die sich nicht sichtbar machen
+- **Bewusst nicht dabei:** alles, was andere stört oder in fremde Netze eindringt
+
+`--simulate` erfindet eine Nachbarschaft in genau dem Format, das `iw` ausgibt. `tests/radio.sh` prüft den echten Weg mit Funkgeräten, die es nur im Kernel gibt (`mac80211_hwsim` mit hostapd, `hci_vhci` mit bumble).
+
 ## Fernzugriff
 
 `pideck-session remote` (`crates/pideck-session/src/remote`) bringt den Bildschirm in den Browser eines Computers und macht ein Handy zu Touchpad, Tastatur und Controller. Es läuft als normaler Benutzer, nur solange es eingeschaltet ist, und spricht mit der Oberfläche (`ui/shell/src/remote.*`) über JSON-Zeilen. Die Seite liegt in `web`.

@@ -2,12 +2,39 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_GB" sourcelanguage="en">
 <context>
+    <name>AirPage</name>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n device</numerusform>
+            <numerusform>%n devices</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>AppsPage</name>
     <message numerus="yes">
         <source>%n program(s)</source>
         <translation>
             <numerusform>%n program</numerusform>
             <numerusform>%n programs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ChannelsPage</name>
+    <message numerus="yes">
+        <source>%n other(s)</source>
+        <translation>
+            <numerusform>%n other</numerusform>
+            <numerusform>%n others</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network(s) in this band</source>
+        <translation>
+            <numerusform>%n network in this band</numerusform>
+            <numerusform>%n networks in this band</numerusform>
         </translation>
     </message>
 </context>
@@ -60,6 +87,16 @@
     </message>
 </context>
 <context>
+    <name>LanPage</name>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n device</numerusform>
+            <numerusform>%n devices</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message numerus="yes">
         <source>%n cover(s) found</source>
@@ -83,6 +120,16 @@
         <translation>
             <numerusform>%n thing are deleted. This cannot be taken back.</numerusform>
             <numerusform>%n things are deleted. This cannot be taken back.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SensorsPage</name>
+    <message numerus="yes">
+        <source>%n sensor(s) with encrypted readings, only the right app knows the key</source>
+        <translation>
+            <numerusform>%n sensor with encrypted readings, only the right app knows the key</numerusform>
+            <numerusform>%n sensors with encrypted readings, only the right app knows the key</numerusform>
         </translation>
     </message>
 </context>
@@ -120,6 +167,30 @@
         <translation>
             <numerusform>%n change</numerusform>
             <numerusform>%n changes</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ToolsPage</name>
+    <message numerus="yes">
+        <source>%n network(s)</source>
+        <translation>
+            <numerusform>%n network</numerusform>
+            <numerusform>%n networks</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hint(s)</source>
+        <translation>
+            <numerusform>%n hint</numerusform>
+            <numerusform>%n hints</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n device</numerusform>
+            <numerusform>%n devices</numerusform>
         </translation>
     </message>
 </context>

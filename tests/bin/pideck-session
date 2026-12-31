@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """A stand-in for the helper of the session: two programs are open. Orders
-from the interface go to the file $PIDECK_ORDERS."""
+from the interface go to the file $PIDECK_ORDERS. For the tools the real one
+makes up its own neighbourhood."""
 
 import json
 import os
+import shutil
 import sys
 import tempfile
 
@@ -24,6 +26,10 @@ def show():
     tell({"front": not any(w["active"] for w in windows)})
 
 
+if sys.argv[1:] == ["scout", "--simulate"]:
+    own = os.path.dirname(os.path.realpath(__file__))
+    rest = [d for d in os.environ["PATH"].split(":") if os.path.realpath(d) != own]
+    os.execv(shutil.which("pideck-session", path=":".join(rest)), sys.argv)
 if sys.argv[1:] != ["helper"]:
     sys.exit("only the helper is here")
 show()

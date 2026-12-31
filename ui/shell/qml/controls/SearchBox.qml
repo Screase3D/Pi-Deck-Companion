@@ -125,6 +125,10 @@ Item {
         { value: "about", icon: "info", label: qsTr("About"), words: qsTr("licence version ip address") }
     ].filter(s => s.value !== "input" || Desk.alone)
     readonly property var pageWords: ({
+        tools: qsTr("cyberdeck wifi bluetooth network analysis scanner instruments"), air: qsTr("wlan networks analyser spectrum router reach"), channels: qsTr("wlan channel crowded neighbours 2.4 5 ghz"),
+        signal: qsTr("wlan strength dbm walk test repeater reception"), guard: qsTr("wlan security password wpa wps encryption safe trap evil twin"), blue: qsTr("devices reach radar ble gatt services"),
+        seek: qsTr("find lost headphones geiger counter warmer colder"), trackers: qsTr("airtag smarttag tile follow stalking"), sensors: qsTr("temperature humidity bthome xiaomi ruuvi thermometer"),
+        lan: qsTr("devices network scan ip address ssh ports new unknown who"), route: qsTr("ping speed test internet slow dns latency packet loss"),
         clock: qsTr("overclock voltage gpu ram ssd nvme pcie gen 2 gen 3 usb 4k"), fan: qsTr("cooling curve noise"), power: qsTr("watt energy power bank profile"), tweaks: qsTr("optimise tweaks zram swap wifi latency bootloader"),
         monitor: qsTr("temperature load cpu"), processes: qsTr("quit task manager"), network: qsTr("wlan wifi internet ip address"), tunnel: qsTr("vpn wireguard home on the road"),
         storage: qsTr("disk space clean up nvme"), updates: qsTr("upgrade packages system"), catalog: qsTr("install program store"), tidy: qsTr("uninstall remove programs packages clean up bloat"), services: qsTr("systemd daemon autostart background docker switch off"),

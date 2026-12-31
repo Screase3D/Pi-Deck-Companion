@@ -149,6 +149,9 @@ class Prefs : public QObject
     Q_PROPERTY(bool backupDaily MEMBER m_backupDaily NOTIFY changed)
     /// Program that opens whole projects, empty for the best one there is.
     Q_PROPERTY(QString editor MEMBER m_editor NOTIFY changed)
+    /// Where somebody has measured the Wi-Fi, the newest first: signal, rate
+    /// and name of the place, with spaces in between.
+    Q_PROPERTY(QStringList walkPlaces MEMBER m_walkPlaces NOTIFY changed)
     /// Not everybody writes programs on the deck.
     Q_PROPERTY(bool projectsPage MEMBER m_projectsPage NOTIFY changed)
     /// Where to look for projects, empty for the usual places.
@@ -377,6 +380,7 @@ private:
     int m_nightFrom = 20;
     int m_nightUntil = 7;
     QString m_background = QStringLiteral("sea");
+    QStringList m_walkPlaces;
     bool m_projectsPage = true;
     bool m_loginFollows = true;
     qreal m_backgroundCut = 0.5;

@@ -26,6 +26,7 @@ mod paint;
 mod power;
 mod range;
 mod remote;
+mod scout;
 mod screen;
 mod server;
 mod spaces;
@@ -52,6 +53,7 @@ fn main() -> ExitCode {
         Some("inside") => inside(),
         Some("helper") => helper::run(),
         Some("remote") => remote::run(),
+        Some("scout") => scout::run(),
         Some("greeter") => greeter(),
         Some("home") => call("Home"),
         Some("power") => power::pressed(),

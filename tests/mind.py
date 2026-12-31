@@ -114,6 +114,9 @@ def rules():
         "Programme nebeneinander": [("windows", {"do": "split"})], "Mach lauter und öffne Steam": [("volume", {"by": 10}), ("open", {"name": "Steam"})],
         "Merk dir, dass ich am Freitag zum Zahnarzt muss": [("memory-add", {"text": "Ich muss am Freitag zum Zahnarzt"})],
         "Vergiss das mit dem Zahnarzt": [("memory-forget", {"text": "dem Zahnarzt"})], "Danke!": [("end", {})],
+        "Mach mal einen Speedtest": [("page", {"id": "route"})], "Wo sind meine Kopfhörer?": [("page", {"id": "seek"})], "Wer ist in meinem WLAN?": [("page", {"id": "lan"})],
+        "Welcher Kanal ist am besten?": [("page", {"id": "channels"})], "Ist mein WLAN sicher?": [("page", {"id": "guard"})], "Öffne den Bluetooth-Scanner": [("page", {"id": "blue"})],
+        "Zeig mir die Sensoren": [("page", {"id": "sensors"})], "Öffne den WLAN-Scanner": [("page", {"id": "air"})], "Öffne Bluetooth": [("page", {"id": "bluetooth"})],
         # Half of it would be worse than nothing.
         "Mach lauter und schreib meiner Mutter": None, "Vergiss alles": [("page", {"id": "memory"})],
     }.items():
@@ -125,7 +128,7 @@ def rules():
         check(f"answers «{text}»", says(text) == wanted, says(text))
     check("knows the weather of other days", says("Schneit es am Samstag?").startswith("Am Samstag gibt es Schnee") and says("Brauche ich morgen einen Regenschirm?").startswith("Ja, wahrscheinlich."))
     questions = ["Warum regnet es?", "Was ist 5G?", "Wie warm ist es auf dem Mars?", "Welches Metall ist bei Raumtemperatur flüssig?", "Wie ist das Wetter in Berlin?", "Was sind 3 gute Filme?",
-                 "Wie lange kocht man Eier?", "Spiel etwas Musik", "Was gibt es Neues in der Welt?", "Übersetze ins Englische: Ich komme heute später nach Hause.", "Wer hat Faust geschrieben?"]
+                 "Wie lange kocht man Eier?", "Spiel etwas Musik", "Was gibt es Neues in der Welt?", "Übersetze ins Englische: Ich komme heute später nach Hause.", "Wer hat Faust geschrieben?", "Wo ist meine Heimat?", "Ist das Netz eine Erfindung aus den USA?"]
     check("does not take other questions for its own", not any(quick.understand(q, full) for q in questions), [q for q in questions if quick.understand(q, full)])
 
     os.environ["XDG_DATA_HOME"], before = tempfile.mkdtemp(), os.environ.get("XDG_DATA_HOME")

@@ -33,6 +33,7 @@ Leiste links, von oben nach unten. Die Geschwister einer Seite stehen klein nebe
 | Programme | Installiert, Entdecken, Aufräumen, Windows, Projekte |
 | Dateien | Dateien, Handy |
 | System | Übersicht mit Kacheln, dahinter Monitor, Leistung, Lüfter, Strom, Optimieren, Prozesse, Dienste, Netzwerk, VPN, Fernzugriff, Speicher, Diagnose, Verlauf, Updates |
+| Tools | Übersicht mit Kacheln, dahinter WLAN-Scanner, Kanäle, Signal, WLAN-Prüfung, Bluetooth-Scanner, Finder, Tracker, Sensoren, Heimnetz, Verbindung |
 | Einstellungen | Einstellungen, Farben |
 | Punkt unten | Lokale KI, Claude. Halten spricht sofort |
 

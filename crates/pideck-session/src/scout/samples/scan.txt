@@ -1,0 +1,151 @@
+BSS d8:3a:dd:00:00:01(on wlan0) -- associated
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 5180.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -48.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: Zuhause gr\xc3\xbcn
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK SAE
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC MFP-capable (0x008c)
+	BSS Load:
+		 * station count: 7
+		 * channel utilisation: 51/255
+		 * available admission capacity: 0 [*32us]
+	HT capabilities:
+		Capabilities: 0x9ef
+			RX LDPC
+			HT20/HT40
+	HT operation:
+		 * primary channel: 36
+		 * secondary channel offset: above
+		 * STA channel width: any
+	VHT capabilities:
+		VHT Capabilities (0x338819b2):
+			Max MPDU length: 11454
+	VHT operation:
+		 * channel width: 1 (80 MHz)
+		 * center freq segment 1: 42
+		 * center freq segment 2: 0
+		 * VHT basic MCS set: 0xfffc
+	HE capabilities:
+		HE MAC Capabilities (0x000801185018):
+BSS 9c:c7:a6:00:00:02(on wlan0)
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 2437.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -61.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: Nachbar
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP TKIP
+		 * Authentication suites: PSK
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x008c)
+	WPA:	 * Version: 1
+		 * Group cipher: TKIP
+		 * Pairwise ciphers: TKIP
+		 * Authentication suites: PSK
+	HT capabilities:
+		Capabilities: 0x9ef
+			RX LDPC
+			HT20/HT40
+	HT operation:
+		 * primary channel: 6
+		 * secondary channel offset: above
+		 * STA channel width: any
+	WPS:	 * Version: 1.0
+		 * Wi-Fi Protected Setup State: 2 (Configured)
+		 * Device name: Router
+BSS 02:11:22:00:00:03(on wlan0)
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 2412.0
+	beacon interval: 100 TUs
+	capability: ESS ShortSlotTime (0x0411)
+	signal: -83.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: Zuhause gr\xc3\xbcn
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+BSS 00:14:6c:00:00:04(on wlan0)
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 2462
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -90.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: \x00\x00\x00\x00
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+BSS 50:91:e3:00:00:05(on wlan0)
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 5500.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -70.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: Haus 7
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: SAE
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC MFP-required MFP-capable (0x008c)
+	HT capabilities:
+		Capabilities: 0x9ef
+			RX LDPC
+			HT20/HT40
+	HT operation:
+		 * primary channel: 100
+		 * secondary channel offset: above
+		 * STA channel width: any
+	VHT capabilities:
+		VHT Capabilities (0x338819b2):
+			Max MPDU length: 11454
+	VHT operation:
+		 * channel width: 1 (80 MHz)
+		 * center freq segment 1: 106
+		 * center freq segment 2: 114
+		 * VHT basic MCS set: 0xfffc
+	HE capabilities:
+		HE MAC Capabilities (0x000801185018):
+	EHT capabilities:
+		EHT MAC Capabilities (0x0000):
+BSS 70:3a:cb:00:00:06(on wlan0)
+	last seen: 5123.332s [boottime]
+	TSF: 1234567890 usec (0d, 00:20:34)
+	freq: 5260.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -74.00 dBm
+	last seen: 120 ms ago
+	Information elements from Probe Response frame:
+	SSID: Firma
+	Supported rates: 6.0* 9.0 12.0* 18.0 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: IEEE 802.1X
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x008c)
+	HT capabilities:
+		Capabilities: 0x9ef
+			RX LDPC
+			HT20/HT40
+	HT operation:
+		 * primary channel: 52
+		 * secondary channel offset: no secondary
+		 * STA channel width: any

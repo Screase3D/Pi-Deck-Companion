@@ -2,6 +2,31 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 3.3.0
+
+Neue Rubrik „Tools“: elf Seiten, die zeigen, was um das Deck herum funkt. Alles mit dem eingebauten Chip des Pi 5, ohne Zubehör.
+
+**WLAN**
+
+- **WLAN-Scanner:** alle Netze in Reichweite mit Signalverlauf, Kanal, Breite, Standard, Verschlüsselung, Auslastung und Hersteller
+- **Kanäle:** wer sich den Platz mit deinem WLAN teilt, als Spektrum für 2,4 und 5 GHz, mit dem ruhigsten Kanal als Empfehlung
+- **Signal:** Empfang jede Sekunde, dazu ein Rundgang: in jedem Raum einen Platz merken und vergleichen
+- **WLAN-Prüfung:** beurteilt dein Netz und erklärt, was im Router zu ändern ist. Warnt, wenn sich ein fremdes Netz als deins ausgibt
+
+**Bluetooth**
+
+- **Bluetooth-Scanner:** Radar und Liste mit allem in Reichweite, auf Wunsch mit einem Blick in die Dienste eigener Geräte
+- **Finder:** führt mit „wärmer“ und „kälter“ zu verlegten Kopfhörern, Uhren oder Trackern, auf Wunsch tickt er wie ein Geigerzähler
+- **Tracker:** AirTag, SmartTag, Tile und das Google-Netz, mit Hinweis, wenn einer ohne seinen Besitzer bei dir bleibt
+- **Sensoren:** liest Temperatur, Feuchte und mehr mit, die BTHome-, Xiaomi- und RuuviTag-Geräte offen senden
+
+**Netzwerk**
+
+- **Heimnetz:** wer da ist, mit Name, Hersteller und Diensten. Neue Geräte und doppelt vergebene Adressen stehen oben. Weboberflächen und SSH öffnen sich mit einem Tipp
+- **Verbindung:** zeigt, ob es am WLAN, am Router, am Anbieter oder an der Namensauflösung hakt, und misst das Tempo
+
+Die Tools hören nur zu und fragen nur im eigenen Netz nach. Gesucht wird nur, solange eine der Seiten offen ist, gespeichert werden nur Geräte im Heimnetz und die Plätze vom Rundgang. Die lokale KI führt hin, zum Beispiel mit „Wer ist in meinem WLAN?“ oder „Wo sind meine Kopfhörer?“.
+
 ## 3.2.1
 
 Die Spracheingabe über einen Bluetooth-Lautsprecher fällt nicht mehr aus, die Bootanimation läuft zu Ende, und die Bildqualität beim Fernzugriff lässt sich von beiden Seiten ändern.

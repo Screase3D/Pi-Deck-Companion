@@ -10,6 +10,7 @@ set(qml_files
     qml/PadLayouts.qml
     qml/PageHost.qml
     qml/Scenes.qml
+    qml/Air.qml
     qml/Tint.qml
     qml/Setup.qml
     qml/Backdrop.qml
@@ -81,6 +82,13 @@ set(qml_files
     qml/controls/SearchBox.qml
     qml/controls/Segmented.qml
     qml/controls/SignalIcon.qml
+    qml/controls/SignalBars.qml
+    qml/controls/Spectrum.qml
+    qml/controls/Radar.qml
+    qml/controls/ToolHint.qml
+    qml/controls/ToolList.qml
+    qml/controls/ToolRow.qml
+    qml/controls/WayLine.qml
     qml/controls/SlashMeter.qml
     qml/controls/SliderRow.qml
     qml/controls/SignsBox.qml
@@ -140,6 +148,17 @@ set(qml_files
     qml/pages/SystemPage.qml
     qml/pages/TidyPage.qml
     qml/pages/TransferPage.qml
+    qml/pages/ToolsPage.qml
+    qml/pages/AirPage.qml
+    qml/pages/ChannelsPage.qml
+    qml/pages/SignalPage.qml
+    qml/pages/GuardPage.qml
+    qml/pages/BluePage.qml
+    qml/pages/SeekPage.qml
+    qml/pages/TrackersPage.qml
+    qml/pages/SensorsPage.qml
+    qml/pages/LanPage.qml
+    qml/pages/RoutePage.qml
     qml/pages/ColoursPage.qml
     qml/controls/TestPicture.qml
     qml/controls/TintEffect.qml
@@ -157,7 +176,7 @@ set(qml_files
     qml/settings/ScreenSettings.qml
     qml/settings/SoundSettings.qml
 )
-set_source_files_properties(qml/Theme.qml qml/Fmt.qml qml/PadLayouts.qml qml/ControllerMaps.qml qml/Scenes.qml qml/Tint.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/Fmt.qml qml/Air.qml qml/PadLayouts.qml qml/ControllerMaps.qml qml/Scenes.qml qml/Tint.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 if(PIDECK_QML_CACHE)
     set(cache_option "")
@@ -203,6 +222,8 @@ qt_add_qml_module(deckshell
         src/exam.cpp src/exam.h
         src/exchange.cpp src/exchange.h
         src/remote.cpp src/remote.h
+        src/scout.cpp src/scout.h
+        src/keyedlist.cpp src/keyedlist.h
         src/finder.cpp src/finder.h
         src/folder.cpp src/folder.h
         src/framemeter.cpp src/framemeter.h

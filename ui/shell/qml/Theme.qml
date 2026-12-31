@@ -150,6 +150,10 @@ QtObject {
         const rest = share - 1;
         return lively ? 1 + 2.4 * rest * rest * rest + 1.4 * rest * rest : share;
     }
+    // For a signal in dBm. The other way round than for heat: a lot is good.
+    function strength(dbm: var): color {
+        return dbm === undefined || dbm === null ? quiet : dbm >= -67 ? cool : dbm >= -75 ? accentLight : accent;
+    }
     // Where the finger was last, in the coordinates of the window.
     property point touched: Qt.point(0, 0)
 
