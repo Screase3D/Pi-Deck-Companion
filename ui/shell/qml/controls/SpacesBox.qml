@@ -158,7 +158,7 @@ Item {
                             width: (view.width - (view.columns - 1) * view.gap) / view.columns
                             height: (view.height - (view.lines - 1) * view.gap) / view.lines
                             radius: 15
-                            color: Theme.tone(name)
+                            color: Theme.shade(program, name)
                             opacity: ghost.window?.id === window.id ? 0.35 : 1
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button

@@ -56,6 +56,6 @@ Rectangle {
         color: Theme.accent
         font.pixelSize: 16
         font.weight: Font.DemiBold
-        Tap { margin: 12; onHit: field.shownAnyway = !field.shownAnyway }
+        Tap { around: 12; onHit: field.shownAnyway = !field.shownAnyway }
     }
 }

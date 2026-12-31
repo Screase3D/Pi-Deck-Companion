@@ -144,6 +144,18 @@ bool Navigator::reaches(const QQuickItem *item) const
     return !m_scope || contains(m_scope, item);
 }
 
+bool Navigator::scrolls(const QQuickItem *item) const
+{
+    for (auto *area = item ? flickableAround(item) : nullptr; area; area = flickableAround(area)) {
+        const bool wide = area->property("contentWidth").toReal() > area->width() + 1;
+        const bool high = area->property("contentHeight").toReal() > area->height() + 1;
+        if ((wide || high) && area->property("interactive").toBool()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void Navigator::focus(QQuickItem *item)
 {
     item->forceActiveFocus(Qt::TabFocusReason);

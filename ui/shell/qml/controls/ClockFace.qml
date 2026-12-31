@@ -12,6 +12,8 @@ Item {
     property color tone: Theme.night.accent
     readonly property color soft: Theme.night.quiet
     readonly property real u: height / 600
+    // There is a picture behind it, so it needs something to stand on.
+    property bool pictured: false
     // Where the middle has wandered to.
     property real driftX: 0
     property real driftY: 0
@@ -25,7 +27,21 @@ Item {
         font.pixelSize: Math.max(1, Math.round(size * face.u))
     }
 
+    // A pane that light falls on from above.
+    component Pane: Rectangle {
+        radius: 34 * face.u
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, face.pictured ? 0.17 : 0.13) }
+            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, face.pictured ? 0.07 : 0.05) }
+        }
+        border { color: Qt.rgba(1, 1, 1, 0.16); width: Math.max(1, 1.5 * face.u) }
+    }
+    Pane {
+        visible: face.pictured && !["flip", "analog", "values"].includes(face.kind)
+        anchors { fill: what; margins: -44 * face.u; topMargin: -24 * face.u; bottomMargin: -36 * face.u }
+    }
     Loader {
+        id: what
         x: (face.width - width) / 2 + face.driftX * face.u
         y: (face.height - height) / 2 + face.driftY * face.u
         sourceComponent: ({ flip: flip, analog: analog, words: words, values: values })[face.kind] ?? digital
@@ -47,16 +63,12 @@ Item {
                 spacing: 22 * face.u
                 Repeater {
                     model: ["hh", "mm"]
-                    Rectangle {
+                    Pane {
                         required property string modelData
                         width: 300 * face.u; height: 260 * face.u
-                        radius: 26 * face.u
-                        color: "#1d1c1a"
-                        border.color: "#2e2d2a"
-                        border.width: Math.max(1, 2 * face.u)
                         Line { anchors.centerIn: parent; text: Qt.formatTime(face.now, parent.modelData); size: 200; color: face.tone; font.family: Theme.display; font.weight: Font.ExtraBold; font.letterSpacing: -8 * face.u }
                         // Where the leaf would turn over.
-                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: Math.max(1, 5 * face.u); color: "black" }
+                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: Math.max(1, 4 * face.u); color: Qt.rgba(0, 0, 0, 0.55) }
                     }
                 }
             }
@@ -67,9 +79,10 @@ Item {
         id: analog
         Item {
             id: dial
-            width: 430 * face.u; height: width
+            width: 380 * face.u; height: width
             readonly property real minutes: face.now.getMinutes()
             readonly property real hours: face.now.getHours() % 12 + minutes / 60
+            Pane { anchors { fill: parent; margins: -34 * face.u } radius: width / 2 }
             Repeater {
                 model: 12
                 Rectangle {
@@ -94,8 +107,8 @@ Item {
                 antialiasing: true
                 transform: Rotation { origin.x: width / 2; origin.y: height - width / 2; angle: hand.angle }
             }
-            Hand { length: 122; angle: dial.hours * 30; color: Theme.night.text }
-            Hand { length: 178; angle: dial.minutes * 6; color: face.tone }
+            Hand { length: 108; angle: dial.hours * 30; color: Theme.night.text }
+            Hand { length: 158; angle: dial.minutes * 6; color: face.tone }
             Rectangle { anchors.centerIn: parent; width: 24 * face.u; height: width; radius: width / 2; color: face.tone }
         }
     }
@@ -111,11 +124,11 @@ Item {
     Component {
         id: values
         Column {
-            spacing: 24 * face.u
-            Line { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(face.now, "hh:mm"); size: 128; color: face.tone; font.family: Theme.display; font.weight: Font.ExtraBold; font.letterSpacing: -5 * face.u }
+            spacing: 12 * face.u
+            Line { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(face.now, "hh:mm"); size: 150; color: face.tone; font.family: Theme.display; font.weight: Font.ExtraBold; font.letterSpacing: -5 * face.u }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 46 * face.u
+                spacing: 14 * face.u
                 Repeater {
                     model: [
                         { label: Qt.locale().dayName(face.now.getDay(), Locale.LongFormat), value: Qt.formatDate(face.now, "dd.MM.") },
@@ -123,11 +136,17 @@ Item {
                         { label: qsTr("Processor"), value: Fmt.temperature(Daemon.snapshot.temp_c) },
                         { label: qsTr("Fan"), value: Fmt.percent(Daemon.snapshot.fan?.percent) }
                     ].filter(v => v.value !== "")
-                    Column {
+                    Pane {
+                        id: tile
                         required property var modelData
-                        spacing: 4 * face.u
-                        Line { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.value; size: 38; color: Theme.night.text; font.family: Theme.display; font.weight: Font.Bold }
-                        Line { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData.label; size: 18 }
+                        width: 168 * face.u; height: 112 * face.u
+                        radius: 24 * face.u
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 2 * face.u
+                            Line { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.value; size: 34; color: Theme.night.text; font.family: Theme.display; font.weight: Font.Bold }
+                            Line { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.label; size: 17 }
+                        }
                     }
                 }
             }

@@ -294,6 +294,7 @@ Rectangle {
                     else
                         pane.press(row.index);
                 }
+                holds: true
                 onLongPressed: {
                     if (reached) {
                         pane.activated();

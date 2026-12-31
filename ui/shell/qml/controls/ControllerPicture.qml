@@ -65,7 +65,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: ControllerMaps.button(place, picture.family)
         DeckText { anchors.centerIn: parent; text: part.label; color: part.down ? Theme.accentText : picture.ink(part.place); font.weight: Font.Bold; font.pixelSize: part.fontSize }
-        Tap { enabled: !picture.still; margin: 4; onHit: picture.picked(part.place) }
+        Tap { enabled: !picture.still; around: 4; onHit: picture.picked(part.place) }
     }
     component Trigger: Rectangle {
         id: trigger
@@ -82,7 +82,7 @@ Item {
         Accessible.name: label.text
         Rectangle { x: 3; y: 3; height: parent.height - 6; width: (parent.width - 6) * Math.max(picture.hands.pull[trigger.at], picture.held(trigger.place) ? 0.4 : 0); radius: 9; color: Theme.accent }
         DeckText { id: label; anchors.centerIn: parent; text: ControllerMaps.button(trigger.place, picture.family); font.weight: Font.Bold; font.pixelSize: 15 }
-        Tap { enabled: !picture.still; margin: 4; onHit: picture.picked(trigger.place) }
+        Tap { enabled: !picture.still; around: 4; onHit: picture.picked(trigger.place) }
     }
     component Stick: Rectangle {
         id: stick

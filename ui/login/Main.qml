@@ -61,17 +61,41 @@ Rectangle {
     FontLoader { source: "fonts/JetBrainsMono-Bold.ttf" }
     FontLoader { source: "fonts/JetBrainsMono-ExtraBold.ttf" }
 
+    // The look comes from the interface: the picture and the colour that are
+    // chosen there. See `LoginLook` in the daemon.
+    readonly property color accent: /^#[0-9a-fA-F]{6}$/.test(config.accent || "") ? config.accent : "#E8703A"
+    readonly property string wanted: /^[a-z]{2,20}$/.test(config.scene || "") ? config.scene : "sea"
+    // A picture from a newer version may be missing.
+    property bool missing: false
+    readonly property string scene: {
+        if (missing)
+            return "sea";
+        if (wanted !== "daily")
+            return wanted === "plain" ? "" : wanted;
+        const days = (config.days || "sea").split(" ");
+        return days[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) % days.length];
+    }
+
+    // As far to the left as it can, so that what is in the middle of the
+    // picture stands beside the pane.
+    readonly property rect sight: {
+        const fit = Math.max(width / 1536, height / 615);
+        const w = 1536 * fit, h = 615 * fit;
+        return Qt.rect(Math.min(0, Math.max(width - w, width * 0.31 - w / 2)), (height - h) / 2, w, h);
+    }
     Image {
-        anchors.fill: parent
-        source: config.background || "background.jpg"
-        fillMode: Image.PreserveAspectCrop
+        id: backdrop
+        x: root.sight.x; y: root.sight.y
+        width: root.sight.width; height: root.sight.height
+        source: root.scene ? "scenes/" + root.scene + ".jpg" : ""
+        onStatusChanged: if (status === Image.Error) root.missing = true
     }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0; color: "#66141413" }
             GradientStop { position: 0.35; color: "#1A141413" }
-            GradientStop { position: 1; color: "#D9141413" }
+            GradientStop { position: 1; color: "#C0141413" }
         }
     }
     MouseArea { anchors.fill: parent; onClicked: choices.visible = false }
@@ -85,8 +109,9 @@ Rectangle {
         scale: Math.min(root.width / width, root.height / height)
 
         Text {
-            x: 56; y: 30
-            text: "PI<font color=\"#E8703A\">//</font>DECK"
+            x: 44; y: 30
+            visible: !root.keys
+            text: "PI<font color=\"" + root.accent + "\">//</font>DECK"
             textFormat: Text.StyledText
             color: "#FAF9F5"
             font { family: "JetBrains Mono"; pixelSize: 24; weight: Font.ExtraBold }
@@ -94,8 +119,8 @@ Rectangle {
 
         // The time, large enough for the other end of the room.
         Column {
-            x: 52
-            anchors { bottom: parent.bottom; bottomMargin: 44 }
+            x: 40
+            anchors { bottom: parent.bottom; bottomMargin: 36 }
             visible: !root.keys
             Text {
                 id: clock
@@ -120,97 +145,157 @@ Rectangle {
                 const now = new Date();
                 clock.text = Qt.formatTime(now, "hh:mm");
                 date.text = now.toLocaleDateString(Qt.locale(), root.say("dddd, d MMMM", "dddd, d. MMMM"));
+                const hour = now.getHours();
+                greeting.text = hour < 5 ? root.say("Still awake?", "Noch wach?") : hour < 11 ? root.say("Good morning", "Guten Morgen")
+                    : hour < 18 ? root.say("Hello", "Hallo") : root.say("Good evening", "Guten Abend");
             }
+        }
+
+        // Like the panes of the interface: what is behind it, blurred.
+        // One for each place, because a canvas does not like to change.
+        readonly property point corner: Qt.point((root.width - width * scale) / 2, (root.height - height * scale) / 2)
+        Glass {
+            visible: !root.keys
+            x: 618; y: 14
+            width: 392; height: 572
+            scene: root.scene
+            sight: root.sight
+            place: Qt.point(stage.corner.x + x * zoom, stage.corner.y + y * zoom)
+            zoom: stage.scale
+        }
+        Glass {
+            visible: root.keys
+            x: 252; y: 14
+            width: 520; height: 304
+            scene: root.scene
+            sight: root.sight
+            place: Qt.point(stage.corner.x + x * zoom, stage.corner.y + y * zoom)
+            zoom: stage.scale
+        }
+        Item {
+            id: pane
+            x: root.keys ? 252 : 618
+            y: 14
+            width: root.keys ? 520 : 392
+            height: root.keys ? 304 : 572
+        }
+
+        Row {
+            id: machine
+            visible: !root.keys
+            anchors { right: pane.right; rightMargin: 18; top: pane.top; topMargin: 18 }
+            spacing: 8
+            Key { visible: sddm.canSuspend; round: true; icon: "moon"; label: root.say("Sleep", "Schlafen"); onUsed: sddm.suspend() }
+            Key { objectName: "restart"; visible: sddm.canReboot; round: true; icon: "restart"; label: root.say("Restart", "Neu starten"); onUsed: sddm.reboot() }
+            Key { objectName: "off"; visible: sddm.canPowerOff; round: true; icon: "power"; label: root.say("Switch off", "Ausschalten"); onUsed: sddm.powerOff() }
         }
 
         Column {
             id: form
             objectName: "form"
-            x: root.keys ? (parent.width - width) / 2 : parent.width - width - 44
-            y: root.keys ? 108 : parent.height - 44 - height
-            width: 408
+            anchors.horizontalCenter: pane.horizontalCenter
+            y: root.keys ? 34 : 104
+            width: 336
             spacing: 14
-            Behavior on y { enabled: root.settled; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-            Row {
-                spacing: 10
+            // Who it is, as a picture with letters.
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !root.keys
+                width: 104; height: 104; radius: 52
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.lighter(root.accent, 1.2) }
+                    GradientStop { position: 1; color: Qt.darker(root.accent, 1.45) }
+                }
+                border { color: "#40FFFFFF"; width: 1 }
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.centerIn: parent
+                    text: person.text.split(" ").map(function(w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase()
+                    color: "#FAF9F5"
+                    font { family: "JetBrains Mono"; pixelSize: 42; weight: Font.ExtraBold; letterSpacing: -2 }
+                }
+            }
+            Column {
+                width: parent.width
+                Text {
+                    id: greeting
+                    width: parent.width
+                    visible: !root.keys
+                    horizontalAlignment: Text.AlignHCenter
+                    color: "#CDC7BB"
+                    font { family: "Inter"; pixelSize: 16; weight: Font.Medium }
+                }
+                Text {
+                    id: person
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
                     text: users.count > 0 && users.itemAt(root.user) ? users.itemAt(root.user).title : ""
                     color: "#FAF9F5"
-                    font { family: "Inter"; pixelSize: 22; weight: Font.DemiBold }
+                    font { family: "JetBrains Mono"; pixelSize: 28; weight: Font.ExtraBold; letterSpacing: -1 }
                 }
-                Key {
-                    objectName: "nextUser"
-                    visible: users.count > 1
-                    width: 150
-                    height: 44
-                    text: root.say("Somebody else", "Jemand anders")
-                    onUsed: root.user = (root.user + 1) % users.count
+            }
+            Rectangle {
+                id: field
+                width: parent.width
+                height: 58
+                radius: 20
+                color: "#66000000"
+                border.color: password.activeFocus ? root.accent : "#26FFFFFF"
+                border.width: password.activeFocus ? 2 : 1
+                transform: Translate { id: move }
+                SequentialAnimation {
+                    id: shake
+                    loops: 2
+                    NumberAnimation { target: move; property: "x"; to: 9; duration: 50 }
+                    NumberAnimation { target: move; property: "x"; to: -9; duration: 80 }
+                    NumberAnimation { target: move; property: "x"; to: 0; duration: 50 }
+                }
+                TextInput {
+                    id: password
+                    objectName: "password"
+                    anchors { left: parent.left; right: show.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
+                    // Otherwise SDDM brings up the keyboard of Qt right
+                    // away. There is one of our own, for who wants it.
+                    activeFocusOnPress: false
+                    echoMode: show.on ? TextInput.Normal : TextInput.Password
+                    passwordCharacter: "•"
+                    clip: true
+                    focus: true
+                    enabled: !root.busy
+                    color: "#FAF9F5"
+                    selectionColor: root.accent
+                    font { family: "Inter"; pixelSize: 20; weight: Font.Medium }
+                    Accessible.name: placeholder.text
+                    KeyNavigation.tab: enter
+                    Keys.onReturnPressed: root.login()
+                    Keys.onEnterPressed: root.login()
+                }
+                MouseArea { anchors.fill: password; anchors.margins: -18; onClicked: password.forceActiveFocus() }
+                Text {
+                    id: placeholder
+                    anchors { left: password.left; verticalCenter: parent.verticalCenter }
+                    visible: password.text === ""
+                    text: root.say("Password", "Passwort")
+                    color: "#CDC7BB"
+                    font { family: "Inter"; pixelSize: 17; weight: Font.Medium }
+                }
+                Item {
+                    id: show
+                    property bool on: false
+                    anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    width: 50; height: 50
+                    Image { anchors.centerIn: parent; source: show.on ? "icons/eye-off.svg" : "icons/eye.svg"; sourceSize: Qt.size(22, 22); opacity: 0.7 }
+                    MouseArea { anchors.fill: parent; onClicked: { show.on = !show.on; password.forceActiveFocus(); } }
                 }
             }
             Row {
-                spacing: 8
-                Rectangle {
-                    id: field
-                    width: 284
-                    height: 54
-                    radius: 18
-                    color: "#C0141312"
-                    border.color: password.activeFocus ? "#E8703A" : "transparent"
-                    border.width: 2
-                    transform: Translate { id: move }
-                    SequentialAnimation {
-                        id: shake
-                        loops: 2
-                        NumberAnimation { target: move; property: "x"; to: 9; duration: 50 }
-                        NumberAnimation { target: move; property: "x"; to: -9; duration: 80 }
-                        NumberAnimation { target: move; property: "x"; to: 0; duration: 50 }
-                    }
-                    TextInput {
-                        id: password
-                        objectName: "password"
-                        anchors { left: parent.left; right: show.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                        // Otherwise SDDM brings up the keyboard of Qt right
-                        // away. There is one of our own, for who wants it.
-                        activeFocusOnPress: false
-                        echoMode: show.on ? TextInput.Normal : TextInput.Password
-                        passwordCharacter: "•"
-                        clip: true
-                        focus: true
-                        enabled: !root.busy
-                        color: "#FAF9F5"
-                        selectionColor: "#E8703A"
-                        font { family: "Inter"; pixelSize: 19; weight: Font.Medium }
-                        Accessible.name: placeholder.text
-                        KeyNavigation.tab: enter
-                        Keys.onReturnPressed: root.login()
-                        Keys.onEnterPressed: root.login()
-                    }
-                    MouseArea { anchors.fill: password; anchors.margins: -14; onClicked: password.forceActiveFocus() }
-                    Text {
-                        id: placeholder
-                        anchors { left: password.left; verticalCenter: parent.verticalCenter }
-                        visible: password.text === ""
-                        text: root.say("Password", "Passwort")
-                        color: "#CDC7BB"
-                        font { family: "Inter"; pixelSize: 17; weight: Font.Medium }
-                    }
-                    Item {
-                        id: show
-                        property bool on: false
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        width: 48; height: 48
-                        Image { anchors.centerIn: parent; source: show.on ? "icons/eye-off.svg" : "icons/eye.svg"; sourceSize: Qt.size(22, 22); opacity: 0.7 }
-                        MouseArea { anchors.fill: parent; onClicked: { show.on = !show.on; password.forceActiveFocus(); } }
-                    }
-                }
+                spacing: 10
                 Key {
                     id: enter
                     objectName: "enter"
-                    width: 54; height: 54
-                    icon: "forward"
-                    label: root.say("Log in", "Anmelden")
+                    width: form.width - 68; height: 58
+                    text: root.busy ? root.say("One moment …", "Moment …") : root.say("Log in", "Anmelden")
                     strong: true
                     enabled: !root.busy
                     KeyNavigation.tab: other
@@ -218,7 +303,7 @@ Rectangle {
                 }
                 Key {
                     objectName: "keys"
-                    width: 54; height: 54
+                    width: 58; height: 58
                     icon: "keyboard"
                     label: root.say("Keyboard on the screen", "Bildschirmtastatur")
                     on: root.keys
@@ -229,37 +314,53 @@ Rectangle {
                 objectName: "message"
                 width: parent.width
                 height: Math.max(20, implicitHeight)
+                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: root.busy ? root.say("Logging in …", "Meldet an …") : root.message !== "" ? root.message
-                    : keyboard.capsLock ? root.say("Caps lock is on", "Feststelltaste ist an") : ""
-                color: root.message !== "" && !root.busy ? "#F4A08C" : "#BDB8AB"
+                text: root.message !== "" && !root.busy ? root.message : keyboard.capsLock ? root.say("Caps lock is on", "Feststelltaste ist an") : ""
+                color: root.message !== "" ? "#F4A08C" : "#CDC7BB"
                 font { family: "Inter"; pixelSize: 15; weight: Font.Medium }
             }
         }
 
-        // What starts after the password.
-        Key {
-            id: other
-            objectName: "session"
+        // What starts after the password, and for whom.
+        Row {
             visible: !root.keys
-            anchors { right: machine.left; rightMargin: 10; top: machine.top }
-            width: 250
-            text: sessions.count > 0 && sessions.itemAt(root.session) ? sessions.itemAt(root.session).title : ""
-            label: root.say("Interface: ", "Oberfläche: ") + text
-            KeyNavigation.tab: password
-            onUsed: choices.visible = !choices.visible
+            anchors { horizontalCenter: pane.horizontalCenter; bottom: pane.bottom; bottomMargin: 22 }
+            spacing: 8
+            Key {
+                id: other
+                objectName: "session"
+                width: next.visible ? 164 : 220
+                height: 46
+                small: true
+                text: sessions.count > 0 && sessions.itemAt(root.session) ? sessions.itemAt(root.session).title : ""
+                label: root.say("Interface: ", "Oberfläche: ") + text
+                KeyNavigation.tab: password
+                onUsed: choices.visible = !choices.visible
+            }
+            Key {
+                id: next
+                objectName: "nextUser"
+                visible: users.count > 1
+                width: 164
+                height: 46
+                small: true
+                text: root.say("Somebody else", "Jemand anders")
+                onUsed: { root.user = (root.user + 1) % users.count; password.text = ""; password.forceActiveFocus(); }
+            }
         }
         Rectangle {
             id: choices
             visible: false
-            anchors { top: other.bottom; topMargin: 8; right: other.right }
-            width: 280
-            height: Math.min(340, list.contentHeight + 12)
-            radius: 22
+            anchors { bottom: pane.bottom; bottomMargin: 78; horizontalCenter: pane.horizontalCenter }
+            width: 336
+            height: Math.min(300, list.contentHeight + 16)
+            radius: 24
             color: "#201E1C"
+            border { color: "#26FFFFFF"; width: 1 }
             ListView {
                 id: list
-                anchors { fill: parent; margins: 6 }
+                anchors { fill: parent; margins: 8 }
                 clip: true
                 spacing: 4
                 boundsBehavior: Flickable.StopAtBounds
@@ -277,16 +378,6 @@ Rectangle {
             }
         }
 
-        Row {
-            id: machine
-            visible: !root.keys
-            anchors { right: parent.right; rightMargin: 44; top: parent.top; topMargin: 24 }
-            spacing: 8
-            Key { visible: sddm.canSuspend; icon: "moon"; label: root.say("Sleep", "Schlafen"); onUsed: sddm.suspend() }
-            Key { objectName: "restart"; visible: sddm.canReboot; icon: "restart"; label: root.say("Restart", "Neu starten"); onUsed: sddm.reboot() }
-            Key { objectName: "off"; visible: sddm.canPowerOff; icon: "power"; label: root.say("Switch off", "Ausschalten"); onUsed: sddm.powerOff() }
-        }
-
         KeyPad {
             id: pad
             objectName: "pad"
@@ -300,8 +391,5 @@ Rectangle {
         }
     }
 
-    // Nothing glides while everything is still finding its place.
-    property bool settled: false
-    Timer { interval: 500; running: true; onTriggered: root.settled = true }
     Component.onCompleted: password.forceActiveFocus()
 }

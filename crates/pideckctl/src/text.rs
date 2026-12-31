@@ -117,6 +117,12 @@ pub fn describe(setting: &Setting) -> String {
                 say("wieder zu sehen", "shown again")
             }
         ),
+        Setting::LoginLook(look) => format!(
+            "{}: {}, {}",
+            say("Anmeldebildschirm", "Login screen"),
+            look.scene,
+            look.accent
+        ),
         Setting::Hostname(name) => format!("{} {name}", say("Rechnername", "Host name")),
         Setting::Timezone(zone) => format!("{} {zone}", say("Zeitzone", "Time zone")),
         Setting::Language(name) => format!("{} {name}", say("Sprache", "Language")),

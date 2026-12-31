@@ -38,6 +38,8 @@ public:
     Q_INVOKABLE QQuickItem *scrollArea(const QQuickItem *item) const;
     /// Whether an item is not covered by a dialog.
     Q_INVOKABLE bool reaches(const QQuickItem *item) const;
+    /// Whether an item is in something that a finger could scroll right now.
+    Q_INVOKABLE bool scrolls(const QQuickItem *item) const;
     /// Gives an item a transform of its own, or takes it away. A list of
     /// transforms cannot be changed from QML.
     Q_INVOKABLE void dress(QQuickItem *item, QObject *transform) const;

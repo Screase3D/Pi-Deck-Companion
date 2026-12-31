@@ -389,42 +389,40 @@ private Q_SLOTS:
         QTRY_VERIFY(focusOnPage());
     }
 
-    void levelsOfTheClock()
+    void theClockIsChanged()
     {
         open("clock");
         QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
-        QCOMPARE(page()->property("runs").toString(), u"usual"_s);
         auto *change = below(page(), "change");
         QVERIFY(!change->isVisible());
-        QMetaObject::invokeMethod(below(page(), "level-faster"), "picked");
+        const auto mv = [this] { return page()->property("millivolts").toInt(); };
+        // The voltage follows until somebody else decides about it.
+        QMetaObject::invokeMethod(page(), "clock", Q_ARG(int, 2800));
+        QCOMPARE(mv(), 20);
+        QMetaObject::invokeMethod(page(), "clock", Q_ARG(int, 3000));
+        QCOMPARE(mv(), 50);
         QTRY_VERIFY(change->isVisible());
-        // Only the clock changes, and it asks first.
-        QVariant config;
-        QMetaObject::invokeMethod(page(), "configOf", Q_RETURN_ARG(QVariant, config), Q_ARG(QVariant, page()->property("target")));
-        QCOMPARE(config.toMap().value(u"arm-mhz"_s).toInt(), 2800);
+        // It asks first.
         QMetaObject::invokeMethod(change, "clicked");
         auto *box = item("confirm");
         QTRY_VERIFY(box->property("shown").toBool());
         key(Qt::Key_Escape);
         QTRY_VERIFY(!box->property("shown").toBool());
+        QMetaObject::invokeMethod(below(page(), "undo"), "clicked");
+        QCOMPARE(page()->property("arm").toInt(), 2400);
+        QCOMPARE(mv(), 0);
+        QTRY_VERIFY(!change->isVisible());
 
         QSignalSpy finished(Speed::create(nullptr, nullptr), &Speed::finished);
         QMetaObject::invokeMethod(below(page(), "measure"), "clicked");
         QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 10000);
         QCOMPARE(finished.first().first().toMap().value(u"arm_mhz"_s).toInt(), 2400);
-        // The way back from one's own values leads to the levels first.
-        QMetaObject::invokeMethod(below(page(), "level-own"), "picked");
-        QTRY_VERIFY(page()->property("own").toBool());
-        key(Qt::Key_Escape);
-        QVERIFY(!page()->property("own").toBool());
-        QCOMPARE(route(), u"clock"_s);
     }
 
     void everyQuickTapCounts()
     {
         open("clock");
         QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
-        page()->setProperty("own", true);
         QTest::qWait(400);
         const int before = page()->property("arm").toInt();
         const QPoint plus = middle(below(page(), "more"));
@@ -790,7 +788,6 @@ private Q_SLOTS:
     void whatIsCoveredCannotBeTouched()
     {
         open("clock");
-        page()->setProperty("own", true);
         QTest::qWait(400);
         const auto arm = [this] { return page()->property("arm").toInt(); };
         const int before = arm();
@@ -1034,6 +1031,43 @@ private Q_SLOTS:
         QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"ask"_s);
         mind->clear();
         prefs->setProperty("mindModel", QString());
+    }
+
+    /// Cheap touchscreens report a finger that rolls and one that stays.
+    void aFingerIsNotAMouse()
+    {
+        static auto *screen = QTest::createTouchDevice();
+        const auto touch = [this](QPoint at, QPoint drift, int held) {
+            QTest::touchEvent(m_window, screen).press(0, at, m_window);
+            QTest::qWait(held / 2);
+            QTest::touchEvent(m_window, screen).move(0, at + drift, m_window);
+            QTest::qWait(held / 2);
+            QTest::touchEvent(m_window, screen).release(0, at + drift, m_window);
+            QTest::qWait(400);
+        };
+        const QPoint start = middle(below(m_window->contentItem(), "tab-start"));
+        const QPoint system = middle(below(m_window->contentItem(), "tab-system"));
+        open("start");
+        QTest::qWait(400);
+        touch(system, {18, 12}, 60);
+        QCOMPARE(route(), u"system"_s);
+        touch(start, {0, 0}, 1200);
+        QCOMPARE(route(), u"start"_s);
+        // At the very edge and between two signs.
+        touch({3, system.y()}, {0, 0}, 40);
+        QCOMPARE(route(), u"system"_s);
+        // Sliding away takes it back.
+        touch(start, {200, 0}, 60);
+        QCOMPARE(route(), u"system"_s);
+        // In a list it scrolls.
+        open("settings");
+        QTest::qWait(400);
+        const QString group = page()->property("group").toString();
+        auto *list = below(page(), "groups");
+        QVERIFY(list);
+        touch(list->mapToScene(QPointF(100, 400)).toPoint(), {0, -120}, 120);
+        QCOMPARE(page()->property("group").toString(), group);
+        open("start");
     }
 
     void aPageComesOutOfItsTile()

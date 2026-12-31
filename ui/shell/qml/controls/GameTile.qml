@@ -108,6 +108,7 @@ Item {
             if (again)
                 tile.started();
         }
+        holds: true
         onLongPressed: if (reached) tile.held()
     }
 }

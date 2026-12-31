@@ -38,6 +38,7 @@ set(qml_files
     qml/controls/FooterBar.qml
     qml/controls/FormBox.qml
     qml/controls/GameTile.qml
+    qml/controls/Glass.qml
     qml/controls/Glyph.qml
     qml/controls/HeaderBar.qml
     qml/controls/Heading.qml
@@ -69,8 +70,8 @@ set(qml_files
     qml/controls/PowerMenu.qml
     qml/controls/ProfilePicker.qml
     qml/controls/ProgramIcon.qml
-    qml/controls/LevelCard.qml
-    qml/controls/SpeedRow.qml
+    qml/controls/FlipChip.qml
+    qml/controls/ResultTile.qml
     qml/controls/MindHands.qml
     qml/controls/Curtain.qml
     qml/controls/ModelCard.qml
@@ -110,6 +111,7 @@ set(qml_files
     qml/controls/TimerRow.qml
     qml/controls/TodayBox.qml
     qml/controls/TodayCard.qml
+    qml/controls/TuneRow.qml
     qml/controls/RegionRows.qml
     qml/controls/RestClock.qml
     qml/controls/WeatherIcon.qml

@@ -1,7 +1,8 @@
 import QtQuick
 import PiDeck
 
-// The time in the dark while nobody uses the deck. It wanders a bit, so that
+// The time while nobody uses the deck, in the dark or in front of the blurred
+// background. It wanders a bit, so that
 // nothing burns into the screen.
 Item {
     id: rest
@@ -17,12 +18,19 @@ Item {
     Behavior on opacity { NumberAnimation { duration: rest.shown ? 3 * Theme.slow : Theme.quick } }
     Timer { interval: 1000; repeat: true; running: rest.shown; triggeredOnStart: true; onTriggered: if (new Date().getMinutes() !== rest.now.getMinutes() || !rest.visible) rest.now = new Date() }
 
+    readonly property bool pictured: Prefs.restGround === "picture" && Prefs.restTone !== "red"
     Rectangle { anchors.fill: parent; color: "black" }
+    Loader {
+        anchors.fill: parent
+        active: rest.visible && rest.pictured
+        sourceComponent: Ground { dark: true; opacity: Prefs.restGlow / 100 }
+    }
     Loader {
         anchors.fill: parent
         active: rest.visible
         sourceComponent: ClockFace {
             kind: Prefs.restStyle
+            pictured: rest.pictured
             now: rest.now
             tone: rest.tones[Prefs.restTone] ?? rest.tones.accent
             opacity: Prefs.restGlow / 100

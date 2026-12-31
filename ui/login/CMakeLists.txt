@@ -4,11 +4,12 @@
 set(theme "${CMAKE_CURRENT_BINARY_DIR}/pideck")
 file(GLOB parts CONFIGURE_DEPENDS *.qml)
 set(shell "${CMAKE_CURRENT_SOURCE_DIR}/../shell")
-file(COPY ${parts} metadata.desktop theme.conf icons DESTINATION "${theme}")
+file(COPY ${parts} metadata.desktop theme.conf icons scenes DESTINATION "${theme}")
 file(COPY "${shell}/fonts/Inter-Medium.ttf" "${shell}/fonts/Inter-SemiBold.ttf"
     "${shell}/fonts/JetBrainsMono-Bold.ttf" "${shell}/fonts/JetBrainsMono-ExtraBold.ttf"
     DESTINATION "${theme}/fonts")
-configure_file(background.jpg "${theme}/background.jpg" COPYONLY)
+# Written by the daemon, see `LoginLook` in pideck-core.
+file(CREATE_LINK /etc/xdg/pideck/login.conf "${theme}/theme.conf.user" SYMBOLIC)
 # Changes count without running CMake by hand.
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${parts} metadata.desktop theme.conf)
 install(DIRECTORY "${theme}" DESTINATION "${CMAKE_INSTALL_DATADIR}/sddm/themes")

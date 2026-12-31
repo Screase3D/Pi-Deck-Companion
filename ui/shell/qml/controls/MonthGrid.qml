@@ -32,7 +32,7 @@ Item {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             text: Qt.locale().standaloneMonthName(month.shown.getMonth()) + " " + month.shown.getFullYear()
             font.pixelSize: 19
-            Tap { margin: 8; onHit: month.shown = month.today }
+            Tap { around: 8; onHit: month.shown = month.today }
         }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }

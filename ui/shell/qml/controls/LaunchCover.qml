@@ -61,25 +61,37 @@ Item {
         }
     }
     MouseArea { anchors.fill: parent; enabled: cover.shown; onClicked: cover.close() }
+    // In the colour of the icon, like its tile.
     Rectangle {
-        readonly property color tone: Theme.tone(cover.program.name ?? "")
+        id: ground
+        readonly property color tone: Theme.shade(cover.program, "")
         readonly property real far: Math.hypot(Math.max(cover.spot.x, cover.width - cover.spot.x), Math.max(cover.spot.y, cover.height - cover.spot.y))
         width: 2 * far * cover.reach
         height: width
         radius: cover.reach < 1 ? width / 2 : 0
         x: cover.spot.x - width / 2
         y: cover.spot.y - height / 2
-        color: Qt.tint(Theme.night.ground, Qt.rgba(tone.r, tone.g, tone.b, 0.55))
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.tint(Theme.night.ground, Qt.rgba(ground.tone.r, ground.tone.g, ground.tone.b, 0.85)) }
+            GradientStop { position: 1; color: Qt.tint(Theme.night.ground, Qt.rgba(ground.tone.r, ground.tone.g, ground.tone.b, 0.25)) }
+        }
     }
     Column {
         anchors.centerIn: parent
         spacing: 26
         scale: Theme.lively ? 0.4 + 0.6 * cover.arrival : 0.92 + 0.08 * cover.opacity
         opacity: Math.min(1, 1.6 * cover.arrival)
-        ProgramIcon {
+        Glass {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 128; height: 128
-            program: cover.program
+            width: 176; height: 176
+            radius: 44
+            tone: ground.tone
+            shine: 0.4
+            ProgramIcon {
+                anchors.centerIn: parent
+                width: 104; height: 104
+                program: cover.program
+            }
         }
         DeckText {
             anchors.horizontalCenter: parent.horizontalCenter

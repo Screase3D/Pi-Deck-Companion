@@ -7,6 +7,7 @@
 #include <QQuickItem>
 #include <QQuickView>
 #include <QStandardItemModel>
+#include <QSettings>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -118,7 +119,16 @@ private Q_SLOTS:
     void initTestCase()
     {
         QLocale::setDefault(QLocale(qEnvironmentVariable("PIDECK_LOGIN_LANGUAGE", u"en_US"_s)));
-        m_config.insert(u"background"_s, u"background.jpg"_s);
+        const QSettings theme(QStringLiteral(LOGIN_THEME "/theme.conf"), QSettings::IniFormat);
+        const auto keys = theme.allKeys();
+        for (const auto &key : keys) {
+            m_config.insert(key, theme.value(key));
+        }
+        const auto wanted = qEnvironmentVariable("PIDECK_LOGIN_LOOK").split(u' ', Qt::SkipEmptyParts);
+        if (wanted.size() == 2) {
+            m_config.insert(u"scene"_s, wanted[0]);
+            m_config.insert(u"accent"_s, wanted[1]);
+        }
         m_keyboard.insert(u"capsLock"_s, false);
         auto *context = m_view.rootContext();
         context->setContextProperty(u"sddm"_s, &m_greeter);
@@ -133,7 +143,7 @@ private Q_SLOTS:
         QCOMPARE(m_view.status(), QQuickView::Ready);
         // Everything is in its place before anybody sees it.
         QVERIFY(!item("pad")->property("visible").toBool());
-        QCOMPARE(item("form")->y() + item("form")->height(), 556.0);
+        QVERIFY(item("form")->y() + item("form")->height() < item("session")->parentItem()->y());
         m_view.show();
         m_view.requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(&m_view));
@@ -145,6 +155,16 @@ private Q_SLOTS:
         m_greeter.done.clear();
     }
     void cleanup() { picture(QTest::currentTestFunction()); }
+
+    void everyPictureIsThere()
+    {
+        const auto days = m_config.value(u"days"_s).toString().split(u' ');
+        QVERIFY(days.size() > 5);
+        const QDir scenes(QStringLiteral(LOGIN_THEME "/scenes"));
+        for (const auto &name : days) {
+            QVERIFY2(scenes.exists(name + u".jpg"_s) && scenes.exists(name + u"-calm.jpg"_s), qPrintable(name));
+        }
+    }
 
     void aPasswordIsEnough()
     {

@@ -808,6 +808,20 @@ Window {
         // Own pictures lie under a dark veil.
         value: ground.there && (ground.picture.bright ?? false) !== Theme.bright
     }
+    // The login screen runs before anybody is there, so the daemon has to
+    // tell it what it looks like here. Not with every click on a picture.
+    property bool tellsLogin: !Session.simulated
+    readonly property string loginScene: Scenes.login(Prefs.lockBackground !== "" ? Prefs.lockBackground : Prefs.background)
+    readonly property string loginAccent: String(Theme.chosen.color)
+    Timer {
+        interval: 4000
+        running: {
+            const now = Daemon.settings.config?.login;
+            return window.tellsLogin && Prefs.loginFollows && now !== undefined
+                && (now.scene !== window.loginScene || now.accent.toLowerCase() !== window.loginAccent.toLowerCase());
+        }
+        onTriggered: Daemon.change("login-look", { scene: window.loginScene, accent: window.loginAccent })
+    }
     readonly property bool wantsBright: Prefs.look === "bright" || Prefs.look === "day" && window.byDay
     Component.onCompleted: {
         Theme.bright = wantsBright;

@@ -228,7 +228,7 @@ Item {
             WeatherIcon { anchors.verticalCenter: parent.verticalCenter; visible: Weather.now.temp !== undefined; code: Weather.now.code ?? 0; day: Weather.now.day ?? true; size: 26; tone: Theme.accent }
             DeckText { anchors.baseline: hour.baseline; visible: Weather.now.temp !== undefined; text: Math.round(Weather.now.temp ?? 0) + "°"; font.pixelSize: 17; font.weight: Font.DemiBold }
             // Not also the ground below, which closes the menu.
-            Tap { margin: 6; onHit: watch.lead() }
+            Tap { around: 6; onHit: watch.lead() }
         }
         MouseArea { anchors.fill: watch; anchors.margins: -6; z: -1 }
         Row {

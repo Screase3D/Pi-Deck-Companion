@@ -12,13 +12,14 @@ The start page puts its text on the left, up to about 430, a card from 700 and
 import math
 import pathlib
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parents[2] / "ui/shell/images"
-LOGIN = OUT.parents[1] / "login/background.jpg"
+LOGIN = OUT.parents[1] / "login/scenes"
 W, H = 1024, 410
 SCALE = 1.5
 
@@ -631,10 +632,247 @@ def antenna():
     return defs, back, [("waves", 430, -44, 260, 248, waves), ("trees", -40, 272, 1104, 150, front)]
 
 
+# ------------------------------------------------- scenes with depth
+# Drawn for 3.0: soft light, haze between the layers and glass instead of
+# plain shapes.
+
+
+def blur(name, amount):
+    return (f'<filter id="{name}" x="-60%" y="-60%" width="220%" height="220%">'
+            f'<feGaussianBlur stdDeviation="{amount}"/></filter>')
+
+
+def glow(name, colour, strength=1.0):
+    return (f'<radialGradient id="{name}"><stop offset="0" stop-color="{colour}" stop-opacity="{strength}"/>'
+            f'<stop offset="0.45" stop-color="{colour}" stop-opacity="{strength * 0.42:.2f}"/>'
+            f'<stop offset="1" stop-color="{colour}" stop-opacity="0"/></radialGradient>')
+
+
+def wave(y, high, long, shift, x0=-60, x1=W + 60, second=0.35):
+    """Points of a calm line, for `smooth`."""
+    return [(x, y + high * math.sin((x + shift) / long) + second * high * math.sin((x * 1.9 - shift) / long + 1.3))
+            for x in range(x0, x1 + 40, 40)]
+
+
+def glass():
+    defs = grad("sky", (0, "#121A2E"), (0.55, "#27264A"), (1, "#4A2740"), x2=0.4)
+    defs += glow("ember", "#F2703C") + glow("rose", "#D8477E", 0.9) + glow("blue", "#3E7BE0", 0.9) + glow("gold", "#F7B45E")
+    defs += grad("pane", (0, "#FFFFFF", 0.40), (0.4, "#FFFFFF", 0.12), (1, "#FFFFFF", 0.05), x2=0.6)
+    defs += grad("edge", (0, "#FFFFFF", 0.95), (0.5, "#FFFFFF", 0.25), (1, "#FFFFFF", 0.05))
+    defs += blur("soft", 16) + blur("shade", 14)
+
+    def lights(dx=0, dy=0, more=1.0):
+        out = ""
+        for x, y, r, c in [(500, 250, 250, "ember"), (690, 90, 230, "rose"), (330, 80, 240, "blue"), (610, 330, 170, "gold"), (930, 300, 240, "blue"), (120, 330, 220, "rose")]:
+            out += circle(x + dx, y + dy, r * more, f"url(#{c})", opacity=0.8)
+        return out
+
+    # The two strokes of the logo, as slabs that lean by twenty degrees.
+    def slab(x, y, w, h, r=26):
+        lean = h * math.tan(math.radians(20))
+        a, b, c, d = (x + lean, y), (x + lean + w, y), (x + w, y + h), (x, y + h)
+        points = [a, b, c, d]
+        out = ""
+        for i, q in enumerate(points):
+            before, after = points[i - 1], points[(i + 1) % 4]
+            def near(to):
+                length = math.hypot(to[0] - q[0], to[1] - q[1])
+                k = min(r, length / 2) / length
+                return q[0] + (to[0] - q[0]) * k, q[1] + (to[1] - q[1]) * k
+            one, two = near(before), near(after)
+            out += f"{'L' if out else 'M'}{one[0]:.1f} {one[1]:.1f}Q{q[0]:.1f} {q[1]:.1f} {two[0]:.1f} {two[1]:.1f}"
+        return out + "Z"
+
+    base = rect(0, 0, W, H, "url(#sky)")
+    back = base + lights()
+    for k, (x, y, w, h) in enumerate([(742, -60, 60, 300), (842, 150, 44, 300), (232, 170, 52, 330)]):
+        back += path(slab(x, y, w, h, 18), "url(#pane)", opacity=0.4)
+    front = ""
+    for k, (x, y, w, h) in enumerate([(400, 52, 92, 300), (522, 52, 92, 300)]):
+        shape = slab(x, y, w, h)
+        defs += f'<clipPath id="in{k}"><path d="{shape}"/></clipPath>'
+        front += path(slab(x + 10, y + 20, w, h), "#05060C", opacity=0.55, filter="url(#shade)")
+        # Glass bends the light: the same lights, larger and moved.
+        front += f'<g clip-path="url(#in{k})">{base}{lights(-46 + 30 * k, -30, 1.35)}' + rect(0, 0, W, H, "#FFFFFF", opacity=0.05) + "</g>"
+        front += path(shape, "url(#pane)")
+        front += path(shape, "none", stroke="url(#edge)", stroke_width=1.6)
+    return defs, back + front, []
+
+
+def silk():
+    defs = grad("sky", (0, "#1A1230"), (1, "#3A1D44"))
+    defs += blur("fold", 13)
+    tones = [("#33204F", "#22163A"), ("#5A2A5E", "#331C48"), ("#8E3A5F", "#4C2350"), ("#C6524F", "#6E2C50"),
+             ("#EC7B4B", "#9A3B4C"), ("#F8AE6A", "#C85A47"), ("#FBD6A0", "#E58A55")]
+    back = rect(0, 0, W, H, "url(#sky)")
+    last = ""
+    for i, (light, dark) in enumerate(tones):
+        defs += grad(f"s{i}", (0, light), (0.55, dark), x2=0.25)
+        y = 70 + i * 46 + i * i * 1.2
+        line = wave(y, 34 - i * 1.5, 150 + i * 14, 90 * i + 40, second=0.42)
+        sheet = path(smooth(line, H + 30), "#0B0616", opacity=0.55, filter="url(#fold)", transform="translate(0 -9)")
+        sheet += path(smooth(line, H + 30), f"url(#s{i})") + path(smooth(line), "none", stroke=light, stroke_width=1.4, opacity=0.8)
+        if i == len(tones) - 1:
+            last = sheet
+        else:
+            back += sheet
+    return defs, back, [("fold", -40, 300, 1104, 130, f'<g transform="translate(0 -300)">{last}</g>')]
+
+
+def fjord():
+    rnd = random.Random(21)
+    defs = grad("sky", (0, "#0B1A26"), (0.45, "#1F4B57"), (0.8, "#5FA39E"), (1, "#BFE3D2"))
+    defs += glow("moon", "#EAFBEF", 0.75) + blur("fog", 12) + blur("far", 1.2)
+    defs += grad("lake", (0, "#6FB0A8"), (0.35, "#2C6169"), (1, "#0E2733"))
+    back = rect(0, 0, W, 300, "url(#sky)")
+    for _ in range(60):
+        back += circle(rnd.uniform(0, W), rnd.uniform(0, 110), rnd.choice([0.6, 0.8, 1.2]), "#E6F6EE", opacity=f"{rnd.uniform(0.25, 0.9):.2f}")
+    back += circle(556, 118, 150, "url(#moon)") + circle(556, 118, 40, "#F4FBEE")
+    for i, (y, rough, fill, step) in enumerate([(196, 74, "#4C8A8B", 88), (222, 74, "#2F666D", 104), (246, 60, "#1D4752", 92)]):
+        back += poly(closed(ridge(rnd, y, rough, step), 292), fill, filter="url(#far)" if i == 0 else "")
+        back += rect(-40, y + 20, W + 80, 46, "#BFE3D2", opacity=0.20 - 0.04 * i, filter="url(#fog)")
+    back += rect(0, 290, W, 130, "url(#lake)")
+    back += path("M534 291L578 291L600 410L512 410Z", "#EAFBEF", opacity=0.16, filter="url(#fog)")
+    for i in range(34):
+        y = 294 + i * 3.4
+        w = rnd.uniform(14, 60) * (0.6 + i / 40)
+        back += rect(556 - w / 2 + rnd.uniform(-10, 10), y, w, 1.3, "#EAFBEF", opacity=f"{rnd.uniform(0.15, 0.55):.2f}", rx=0.6)
+    shore = path(smooth([(0, 70), (170, 44), (330, 84), (520, 104), (760, 92), (940, 46), (1104, 60)], 170), "#08161E")
+    for x in [16, 40, 66, 96, 128, 160, 196, 880, 912, 948, 984, 1016, 1050, 1084]:
+        shore += pine(x, 74 + rnd.uniform(-8, 6), rnd.uniform(54, 100), "#08161E")
+    return defs, back, [("shore", -40, 262, 1104, 160, shore)]
+
+
+def orbit():
+    rnd = random.Random(8)
+    defs = grad("sky", (0, "#0C0A1C"), (0.6, "#1D1440"), (1, "#3C1E5C"), x2=0.35)
+    defs += glow("halo", "#9C7BF2", 0.75) + glow("dust", "#C255A8", 0.55) + glow("cold", "#3E66D8", 0.5)
+    defs += ('<radialGradient id="ball" cx="0.32" cy="0.28" r="0.85"><stop offset="0" stop-color="#F6D9C4"/><stop offset="0.3" stop-color="#C88BC8"/>'
+             '<stop offset="0.65" stop-color="#5B3A9A"/><stop offset="1" stop-color="#150D30"/></radialGradient>')
+    defs += grad("ring", (0, "#F6D9C4", 0.05), (0.3, "#F6D9C4", 0.9), (0.7, "#AE97F5", 0.75), (1, "#AE97F5", 0.05), x2=1, y2=0)
+    defs += blur("mist", 20) + blur("bit", 0.5)
+    back = rect(0, 0, W, H, "url(#sky)")
+    back += circle(250, 330, 260, "url(#dust)") + circle(840, 60, 280, "url(#cold)")
+    for _ in range(230):
+        back += circle(rnd.uniform(0, W), rnd.uniform(0, H), rnd.choice([0.5, 0.7, 0.7, 1, 1.5]), rnd.choice(["#FFFFFF", "#DCD2FF", "#FFE3CC"]), opacity=f"{rnd.uniform(0.2, 1):.2f}")
+    back += circle(556, 172, 190, "url(#halo)")
+
+    def ring(front):
+        out = ""
+        for rx, w, o in [(176, 9, 0.9), (160, 5, 0.55), (194, 3, 0.5)]:
+            sweep = f"M{-rx} 0A{rx} {rx * 0.26:.1f} 0 0 {0 if front else 1} {rx} 0"
+            out += path(sweep, "none", stroke="url(#ring)", stroke_width=w, opacity=o)
+        return f'<g transform="translate(556 172) rotate(-18)">{out}</g>'
+
+    back += ring(False) + circle(556, 172, 92, "url(#ball)")
+    defs += '<clipPath id="planet"><circle cx="556" cy="172" r="92"/></clipPath>'
+    bands = ""
+    for y, h, c in [(120, 9, "#FFE9D6"), (142, 14, "#8F5CB8"), (170, 8, "#FFD9C9"), (190, 18, "#47307F"), (222, 10, "#B98AD9")]:
+        bands += rect(440, y, 240, h, c, opacity=0.22, filter="url(#bit)")
+    back += f'<g clip-path="url(#planet)"><g transform="rotate(-18 556 172)">{bands}</g></g>' + ring(True)
+    moon = circle(24, 24, 15, "#E9DDF5") + circle(20, 21, 3.4, "#B7A4CF") + circle(29, 28, 2.4, "#B7A4CF") + circle(27, 17, 1.7, "#B7A4CF")
+    moon += path("M24 9A15 15 0 0 1 24 39A20 20 0 0 0 24 9Z", "#1D1440", opacity=0.55)
+    return defs, back, [("moon", 422, 74, 48, 48, moon)]
+
+
+def rain():
+    rnd = random.Random(33)
+    defs = grad("sky", (0, "#11131F"), (0.6, "#2A1B33"), (1, "#40212F"))
+    defs += blur("b1", 9) + blur("b2", 4) + blur("b3", 1.6)
+    defs += ('<radialGradient id="drop" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.14"/>'
+             '<stop offset="1" stop-color="#000000" stop-opacity="0.35"/></radialGradient>')
+    tones = ["#EC84AC", "#F2703C", "#F7B45E", "#6DB1EC", "#AE97F5", "#EC84AC", "#F2603C"]
+    back = rect(0, 0, W, H, "url(#sky)")
+    # Lamps of a street, out of focus.
+    for r0, r1, count, name, o0, o1 in [(34, 62, 20, "b1", 0.25, 0.5), (16, 34, 34, "b2", 0.3, 0.65), (7, 15, 40, "b3", 0.4, 0.8)]:
+        for _ in range(count):
+            y = rnd.gauss(230, 62)
+            back += circle(rnd.uniform(-20, W + 20), y, rnd.uniform(r0, r1), rnd.choice(tones), opacity=f"{rnd.uniform(o0, o1) * 0.7:.2f}", filter=f"url(#{name})")
+    back += rect(0, 0, W, H, "#0C0D16", opacity=0.22)
+    # Water on the window in front of it.
+    for _ in range(330):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        r = rnd.choice([1.2, 1.6, 2, 2.6, 3.4, 4.6])
+        back += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r:.1f}" ry="{r * rnd.uniform(1.05, 1.35):.1f}" fill="url(#drop)"/>'
+    for _ in range(12):
+        x, y, long = rnd.uniform(20, W - 20), rnd.uniform(-40, 220), rnd.uniform(60, 190)
+        back += path(f"M{x:.1f} {y:.1f}q{rnd.uniform(-5, 5):.1f} {long / 2:.1f} {rnd.uniform(-3, 3):.1f} {long:.1f}", "none", stroke="#FFFFFF", stroke_width=2.2, opacity=0.10, stroke_linecap="round")
+        back += f'<ellipse cx="{x:.1f}" cy="{y + long:.1f}" rx="5" ry="7.5" fill="url(#drop)"/>'
+    return defs, back, []
+
+
+def forest():
+    rnd = random.Random(17)
+    defs = grad("sky", (0, "#F3E7B3"), (0.5, "#A9C47F"), (1, "#3F6B4B"))
+    defs += glow("sun", "#FFF6CF", 1) + blur("fog", 14) + blur("ray", 5)
+    defs += grad("beam", (0, "#FFF6CF", 0.55), (1, "#FFF6CF", 0))
+    back = rect(0, 0, W, H, "url(#sky)") + circle(566, 66, 230, "url(#sun)")
+    layers = [("#8FB277", 300, 120, 190, 32, 0.34), ("#5F8B60", 330, 150, 230, 40, 0.28), ("#38644B", 362, 180, 280, 54, 0.2), ("#1D4436", 400, 210, 330, 70, 0)]
+    for i, (fill, foot, low, high, step, haze) in enumerate(layers):
+        x = -30 + rnd.uniform(0, 20)
+        while x < W + 60:
+            # A clearing in the middle, where the sun is.
+            gap = max(0.42, min(1, abs(x - 560) / (150 + 40 * i)))
+            back += pine(x, foot, rnd.uniform(low, high) * (gap if i else 1), fill)
+            x += step * rnd.uniform(0.6, 1.3)
+        back += rect(-20, foot - 40, W + 40, 60, fill)
+        if haze:
+            back += rect(-40, foot - 90, W + 80, 80, "#F3F0C8", opacity=haze, filter="url(#fog)")
+        if i == 1:
+            for a in [-34, -20, -6, 9, 23, 37]:
+                back += path("M-9 0L9 0L34 380L-34 380Z", "url(#beam)", opacity=0.55, filter="url(#ray)", transform=f"translate(566 40) rotate({a})")
+    ground = path(smooth([(0, 52), (200, 30), (420, 58), (620, 66), (820, 40), (1104, 54)], 150), "#0F2B24")
+    for x in range(8, 1104, 23):
+        h = rnd.uniform(14, 34)
+        ground += path(f"M{x} 60q{rnd.uniform(-10, 10):.1f} {-h / 2:.1f} {rnd.uniform(-14, 14):.1f} {-h:.1f}", "none", stroke="#0F2B24", stroke_width=3, stroke_linecap="round")
+    return defs, back, [("ground", -40, 318, 1104, 110, ground)]
+
+
+def clouds():
+    defs = grad("sky", (0, "#8FC3E8"), (0.5, "#CFE4EC"), (1, "#FBE3CF"))
+    defs += glow("sun", "#FFF3D6", 1) + blur("shade", 9)
+    defs += grad("puff", (0, "#FFFFFF"), (1, "#E3EAF1")) + grad("warm", (0, "#FFF7EC"), (1, "#F6D3BC")) + grad("cool", (0, "#EAF3F9"), (1, "#BFD6E6"))
+
+    def cloud(x, y, k, fill, shade="#5E8FB4"):
+        parts = [(0, 0, 44), (46, -24, 52), (104, -30, 60), (160, -10, 48), (204, 8, 34)]
+        shape = "".join(circle(px, py, r, "{f}") for px, py, r in parts) + rect(-44, 0, 282, 42, "{f}", rx=21)
+        out = f'<g transform="translate({x} {y}) scale({k})">'
+        out += f'<g opacity="0.35" filter="url(#shade)" transform="translate(6 16)">{shape.replace("{f}", shade)}</g>'
+        return out + shape.replace("{f}", f"url(#{fill})") + "</g>"
+
+    back = rect(0, 0, W, H, "url(#sky)") + circle(556, 120, 210, "url(#sun)") + circle(556, 120, 50, "#FFFBEF")
+    for one in [(210, 96, 0.55, "cool"), (820, 84, 0.7, "cool"), (640, 178, 0.6, "puff"), (380, 210, 0.8, "puff"), (60, 220, 0.95, "cool"), (840, 244, 1.05, "puff")]:
+        back += cloud(*one)
+    front = ""
+    for x, y, k, fill in [(-10, 96, 1.0, "warm"), (250, 118, 1.15, "puff"), (520, 104, 1.05, "warm"), (790, 112, 1.2, "puff"), (1010, 92, 1, "warm")]:
+        front += cloud(x, y, k, fill, "#8C9DB8")
+    front += rect(0, 128, 1104, 60, "url(#warm)")
+    return defs, back, [("near", -40, 270, 1104, 160, front)]
+
+
+def paper():
+    defs = grad("sky", (0, "#FBF3E4"), (1, "#F6DCC0"))
+    defs += blur("shade", 8)
+    back = rect(0, 0, W, H, "url(#sky)")
+    for r, c in [(150, "#F9E2C2"), (112, "#F7CFA2"), (74, "#F2A673")]:
+        back += circle(560, 156, r, "#8A5A3A", opacity=0.22, filter="url(#shade)", transform="translate(3 7)") + circle(560, 156, r, c)
+    last = ""
+    for i, (y, high, long, shift, fill) in enumerate([(196, 30, 120, 10, "#E9C9A6"), (232, 34, 150, 220, "#D99B78"), (270, 26, 132, 420, "#B9785F"), (306, 26, 168, 90, "#7E9C8B"), (342, 18, 190, 300, "#4F7A72")]):
+        line = wave(y, high, long, shift)
+        sheet = path(smooth(line, H + 30), "#4A2E1E", opacity=0.38, filter="url(#shade)", transform="translate(0 -7)") + path(smooth(line, H + 30), fill)
+        sheet += path(smooth(line), "none", stroke="#FFFFFF", stroke_width=1.2, opacity=0.35)
+        if i == 4:
+            last = sheet
+        else:
+            back += sheet
+    return defs, back, [("near", -40, 300, 1104, 130, f'<g transform="translate(0 -300)">{last}</g>')]
+
+
 SCENES = {
     "mountains": mountains, "city": city, "desert": desert, "space": space, "aurora": aurora, "board": board,
     "slashes": slashes, "grid": grid, "desk": desk, "lighthouse": lighthouse, "balloons": balloons, "plan": plan,
-    "antenna": antenna,
+    "antenna": antenna, "glass": glass, "silk": silk, "fjord": fjord, "orbit": orbit, "rain": rain, "forest": forest,
+    "clouds": clouds, "paper": paper,
 }
 
 
@@ -652,9 +890,22 @@ def calm(png, name):
     subprocess.run(["convert", png, "-resize", "384x", "-blur", "0x11", "-strip", "-quality", "92", OUT / f"{name}-calm.jpg"], check=True)
 
 
+def for_login(png, name):
+    """The login screen shows the same without anything moving."""
+    LOGIN.mkdir(exist_ok=True)
+    subprocess.run(["convert", png, "-strip", "-quality", "82", LOGIN / f"{name}.jpg"], check=True)
+    shutil.copy(OUT / f"{name}-calm.jpg", LOGIN / f"{name}-calm.jpg")
+
+
 def main():
-    # The sea was drawn on its own, only its blurred copy is made here.
+    # The sea was drawn on its own, only its copies are made here.
     calm(OUT / "sea.jpg", "sea")
+    sea = ["convert", OUT / "sea.jpg", "-resize", "1536x615!"]
+    for part, x, y, w, h in [("boat", 464, 60.7, 189.3, 204), ("waves", -40, 277.3, 1104, 132.7)]:
+        sea += ["(", OUT / f"sea-{part}.png", "-resize", f"{w * SCALE:.0f}x{h * SCALE:.0f}!", ")", "-geometry", f"{x * SCALE:+.0f}{y * SCALE:+.0f}", "-composite"]
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(sea + [f"{tmp}/sea.png"], check=True)
+        for_login(f"{tmp}/sea.png", "sea")
     wanted = sys.argv[1:] or list(SCENES)
     with tempfile.TemporaryDirectory() as tmp:
         for name in wanted:
@@ -673,9 +924,7 @@ def main():
             render(svg(W, H, defs, whole), png)
             subprocess.run(["convert", png, "-resize", "320x", "-quality", "86", OUT / f"{name}-small.jpg"], check=True)
             calm(png, name)
-            if name == "slashes":
-                # The login screen shows it without anything moving.
-                subprocess.run(["convert", png, "-quality", "88", LOGIN], check=True)
+            for_login(png, name)
             if pathlib.Path("/tmp/scenes").is_dir():
                 subprocess.run(["convert", png, f"/tmp/scenes/{name}.png"], check=True)
 

@@ -41,7 +41,7 @@ Row {
                 font.letterSpacing: entry.active ? -1 : 0
             }
             Rectangle { anchors { left: label.right; leftMargin: 3; top: label.top; topMargin: 2 } width: 8; height: 8; radius: 4; color: Theme.accent; visible: !entry.active && (entry.modelData.mark ?? false) }
-            Tap { enabled: !entry.active; margin: 10; onHit: pivot.opened(entry.modelData.id) }
+            Tap { enabled: !entry.active; around: 10; onHit: pivot.opened(entry.modelData.id) }
         }
     }
 }

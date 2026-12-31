@@ -23,6 +23,10 @@ class Daemon : public QObject
     /// False until the first answer or failure, so that nothing flashes at start.
     Q_PROPERTY(bool asked READ asked NOTIFY connectedChanged)
     Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
+    /// What the firmware says about slowing down. It remembers everything until
+    /// the next start, this leaves out what the user has deleted since.
+    /// Empty if it does not say anything.
+    Q_PROPERTY(QVariantMap throttle READ throttle NOTIFY throttleChanged)
     Q_PROPERTY(QVariantMap machine READ machine NOTIFY machineChanged)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap update READ update NOTIFY updateChanged)
@@ -75,6 +79,7 @@ public:
     bool connected() const { return m_connected; }
     bool asked() const { return m_asked; }
     QVariantMap snapshot() const { return m_snapshot; }
+    QVariantMap throttle() const;
     QVariantMap machine() const { return m_machine; }
     QVariantMap settings() const { return m_settings; }
     QVariantMap update() const { return m_update; }
@@ -159,6 +164,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void connectedChanged();
     void snapshotChanged();
+    void throttleChanged();
     void machineChanged();
     void settingsChanged();
     void updateChanged();

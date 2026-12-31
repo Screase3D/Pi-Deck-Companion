@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::assistant::Level;
 use crate::health::{Gone, Severity};
+use crate::setting::LoginLook;
 use crate::share::Share;
 use crate::update::Channel;
 use crate::{Error, FanSetting, Profile, Result};
@@ -27,6 +28,8 @@ pub struct Config {
     pub assistant_user: Option<u32>,
     /// Degrees from which on the deck warns, 0 for never.
     pub warn_temp: u8,
+    /// What the login screen shows.
+    pub login: LoginLook,
     /// Findings the user does not want to see, up to this severity.
     pub hidden: BTreeMap<String, Severity>,
     /// Findings the user has deleted, until they happen again.
@@ -47,6 +50,7 @@ impl Default for Config {
             assistant: Level::default(),
             assistant_user: None,
             warn_temp: 80,
+            login: LoginLook::default(),
             hidden: BTreeMap::new(),
             dismissed: BTreeMap::new(),
             shares: Vec::new(),

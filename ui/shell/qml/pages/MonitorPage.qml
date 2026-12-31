@@ -14,7 +14,7 @@ Item {
 
     readonly property var snapshot: Daemon.snapshot
     readonly property var cpu: snapshot.cpu ?? {}
-    readonly property var throttle: snapshot.throttle
+    readonly property var throttle: Daemon.throttle.throttled === undefined ? null : Daemon.throttle
 
     readonly property int historyPoints: 150
 

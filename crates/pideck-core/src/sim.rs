@@ -14,6 +14,7 @@ use crate::host::{Host, HostState, Session};
 use crate::power::PmicReading;
 use crate::profile::ClockRange;
 use crate::services::{FailedUnit, Services, StartTime, SystemFacts, Unit};
+use crate::setting::LoginLook;
 use crate::snapshot::{Disk, Machine, Memory, Ssd, Throttle};
 use crate::tweak::{Offer, Overview, Tweak, Tweaks};
 use crate::upkeep::Upkeep;
@@ -545,6 +546,11 @@ impl Tweaks for SimHandle {
             s.tweaks.push(id);
         }
         Ok(())
+    }
+
+    fn set_login_look(&self, look: &LoginLook) -> Result<()> {
+        self.lock().check()?;
+        look.validate()
     }
 
     fn overview(&self) -> Overview {

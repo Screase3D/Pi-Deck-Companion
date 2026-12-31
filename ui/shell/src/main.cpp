@@ -6,6 +6,7 @@
 #include <QCommandLineParser>
 #include <QDBusConnectionInterface>
 #include <QGuiApplication>
+#include <QStyleHints>
 #include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QThreadPool>
@@ -91,6 +92,8 @@ int main(int argc, char *argv[])
     previousHandler = qInstallMessageHandler(countWarnings);
 
     QGuiApplication app(argc, argv);
+    // Fingers roll further than the ten pixels a mouse is allowed.
+    app.styleHints()->setStartDragDistance(16);
     // They mostly wait, for files, services or other programs.
     QThreadPool::globalInstance()->setMaxThreadCount(8);
     QGuiApplication::setApplicationName(u"pideck-shell"_s);

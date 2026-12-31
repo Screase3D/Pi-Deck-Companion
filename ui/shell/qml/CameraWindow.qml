@@ -426,7 +426,7 @@ Window {
                     Behavior on width { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
                     Behavior on radius { NumberAnimation { duration: Theme.quick } }
                 }
-                Tap { id: tap; margin: 10; onHit: { shutter.forceActiveFocus(); window.press(); } }
+                Tap { id: tap; around: 10; onHit: { shutter.forceActiveFocus(); window.press(); } }
             }
             // The last one, leads to all of them.
             Rectangle {

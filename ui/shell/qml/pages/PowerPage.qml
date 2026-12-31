@@ -14,7 +14,7 @@ Item {
 
     property string graph: "watts"
     readonly property var power: Daemon.snapshot.power ?? {}
-    readonly property var throttle: Daemon.snapshot.throttle
+    readonly property var throttle: Daemon.throttle.throttled === undefined ? null : Daemon.throttle
     readonly property var totals: Daemon.history.map(p => p.total_w).filter(w => w !== undefined && w !== null)
     readonly property real ceiling: Math.max(10, 2 * Math.ceil(Math.max(0, ...totals) * 0.6))
     readonly property var parts: [

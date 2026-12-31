@@ -18,7 +18,7 @@ Item {
     readonly property int historyPoints: 150
 
     readonly property var snapshot: Daemon.snapshot
-    readonly property var throttle: snapshot.throttle ?? {}
+    readonly property var throttle: Daemon.throttle
     readonly property var finding: Daemon.findings.length > 0 ? Fmt.finding(Daemon.findings[0]) : null
     readonly property var tunnel: Tunnels.list.find(t => t.on) ?? null
     // Changes since the same time a week ago.
