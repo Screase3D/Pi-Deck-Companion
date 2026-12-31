@@ -38,7 +38,7 @@ Row {
     function lit(index: int): bool {
         if (phase === "loading")
             return index < share * bars;
-        if (["thinking", "answering", "understanding", "opening"].includes(phase)) {
+        if (["thinking", "answering", "understanding", "opening", "mending"].includes(phase)) {
             const at = (0.5 - 0.5 * Math.cos(turn)) * (bars - 7);
             return index >= at && index < at + 7;
         }

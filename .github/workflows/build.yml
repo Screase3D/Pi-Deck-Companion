@@ -37,7 +37,7 @@ jobs:
       - name: Format
         run: |
           cargo fmt --all --check
-          shellcheck install.sh tests/*.sh packaging/*.sh packaging/splash/*.sh
+          shellcheck install.sh tests/*.sh packaging/*.sh packaging/splash/*.sh packaging/splash/splash-*
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test

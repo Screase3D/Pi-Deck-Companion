@@ -192,6 +192,19 @@ with sync_playwright() as play:
     page.screenshot(path=f"{pictures}/browser-monitor.png")
     choose(0)
     check("and back", until(lambda: size() == own) and until(lambda: screens() == alone), f"{size()} {screens()}")
+    # The deck chooses, and the browser follows without being asked.
+    lit = lambda: page.evaluate("document.querySelector('#size').classList.contains('lit')")
+    time.sleep(2)
+    on_deck(f"{SESSION} pideck-session key quality")
+    check("the deck chooses as well", until(lambda: size() not in (None, own)) and until(lit), f"{size()} {page.locator('#size').text_content()}")
+    seen_sizes = [size()]
+    for _ in range(3):
+        time.sleep(3)
+        before_size = size()
+        on_deck(f"{SESSION} pideck-session key quality")
+        until(lambda: size() not in (None, before_size))
+        seen_sizes.append(size())
+    check("one after the other and back again", seen_sizes[-1] == own and seen_sizes[-2] == finer and until(lambda: screens() == alone) and until(lambda: not lit()), f"{seen_sizes} {screens()}")
     choose(-1)
     until(lambda: size() == monitor)
     page.goto("about:blank")

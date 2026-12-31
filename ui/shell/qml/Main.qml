@@ -1596,6 +1596,7 @@ Window {
             switch (name) {
             case "search": window.openSearch(); break;
             case "talk": window.talk(); break;
+            case "quality": window.nextQuality(); break;
             case "space-next": Desk.step(1); break;
             case "space-before": Desk.step(-1); break;
             case "space-take-next": Desk.step(1, true); break;
@@ -2004,7 +2005,18 @@ Window {
         }
     }
     Binding { target: Remote; property: "on"; value: Prefs.remote && (Desk.alone || Session.simulated) }
+    Binding { target: Remote; property: "usual"; value: Prefs.remotePicture }
     Binding { target: Remote; property: "layout"; value: (Prefs.keyLayout || Daemon.host.keyboard?.split("/")[0]) ?? "" }
+    // `pideck-session key quality`, from one size of the picture to the next.
+    function nextQuality(): void {
+        const sizes = Remote.picture.sizes ?? [];
+        if (!Remote.ready || sizes.length < 2)
+            return;
+        const now = (Remote.picture.size ?? []).join("x");
+        const next = (Math.max(0, sizes.findIndex(s => s.join("x") === now)) + 1) % sizes.length;
+        Remote.choose(next ? sizes[next].join("x") : "");
+        window.tell(qsTr("Picture quality: %1").arg(next ? Fmt.lines(Math.min(sizes[next][0], sizes[next][1])) : qsTr("like the deck")), false);
+    }
     // What the last program has copied, but nothing from before somebody came.
     property string copied
     Connections {
@@ -2033,6 +2045,11 @@ Window {
                 window.tell(qsTr("%1 sees this screen").arg(name), false);
         }
         function onVisitorsChanged(): void { if (!Remote.watched) window.copied = ""; }
+        function onPictureChanged(): void {
+            Prefs.remotePicture = Remote.usual;
+            if (Remote.picture.refused)
+                window.tell(qsTr("The deck cannot show this picture right now"), true);
+        }
         function onMedia(what: string): void { what === "next" ? Player.next() : what === "previous" ? Player.previous() : Player.playPause(); }
         function onVolume(change: int): void {
             if (change === 0)

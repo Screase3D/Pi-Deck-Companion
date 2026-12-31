@@ -258,8 +258,7 @@ private Q_SLOTS:
 
         // The menu gives the focus back, and the rows have changed. Nobody is
         // as quick as this test.
-        QTRY_VERIFY(left->isAncestorOf(focus()));
-        // For whoever reads the log: where Tab begins.
+        // For whoever reads the log: where the focus is.
         const auto place = [](QQuickItem *at) {
             QStringList way;
             for (; at; at = at->parentItem()) {
@@ -267,6 +266,7 @@ private Q_SLOTS:
             }
             return way.mid(0, 8).join(u" < "_s);
         };
+        QTRY_VERIFY2(left->isAncestorOf(focus()), qPrintable(place(focus())));
         const auto before = place(focus());
         key(Qt::Key_Tab);
         // The rows of a folder that has just been read again take a moment.
@@ -1386,6 +1386,25 @@ private Q_SLOTS:
         QTRY_VERIFY(code && code->isVisible());
         QCOMPARE(code->property("text").toString(), u"482 913"_s);
 
+        // How fine the picture is, chosen here or in a browser.
+        const auto lit = [this](const QString &size) {
+            auto *button = below(page(), qPrintable("quality-"_L1 + size));
+            return button && button->property("selected").toBool();
+        };
+        QTRY_VERIFY(lit({}));
+        QMetaObject::invokeMethod(below(page(), "quality-2048x1200"), "clicked");
+        QTRY_VERIFY(lit(u"2048x1200"_s) && !lit({}));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"2048x1200"_s);
+        remote->take(R"({"picture":{"size":[1920,1080],"whole":true,"sizes":[[1024,600],[1536,900],[2048,1200]],"monitor":[1920,1080],"refused":false}})");
+        QTRY_VERIFY(lit(u"1920x1080&whole"_s));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"2048x1200"_s);
+        remote->take(R"({"picture":{"size":[1536,900],"whole":false,"sizes":[[1024,600],[1536,900],[2048,1200]],"monitor":null,"refused":false}})");
+        QTRY_VERIFY(lit(u"1536x900"_s));
+        QCOMPARE(prefs->property("remotePicture").toString(), u"1536x900"_s);
+        QVERIFY(!below(page(), "quality-none")->property("enabled").toBool());
+        remote->choose({});
+        QTRY_COMPARE(prefs->property("remotePicture").toString(), QString());
+
         // Whoever sits here is told, and it stays to be seen.
         QSignalSpy arrived(remote, &Remote::arrived);
         remote->take(R"({"visitors":[{"name":"Firefox - Linux","kind":"screen"}]})");
@@ -1617,11 +1636,14 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(tile, "chosen");
         QTRY_COMPARE(style(), u"terminal"_s);
         // The kernel of this deck does not know about it, so it asks for a
-        // trial.
+        // trial by itself, and only once.
+        auto *box = item("confirm");
+        QTRY_VERIFY(box->property("shown").toBool());
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!box->property("shown").toBool());
         auto *action = below(page(), "startScreenAction");
         QTRY_VERIFY(action->isVisible());
         QMetaObject::invokeMethod(action, "clicked");
-        auto *box = item("confirm");
         QTRY_VERIFY(box->property("shown").toBool());
         key(Qt::Key_Escape);
         QTRY_VERIFY(!box->property("shown").toBool());
@@ -1631,6 +1653,9 @@ private Q_SLOTS:
         if (QProcess::execute(u"ffmpeg"_s, {u"-v"_s, u"error"_s, u"-f"_s, u"lavfi"_s, u"-i"_s, u"testsrc2=size=200x100:rate=12:duration=1"_s, film}) == 0) {
             Film::create(nullptr, nullptr)->make(QUrl::fromLocalFile(film));
             QTRY_COMPARE_WITH_TIMEOUT(style(), u"own"_s, 20000);
+            QTRY_VERIFY(box->property("shown").toBool());
+            key(Qt::Key_Escape);
+            QTRY_VERIFY(!box->property("shown").toBool());
         }
         QMetaObject::invokeMethod(below(page(), "splash-off"), "chosen");
         QTRY_COMPARE(style(), u"off"_s);

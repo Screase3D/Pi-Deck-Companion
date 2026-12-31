@@ -27,9 +27,10 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
+use fine::Picture;
 use guests::{Guests, Known, Visitor};
 use hands::Hands;
-use screen::Screens;
+use screen::{Screens, Shown};
 
 /// The next one after that for the exchange of files.
 const PORT: u16 = 8476;
@@ -66,6 +67,8 @@ pub enum News {
     Clip(String),
     /// The screen cannot be shown: `missing` or a message.
     NoScreen(String),
+    /// How fine the picture is that everybody sees.
+    Picture(Shown),
 }
 
 /// From the interface.
@@ -78,6 +81,9 @@ enum Order {
     Facts(serde_json::Value),
     /// Of the keyboard, such as `de` or `us(intl)`.
     Layout(String),
+    /// Another picture for everybody: `2048x1200`, `3440x1440&whole`, or
+    /// nothing for the one on the deck.
+    Picture(String),
 }
 
 pub fn tell(news: &News) {
@@ -211,6 +217,14 @@ fn obey(house: &House, order: Order) {
             house.hands.speak(&layout);
             house.screens.speak(&layout);
         }
+        Order::Picture(wish) => {
+            let screens = house.screens.clone();
+            tokio::spawn(async move {
+                screens
+                    .choose(Picture::wanted(&format!("size={wish}")))
+                    .await;
+            });
+        }
     }
 }
 
@@ -224,6 +238,7 @@ mod tests {
             r#"{"forget":"3f"}"#,
             r#"{"facts":{"player":{"title":"x"},"volume":40}}"#,
             r#"{"layout":"de"}"#,
+            r#"{"picture":"3440x1440&whole"}"#,
         ] {
             assert!(serde_json::from_str::<Order>(text).is_ok(), "{text}");
         }

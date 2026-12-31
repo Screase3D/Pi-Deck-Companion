@@ -175,9 +175,55 @@ Item {
             on: Prefs.remote
             onToggled: Prefs.remote = !Prefs.remote
         }
+        // The same choice as in the browser, both always show what counts.
+        Panel {
+            id: quality
+            objectName: "remoteQuality"
+            readonly property var sizes: Remote.picture.sizes ?? []
+            readonly property var size: Remote.picture.size ?? null
+            readonly property var monitor: Remote.picture.monitor ?? null
+            readonly property bool whole: Remote.picture.whole ?? false
+            readonly property string current: size === null ? "" : size.join("x") + (whole ? "&whole" : "")
+            readonly property var options: sizes.map((s, i) => ({ value: i ? s.join("x") : "", label: i ? Fmt.lines(Math.min(s[0], s[1])) : qsTr("Like the deck") }))
+                .concat([{ value: whole ? current : monitor ? monitor.join("x") + "&whole" : "none", label: qsTr("Whole monitor") }])
+            width: parent.width
+            visible: Remote.ready && sizes.length > 1
+            height: visible ? 62 + choices.height : 0
+            Heading { x: 16; y: 12; text: qsTr("Picture quality") }
+            DeckText {
+                anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 15 }
+                text: (quality.size ?? quality.sizes[0] ?? []).join(" × ")
+                color: Theme.quiet
+                font.pixelSize: 14
+            }
+            Flow {
+                id: choices
+                x: 10; y: 48
+                width: parent.width - 20
+                spacing: 6
+                Repeater {
+                    model: quality.options
+                    DeckButton {
+                        required property var modelData
+                        required property int index
+                        objectName: "quality-" + modelData.value
+                        // The last one alone in its row fills it.
+                        width: index === quality.options.length - 1 && index % 2 === 0 ? choices.width : (choices.width - choices.spacing) / 2
+                        height: 44
+                        padding: 4
+                        text: modelData.label
+                        selected: modelData.value === quality.current
+                        // Nobody knows the size of a monitor that is not there.
+                        enabled: modelData.value !== "none"
+                        Accessible.role: Accessible.RadioButton
+                        onClicked: Remote.choose(modelData.value)
+                    }
+                }
+            }
+        }
         Panel {
             width: parent.width
-            height: main.height - toggle.height - side.spacing
+            height: main.height - toggle.height - side.spacing - (quality.visible ? quality.height + side.spacing : 0)
             Heading { x: 16; y: 12; text: qsTr("Known devices") }
             DeckText {
                 anchors { left: parent.left; right: parent.right; margins: 16; top: parent.top; topMargin: 48 }

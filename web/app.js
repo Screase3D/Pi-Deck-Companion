@@ -92,12 +92,22 @@ function show(name) {
   document.body.classList.toggle("padding", name === "pad");
   remember("view", name);
   open = views[name]();
+  if (picture)
+    open.picture?.(picture);
 }
 
 for (const button of $("views").children)
   button.addEventListener("click", () => show(button.dataset.view));
 
+// Which picture the deck shows, also for a view that is opened later.
+let picture = null;
+
 function learn(facts) {
+  if (facts.picture) {
+    picture = facts.picture;
+    open?.picture?.(picture);
+    return;
+  }
   if (/^#[0-9a-f]{6}$/i.test(facts.accent ?? ""))
     document.documentElement.style.setProperty("--accent", facts.accent);
   const player = facts.player ?? {};

@@ -343,6 +343,12 @@ impl BootApi {
             serde_json::from_str(&config).map_err(|e| ApiError::InvalidValue(e.to_string()))?;
         self.packages.may_restart()?;
         self.guard.check(connection, &header, Action::Boot).await?;
+        // The files the kernel starts with must not be cut in half.
+        let tweaks = self.engine.with(|e| e.tweaks()).await;
+        let screen = tokio::task::spawn_blocking(move || tweaks.start_screen()).await;
+        if screen.is_ok_and(|s| s.busy) {
+            return Err(ApiError::Busy("the boot animation is being set up".into()));
+        }
         Ok(self.engine.with(move |e| e.try_boot(config)).await?)
     }
 

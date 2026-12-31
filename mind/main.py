@@ -345,7 +345,7 @@ class Mind:
     def _microphone(self, stopped):
         if self.simulated:
             return voice.PretendedMicrophone()
-        return voice.Microphone(self._voice().numpy, stopped)
+        return voice.Microphone(self._voice().numpy, stopped, self.tell)
 
     def heard(self, text):
         return text if self.hears == "en" else quick.heard(text)

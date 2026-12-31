@@ -600,6 +600,11 @@ QtObject {
     // What the local AI does, see Mind.phase. `answering` is when the first
     // words are there, `step` is the shortest name.
     // What came of listening if nobody has been understood.
+    // What people call a picture with that many lines.
+    function lines(count: int): string {
+        return count < 1080 ? "HD" : count < 1440 ? "Full HD" : "QHD";
+    }
+
     function mindMissed(missed: var): var {
         const facts = [];
         if (missed.first !== undefined && missed.first !== null && missed.first >= 1)
@@ -619,6 +624,7 @@ QtObject {
         switch (phase) {
         case "loading": return { title: qsTr("Loading the model"), detail: qsTr("It is being put into memory"), step: qsTr("Wake up") };
         case "opening": return { title: qsTr("Opening the microphone"), detail: qsTr("Please wait a moment before you speak"), step: "" };
+        case "mending": return { title: qsTr("Waking up the speaker"), detail: qsTr("Its microphone is silent, it is being connected again"), step: "" };
         case "listening": return { title: qsTr("Listening"), detail: qsTr("Speak now"), step: qsTr("Listen") };
         case "understanding": return { title: qsTr("Understanding"), detail: qsTr("Your words become text"), step: qsTr("Understand") };
         case "answering": return { title: qsTr("Answering"), detail: "", step: qsTr("Answer") };

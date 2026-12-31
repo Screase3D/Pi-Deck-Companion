@@ -53,13 +53,18 @@ impl Picture {
     /// `size=2048x1200`, with `whole` for a monitor.
     pub fn wanted(query: &str) -> Option<Self> {
         let mut parts = query.split('&');
-        let size = parts.clone().find_map(|p| p.strip_prefix("size="))?;
-        let (w, h) = size.split_once('x')?;
-        let size: (i32, i32) = (w.parse().ok()?, h.parse().ok()?);
+        let size = pixels(parts.clone().find_map(|p| p.strip_prefix("size="))?)?;
         let whole = parts.any(|p| p == "whole");
-        let fits = MONITOR.contains(&size.0) && MONITOR_LINES.contains(&size.1);
-        fits.then_some(Self { size, whole })
+        Some(Self { size, whole })
     }
+}
+
+/// `3440x1440`, if somebody could have a monitor like that.
+pub fn pixels(text: &str) -> Option<(i32, i32)> {
+    let (w, h) = text.split_once('x')?;
+    let size: (i32, i32) = (w.parse().ok()?, h.parse().ok()?);
+    let fits = MONITOR.contains(&size.0) && MONITOR_LINES.contains(&size.1);
+    fits.then_some(size)
 }
 
 /// What has to be there again afterwards.

@@ -2,6 +2,15 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 3.2.1
+
+Die Spracheingabe über einen Bluetooth-Lautsprecher fällt nicht mehr aus, die Bootanimation läuft zu Ende, und die Bildqualität beim Fernzugriff lässt sich von beiden Seiten ändern.
+
+- **Spracheingabe:** Nach einigen Fragen meldete das System den Lautsprecher noch als Mikrofon, obwohl er schon wieder Musik abspielte. Die KI nahm dann nur Stille auf. Jetzt zählt, was wirklich verbunden ist, und das Mikrofon wird vor jeder Frage ausdrücklich geöffnet
+- Bleibt es trotzdem stumm, legt das Deck auf und wählt neu, danach verbindet es den Lautsprecher frisch. Die Anzeige sagt das. Klappt der Wechsel zurück auf Musik nicht sofort, kommt die Antwort als Telefonton statt gar nicht
+- **Bootanimation:** Ein Pi mit SSD startet so schnell, dass vom Bild kaum etwas zu sehen war. Die Animation beginnt jetzt erst, wenn der Monitor wach ist, und darf zu Ende laufen, das kostet ein bis drei Sekunden. Nach dem Auswählen fragt das Deck von selbst nach dem Probestart, vorher steht dort „Noch nicht aktiv“
+- **Fernzugriff:** Die Bildqualität (wie das Deck, HD, Full HD, QHD, ganzer Monitor) lässt sich auch auf der Seite „Fernzugriff“ am Deck wählen. Browser und Deck zeigen immer dasselbe, und das Deck merkt sich die Wahl für alle Geräte
+
 ## 3.2.0
 
 Bootanimationen, eine Spracheingabe, die nicht mehr hängen bleibt, und ruhigere Programmkacheln.

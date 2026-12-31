@@ -440,6 +440,8 @@ async fn serve(
     }
     let mut facts = house.facts.subscribe();
     facts.mark_changed();
+    let mut shown = house.screens.follow();
+    shown.mark_changed();
     let mut pulse = tokio::time::interval(Duration::from_secs(15));
     let mut heard = tokio::time::Instant::now();
     loop {
@@ -455,6 +457,10 @@ async fn serve(
             }
             Ok(()) = facts.changed() => {
                 let text = facts.borrow_and_update().clone();
+                socket.send(Message::text(text)).await?;
+            }
+            Ok(()) = shown.changed() => {
+                let text = json!({"picture": *shown.borrow_and_update()}).to_string();
                 socket.send(Message::text(text)).await?;
             }
             _ = pulse.tick() => {

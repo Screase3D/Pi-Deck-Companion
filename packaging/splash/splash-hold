@@ -1,0 +1,21 @@
+#!/bin/sh
+# Lets the boot animation finish before the login screen comes. A Pi with an SSD
+# is ready so quickly that the monitor has hardly woken up by then. Runs before
+# plymouth-quit.service, and never for longer than eight seconds.
+set -u
+pid=$(cat /run/plymouth/pid 2>/dev/null) || exit 0
+theme=$(sed -n 's/^Theme=//p' /etc/plymouth/plymouthd.conf 2>/dev/null | tail -n 1)
+case $theme in
+    pideck*) ;;
+    *) exit 0 ;;
+esac
+# From the start of the animation on. Own films say how long they are.
+wanted=$(cat "/usr/share/plymouth/themes/$theme/seconds" 2>/dev/null || echo 5)
+begun=$(cut -d ' ' -f 22 "/proc/$pid/stat" 2>/dev/null) || exit 0
+left=$(awk -v wanted="$wanted" -v begun="$begun" -v ticks="$(getconf CLK_TCK)" '{
+    left = begun / ticks + wanted - $1
+    if (left < 0) left = 0
+    if (left > 8) left = 8
+    printf "%.2f", left
+}' /proc/uptime)
+exec sleep "${left:-0}"

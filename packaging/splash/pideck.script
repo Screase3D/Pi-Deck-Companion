@@ -44,6 +44,10 @@ global.leaving = Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "rebo
 if (global.leaving) {
     global.goal = 1;
     global.level = 1;
+} else {
+    // A monitor needs a moment for the new signal, nobody would see the
+    // beginning. `splash-hold` knows about that.
+    global.clock = -1.2;
 }
 fun flow() {
     global.clock = global.clock + 0.02;
@@ -284,7 +288,8 @@ fun own_begin() {
 }
 fun own_draw() {
     if (own.count < 1) return;
-    now = Math.Int(clock * own.rate) % own.count;
+    now = 0;
+    if (clock > 0) now = Math.Int(clock * own.rate) % own.count;
     if (now == own.now) return;
     global.own.now = now;
     own.sprite.SetImage(own[now]);

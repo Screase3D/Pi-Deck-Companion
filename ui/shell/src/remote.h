@@ -41,6 +41,12 @@ class Remote : public QObject
     Q_PROPERTY(QVariantList known READ known NOTIFY knownChanged)
     /// The program that shows the screen is installed.
     Q_PROPERTY(bool capable READ capable NOTIFY changed)
+    /// The picture everybody sees: `size` as two numbers or nothing for the one
+    /// of the deck, `whole`, `sizes` to choose from, the `monitor` of whoever
+    /// is there, and `refused` if the last wish did not work.
+    Q_PROPERTY(QVariantMap picture READ picture NOTIFY pictureChanged)
+    /// Which one it is for whoever comes, such as `2048x1200` or nothing.
+    Q_PROPERTY(QString usual READ usual WRITE setUsual NOTIFY pictureChanged)
     /// What the page shows, see `learn` in web/app.js.
     Q_PROPERTY(QVariantMap facts READ facts WRITE setFacts NOTIFY factsChanged)
     /// Of the keyboard, the way libxkbcommon writes it.
@@ -66,7 +72,13 @@ public:
     void setFacts(const QVariantMap &facts);
     QString layout() const { return m_layout; }
     void setLayout(const QString &layout);
+    QVariantMap picture() const { return m_picture; }
+    QString usual() const { return m_usual; }
+    void setUsual(const QString &size) { m_usual = size; }
 
+    /// Another picture for everybody: `2048x1200`, `3440x1440&whole` or
+    /// nothing for the one of the deck.
+    Q_INVOKABLE void choose(const QString &size);
     /// `id` has to use a code again.
     Q_INVOKABLE void forget(const QString &id);
     /// Finds out about the address and the program again.
@@ -81,6 +93,7 @@ Q_SIGNALS:
     void knownChanged();
     void factsChanged();
     void layoutChanged();
+    void pictureChanged();
     /// Somebody has come. `kind` is `screen` or `hand`.
     void arrived(const QString &name, const QString &kind);
     /// `play-pause`, `next` or `previous`.
@@ -115,4 +128,6 @@ private:
     QVariantList m_visitors;
     QVariantList m_known;
     QVariantMap m_facts;
+    QVariantMap m_picture;
+    QString m_usual;
 };

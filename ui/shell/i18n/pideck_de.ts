@@ -4146,6 +4146,14 @@
         <source>Boot animation of Pi-Deck</source>
         <translation>Bootanimation von Pi-Deck</translation>
     </message>
+    <message>
+        <source>Waking up the speaker</source>
+        <translation>Weckt den Lautsprecher auf</translation>
+    </message>
+    <message>
+        <source>Its microphone is silent, it is being connected again</source>
+        <translation>Sein Mikrofon bleibt stumm, er wird neu verbunden</translation>
+    </message>
 </context>
 <context>
     <name>FooterBar</name>
@@ -5837,6 +5845,18 @@
     <message>
         <source>Hidden. The settings under Programs bring it back.</source>
         <translation>Ausgeblendet. In den Einstellungen unter Programme kommt sie zurück.</translation>
+    </message>
+    <message>
+        <source>Picture quality: %1</source>
+        <translation>Bildqualität: %1</translation>
+    </message>
+    <message>
+        <source>like the deck</source>
+        <translation>wie das Deck</translation>
+    </message>
+    <message>
+        <source>The deck cannot show this picture right now</source>
+        <translation>Das Deck kann dieses Bild gerade nicht zeigen</translation>
     </message>
 </context>
 <context>
@@ -7772,6 +7792,18 @@
     <message>
         <source>Disconnect</source>
         <translation>Trennen</translation>
+    </message>
+    <message>
+        <source>Like the deck</source>
+        <translation>Wie das Deck</translation>
+    </message>
+    <message>
+        <source>Whole monitor</source>
+        <translation>Ganzer Monitor</translation>
+    </message>
+    <message>
+        <source>Picture quality</source>
+        <translation>Bildqualität</translation>
     </message>
 </context>
 <context>
@@ -10503,10 +10535,6 @@
 <context>
     <name>StartScreenRow</name>
     <message>
-        <source>So far the kernel shows its messages while it starts. The new way counts for one start only: if something goes wrong, switch the deck off and on again and everything is as before.</source>
-        <translation>Bisher zeigt der Kernel beim Starten seine Meldungen. Das Neue gilt nur für einen Start: Geht etwas schief, das Deck aus- und wieder einschalten, dann ist alles wie vorher.</translation>
-    </message>
-    <message>
         <source>Trial start</source>
         <translation>Probestart</translation>
     </message>
@@ -10539,20 +10567,12 @@
         <translation>Läuft für diesen Start zur Probe</translation>
     </message>
     <message>
-        <source>Is set up, the kernel still has to be told to show it</source>
-        <translation>Eingerichtet, aber der Kernel zeigt noch seine Meldungen</translation>
-    </message>
-    <message>
         <source>From switching on until the interface is there, and when switching off</source>
         <translation>Vom Einschalten bis zur Oberfläche und beim Ausschalten</translation>
     </message>
     <message>
         <source>Keep</source>
         <translation>Behalten</translation>
-    </message>
-    <message>
-        <source>Try it</source>
-        <translation>Ausprobieren</translation>
     </message>
     <message>
         <source>Strokes</source>
@@ -10571,10 +10591,6 @@
         <translation>Eigener Film</translation>
     </message>
     <message>
-        <source>Restart to try the boot animation?</source>
-        <translation>Neu starten und die Bootanimation ausprobieren?</translation>
-    </message>
-    <message>
         <source>That did not become a boot animation</source>
         <translation>Daraus wurde keine Bootanimation</translation>
     </message>
@@ -10585,6 +10601,22 @@
     <message>
         <source>System</source>
         <translation>System</translation>
+    </message>
+    <message>
+        <source>Restart now for the boot animation?</source>
+        <translation>Jetzt für die Bootanimation neu starten?</translation>
+    </message>
+    <message>
+        <source>It only appears after this trial start. If you like it, touch «Keep» afterwards, or the messages of the kernel are back the next time.</source>
+        <translation>Sie erscheint erst mit diesem Probestart. Gefällt sie dir, tippe danach auf „Behalten“, sonst sind beim nächsten Mal wieder die Meldungen des Kernels da.</translation>
+    </message>
+    <message>
+        <source>Not active yet, that takes one trial start</source>
+        <translation>Noch nicht aktiv, dafür braucht es einen Probestart</translation>
+    </message>
+    <message>
+        <source>Activate</source>
+        <translation>Aktivieren</translation>
     </message>
 </context>
 <context>

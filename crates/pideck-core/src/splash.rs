@@ -173,7 +173,7 @@ pub fn name_of(rate: u32, frames: &[Vec<u8>]) -> String {
 }
 
 /// The files of the theme around the pictures, `script` is that of the others.
-pub fn own_theme(rate: u32, count: usize, script: &str) -> [(&'static str, String); 2] {
+pub fn own_theme(rate: u32, count: usize, script: &str) -> [(&'static str, String); 3] {
     let theme = "pideck-own";
     let about = format!(
         "[Plymouth Theme]\nName=Pi-Deck\nDescription=Own pictures\nModuleName=script\n\n\
@@ -183,9 +183,12 @@ pub fn own_theme(rate: u32, count: usize, script: &str) -> [(&'static str, Strin
     );
     // Everything in the file above arrives as words, and those do not count.
     let script = format!("frames = {count};\nrate = {rate};\n{script}");
+    // Once to the end, after the moment the monitor needs, see `splash-hold`.
+    let seconds = count as f32 / rate.max(1) as f32 + 1.6;
     [
         ("pideck-own.plymouth", about),
         ("pideck-own.script", script),
+        ("seconds", format!("{:.1}\n", seconds.clamp(4.0, 7.0))),
     ]
 }
 

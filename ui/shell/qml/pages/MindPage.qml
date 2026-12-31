@@ -542,7 +542,7 @@ Item {
         footer: Item {
             // A spoken answer stays in Mind.answer while it is being read.
             readonly property bool written: Mind.messages[Mind.messages.length - 1]?.who === "assistant"
-            readonly property bool open: Mind.busy && !written && !["opening", "listening"].includes(Mind.phase)
+            readonly property bool open: Mind.busy && !written && !["opening", "mending", "listening"].includes(Mind.phase)
             width: list.width
             height: open ? answer.height + 16 : 0
             visible: open

@@ -78,7 +78,7 @@ Item {
     Connections {
         target: Mind
         function onPhaseChanged(): void {
-            if (Mind.phase === "opening" || Mind.phase === "listening" || Mind.phase === "thinking")
+            if (Mind.phase === "opening" || Mind.phase === "mending" || Mind.phase === "listening" || Mind.phase === "thinking")
                 hands.brief();
         }
         function onWanted(id: int, action: string, args: var): void { Mind.did(id, hands.carryOut(action, args)); }
@@ -116,7 +116,7 @@ Item {
         interval: 300
         repeat: true
         triggeredOnStart: true
-        running: hands.outside && ["opening", "listening", "understanding", "thinking", "loading"].includes(Mind.phase)
+        running: hands.outside && ["opening", "mending", "listening", "understanding", "thinking", "loading"].includes(Mind.phase)
         onTriggered: Desk.showLevel(Mind.phase === "listening" ? "microphone" : "assistant", Mind.phase === "listening" ? Mind.level : 1, Fmt.mindPhase(Mind.phase, "").title)
     }
     Connections {
