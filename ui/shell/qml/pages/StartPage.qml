@@ -159,7 +159,7 @@ Item {
             property string above
             readonly property string wantedText: page.program?.name ?? "Pi-Deck"
             readonly property string wantedAbout: page.program
-                ? (page.program.comment || (page.program.game ? qsTr("Game") : qsTr("Program"))) : qsTr("No programs found yet")
+                ? (page.program.comment || (page.program.game ? qsTr("Game") : wantedAbove === qsTr("Program") ? "" : qsTr("Program"))) : qsTr("No programs found yet")
             readonly property string wantedAbove: !page.program ? qsTr("Welcome") : page.window ? qsTr("Open right now") : page.program.game ? qsTr("Continue playing") : Prefs.recent[0] === page.program.id ? qsTr("Used last") : qsTr("Program")
             function take(): void {
                 text = wantedText;
@@ -192,6 +192,7 @@ Item {
             id: words
             width: parent.width
             text: heading.about
+            visible: text !== ""
             color: page.ink.text
             font.pixelSize: 18
         }

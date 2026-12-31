@@ -7,9 +7,7 @@ use tiny_skia::Pixmap;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::Anchor;
 
 use crate::link::{News, tell};
-use crate::paint::{
-    Canvas, ERROR, Face, LINE, QUIET, RAISED, SURFACE, TEXT, Tone, fit, tone_of, wrap,
-};
+use crate::paint::{Canvas, ERROR, Face, QUIET, RAISED, SURFACE, TEXT, Tone, fit, tone_of, wrap};
 use crate::screen::{Place, Role, State};
 use crate::server::{Ended, Reply};
 
@@ -90,19 +88,14 @@ fn draw(
     notice: &Notice,
     accent: Tone,
 ) -> Vec<(f32, f32, String)> {
-    c.fill(0.0, y, WIDTH, height, 12.0, SURFACE);
-    c.frame(
-        0.0,
-        y,
-        WIDTH,
-        height,
-        12.0,
-        if notice.critical { ERROR } else { LINE },
-    );
+    c.fill(0.0, y, WIDTH, height, 20.0, SURFACE);
+    if notice.critical {
+        c.frame(0.0, y, WIDTH, height, 20.0, ERROR);
+    }
     match &notice.icon {
         Some(icon) => c.picture(icon, PAD, y + PAD, ICON),
         None => {
-            c.fill(PAD, y + PAD, ICON, ICON, 9.0, tone_of(&notice.app));
+            c.fill(PAD, y + PAD, ICON, ICON, 13.0, tone_of(&notice.app));
             let short: String = notice.app.chars().take(2).collect();
             c.text_middle(
                 Face::Display,
@@ -142,7 +135,7 @@ fn draw(
         let label = fit(Face::Strong, 14.0, label, 110.0);
         let w = crate::paint::width(Face::Strong, 14.0, &label) + 28.0;
         let top = y + height - BUTTONS - 6.0;
-        c.fill(x, top, w, 34.0, 7.0, RAISED);
+        c.fill(x, top, w, 34.0, 12.0, RAISED);
         c.text(Face::Strong, 14.0, x + 14.0, top + 22.0, accent, &label);
         buttons.push((x, x + w, name.clone()));
         x += w + 8.0;

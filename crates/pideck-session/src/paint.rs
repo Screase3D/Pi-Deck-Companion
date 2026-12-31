@@ -15,11 +15,11 @@ use tiny_skia::{
 pub struct Tone(pub u8, pub u8, pub u8, pub u8);
 
 pub const GROUND: Tone = Tone(20, 20, 19, 240);
-pub const SURFACE: Tone = Tone(30, 29, 27, 247);
-pub const RAISED: Tone = Tone(43, 42, 39, 255);
+pub const SURFACE: Tone = Tone(32, 30, 28, 244);
+pub const RAISED: Tone = Tone(50, 48, 45, 255);
 pub const LINE: Tone = Tone(69, 66, 60, 255);
 pub const TEXT: Tone = Tone(250, 249, 245, 255);
-pub const QUIET: Tone = Tone(189, 184, 171, 255);
+pub const QUIET: Tone = Tone(205, 199, 187, 255);
 pub const EMPTY: Tone = Tone(58, 56, 51, 255);
 pub const ERROR: Tone = Tone(229, 67, 45, 255);
 

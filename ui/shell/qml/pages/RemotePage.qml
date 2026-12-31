@@ -163,7 +163,7 @@ Item {
         id: side
         anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
         width: 300
-        spacing: 8
+        spacing: Theme.gap
         SwitchRow {
             floating: true
             id: toggle
@@ -177,7 +177,7 @@ Item {
         }
         Panel {
             width: parent.width
-            height: main.height - 70
+            height: main.height - toggle.height - side.spacing
             Heading { x: 16; y: 12; text: qsTr("Known devices") }
             DeckText {
                 anchors { left: parent.left; right: parent.right; margins: 16; top: parent.top; topMargin: 48 }

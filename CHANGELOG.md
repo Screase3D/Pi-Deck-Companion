@@ -21,7 +21,7 @@ Eine neue Oberfläche. Jede Seite ist neu gezeichnet: Der Hintergrund scheint ü
 - **Schnellmenü:** neu mit großen Reglern, links die offenen Programme. Es öffnet sich über die Anzeige rechts oben, vom Rand oder mit Super + A. Die Uhrzeit öffnet den Tag
 - **Spiele:** ein großes Bild des gewählten Spiels, daneben die Bibliothek zum Wischen
 - **Lokale KI:** großer Knopf zum Sprechen, Vorschläge zum Antippen, eine Welle zeigt Zuhören und Sprechen
-- Startseite, Einstellungen, Ersteinrichtung, Anmeldung und die Übersicht der Arbeitsflächen im selben Stil
+- Startseite, Einstellungen, Ersteinrichtung, Anmeldung und die Übersicht der Arbeitsflächen im selben Stil, ebenso Bildschirmtastatur, Mitteilungen und Lautstärke über anderen Programmen
 
 **Bewegung**
 

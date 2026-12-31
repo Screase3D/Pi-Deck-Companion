@@ -183,8 +183,9 @@ Item {
         id: side
         anchors { right: parent.right; rightMargin: Theme.margin; top: main.top }
         width: 300
-        spacing: 8
+        spacing: Theme.gap
         SwitchRow {
+            id: sorting
             floating: true
             width: parent.width
             label: qsTr("Sort what arrives")
@@ -194,7 +195,7 @@ Item {
         }
         Panel {
             width: parent.width
-            height: main.height - 70
+            height: main.height - sorting.height - side.spacing
             Heading { x: 16; y: 12; text: qsTr("For the phone") }
             DeckText {
                 anchors { left: parent.left; right: parent.right; margins: 16; top: parent.top; topMargin: 48 }

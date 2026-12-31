@@ -15,9 +15,9 @@ QtObject {
         { id: "sea", label: qsTr("Sea"), focus: 0.47, accent: "orange", parts: [
             { name: "boat", x: 464, y: 60.7, width: 189.3, height: 204, dx: 0, dy: 5, tilt: 2.2 },
             { name: "waves", x: -40, y: 277.3, width: 1104, height: 132.7, dx: 14, dy: 0, tilt: 0 }] },
-        { id: "mountains", label: qsTr("Mountains"), focus: 0.5, accent: "amber", parts: [
+        { id: "mountains", label: qsTr("Mountains"), focus: 0.455, accent: "amber", parts: [
             { name: "trees", x: -40, y: 262, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "city", label: qsTr("City"), focus: 0.5, accent: "ember", parts: [
+        { id: "city", label: qsTr("City"), focus: 0.45, accent: "ember", parts: [
             { name: "houses", x: -40, y: 250, width: 1104, height: 170, dx: 18, dy: 0, tilt: 0 }] },
         { id: "desert", label: qsTr("Desert"), focus: 0.5, accent: "amber", parts: [
             { name: "sand", x: -40, y: 246, width: 1104, height: 176, dx: 18, dy: 0, tilt: 0 }] },
@@ -26,11 +26,11 @@ QtObject {
             { name: "rocket", x: 432, y: 150, width: 130, height: 150, dx: 16, dy: -13, tilt: 3 }] },
         { id: "aurora", label: qsTr("Northern lights"), focus: 0.5, accent: "teal", parts: [
             { name: "shore", x: -40, y: 250, width: 1104, height: 172, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "board", label: qsTr("Circuit board"), focus: 0.5, accent: "orange", parts: [
+        { id: "board", label: qsTr("Circuit board"), focus: 0.485, accent: "orange", parts: [
             { name: "lit", x: 0, y: 0, width: 1024, height: 410, dx: 0, dy: 0, tilt: 0, glow: true }] },
         { id: "slashes", label: qsTr("Monument"), focus: 0.5, accent: "orange", parts: [
             { name: "dune", x: -40, y: 272, width: 1104, height: 150, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "grid", label: qsTr("Grid"), focus: 0.5, accent: "rose", parts: [
+        { id: "grid", label: qsTr("Grid"), focus: 0.45, accent: "rose", parts: [
             { name: "lines", x: 0, y: 0, width: 1024, height: 410, dx: 0, dy: 0, tilt: 0, glow: true }] },
         { id: "desk", label: qsTr("Night shift"), focus: 0.5, accent: "amber", parts: [
             { name: "cup", x: 292, y: 292, width: 84, height: 82, dx: 0, dy: 0, tilt: 0 },

@@ -4410,7 +4410,7 @@
     <name>HistoryGraph</name>
     <message>
         <source>Collecting readings …</source>
-        <translation>Messwerte werden gesammelt …</translation>
+        <translation>Sammelt Messwerte …</translation>
     </message>
 </context>
 <context>
@@ -7623,7 +7623,7 @@
     </message>
     <message>
         <source>Stays on after a restart</source>
-        <translation>Bleibt nach einem Neustart an</translation>
+        <translation>Auch nach einem Neustart</translation>
     </message>
     <message>
         <source>Known devices</source>
