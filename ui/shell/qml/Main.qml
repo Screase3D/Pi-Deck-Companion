@@ -491,7 +491,9 @@ Window {
             return;
         const last = remembered[route];
         const entry = host.page?.entry;
-        if (last && last.visible && last.enabled)
+        // A row that is just being taken away has no parent any more and counts as
+        // visible, but nobody can be in it.
+        if (last && last.visible && last.enabled && Navigator.contains(host.page, last))
             last.forceActiveFocus();
         else if (host.page?.land)
             // Knows better than a property where to go, see the files.
