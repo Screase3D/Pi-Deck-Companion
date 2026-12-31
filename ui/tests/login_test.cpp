@@ -1,6 +1,7 @@
 // The login screen with stand-ins for what SDDM hands over.
 #include <QAbstractListModel>
 #include <QDir>
+#include <QFile>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlPropertyMap>
@@ -164,6 +165,21 @@ private Q_SLOTS:
         for (const auto &name : days) {
             QVERIFY2(scenes.exists(name + u".jpg"_s) && scenes.exists(name + u"-calm.jpg"_s), qPrintable(name));
         }
+        // The interface shows the same one on the same day.
+        QFile file(QStringLiteral(SCENES));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QStringList dark;
+        const auto lines = QString::fromUtf8(file.readAll()).split(u'\n');
+        for (const auto &line : lines) {
+            const auto id = QRegularExpression(u"^ +\\{ id: \"([a-z]+)\", label"_s).match(line).captured(1);
+            if (!id.isEmpty()) {
+                QVERIFY2(scenes.exists(id + u".jpg"_s), qPrintable(id));
+                if (!line.contains("bright: true"_L1)) {
+                    dark << id;
+                }
+            }
+        }
+        QCOMPARE(days, dark);
     }
 
     void aPasswordIsEnough()

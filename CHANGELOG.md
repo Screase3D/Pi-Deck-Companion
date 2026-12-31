@@ -2,6 +2,42 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 3.1.0
+
+Feinschliff nach den ersten Stunden mit 3.0: Tasten reagieren zuverlässiger, die Leistungsseite ist neu, der Anmeldebildschirm passt zum Rest, und es gibt acht neue Hintergründe.
+
+**Bedienung**
+
+- **Berührungen gehen nicht mehr verloren:** Bisher zählte ein Tippen nicht, wenn der Finger dabei etwas verrutschte oder länger als 0,8 Sekunden liegen blieb. Jetzt darf er das. Außerdem reichen die Tasten der Leiste links bis an den Rand, ohne Lücken dazwischen, und die runden Tasten oben haben mehr Umfeld
+- Wie genau dein Touchscreen trifft, zeigt der Selbsttest unter System, Diagnose
+- Die Filter unter „Installiert“ sind kürzer, die Suche öffnet sich über die Lupe. Nichts wird mehr abgeschnitten
+
+**Leistung**
+
+- **Eigene Werte direkt einstellen:** Prozessor, Spannung und Grafik als Regler auf der Seite. Die Spannung folgt dem Takt, bis du sie selbst verstellst. Die festen Stufen sind weg
+- Neue Werte laufen wie immer erst einen Start lang zur Probe
+- „Limit suchen“ und „Stresstest“ stehen oben, die Messung heißt jetzt „Benchmark“
+
+**Aussehen**
+
+- **Anmeldebildschirm** neu: große Uhr, Glasfläche, dein Hintergrund und deine Farbe. Abschalten unter Einstellungen, Aussehen
+- **Acht neue Hintergründe:** Glas, Seide, Fjord, Ringplanet, Regen, Wald, Über den Wolken und Papierhügel. Die Auswahl zeigt jetzt zwei Reihen
+- **Programmkacheln aus Glas** in der Farbe ihres Symbols, ebenso im Katalog, bei Spielen ohne Bild und auf der Übersicht der Arbeitsflächen
+- **Ladebild:** Die Farbe kommt vom Symbol des Programms, vorher wurde sie aus seinem Namen berechnet
+- **Bildschirmschoner:** Uhren auf Glas über dem weichgezeichneten Hintergrund. Wer es dunkel mag, stellt „Hinter der Uhr“ auf Schwarz
+
+**Lokale KI**
+
+- **Bluetooth-Lautsprecher mit Mikrofon:** Vor der Antwort schließt die KI das Mikrofon und schaltet den Lautsprecher auf volle Musikqualität zurück. Bisher klang sie dort wie ein Telefon. Die Antwort kommt dafür etwa eine Sekunde später. Unter Lokale KI, Sprechen lässt sich das auf „Schnell“ stellen
+
+**Projekte**
+
+- Die Seite erklärt jetzt, wofür sie da ist, und lässt sich ausblenden. „Pull“ und „Push“ heißen „Abholen“ und „Hochladen“
+
+**Behoben**
+
+- Eine gelöschte Warnung zu niedriger Spannung verschwindet jetzt auch auf der Startseite, unter Strom, Monitor und Leistung. Sie kommt erst wieder, wenn die Spannung erneut einbricht
+
 ## 3.0.0
 
 Eine neue Oberfläche. Jede Seite ist neu gezeichnet: Der Hintergrund scheint überall durch, die Bereiche stehen am linken Rand, die Schrift ist größer.

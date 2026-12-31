@@ -15,6 +15,14 @@ QtObject {
         { id: "sea", label: qsTr("Sea"), focus: 0.47, accent: "orange", parts: [
             { name: "boat", x: 464, y: 60.7, width: 189.3, height: 204, dx: 0, dy: 5, tilt: 2.2 },
             { name: "waves", x: -40, y: 277.3, width: 1104, height: 132.7, dx: 14, dy: 0, tilt: 0 }] },
+        { id: "glass", label: qsTr("Glass"), focus: 0.5, accent: "orange", parts: [] },
+        { id: "silk", label: qsTr("Silk"), focus: 0.5, accent: "ember", parts: [
+            { name: "fold", x: -40, y: 300, width: 1104, height: 130, dx: 16, dy: 0, tilt: 0 }] },
+        { id: "fjord", label: qsTr("Fjord"), focus: 0.52, accent: "teal", parts: [
+            { name: "shore", x: -40, y: 262, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
+        { id: "orbit", label: qsTr("Ringed planet"), focus: 0.52, accent: "violet", parts: [
+            { name: "moon", x: 422, y: 74, width: 48, height: 48, dx: 14, dy: -8, tilt: 6 }] },
+        { id: "rain", label: qsTr("Rain"), focus: 0.5, accent: "rose", parts: [] },
         { id: "mountains", label: qsTr("Mountains"), focus: 0.455, accent: "amber", parts: [
             { name: "trees", x: -40, y: 262, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
         { id: "city", label: qsTr("City"), focus: 0.45, accent: "ember", parts: [
@@ -35,6 +43,12 @@ QtObject {
         { id: "desk", label: qsTr("Night shift"), focus: 0.5, accent: "amber", parts: [
             { name: "cup", x: 292, y: 292, width: 84, height: 82, dx: 0, dy: 0, tilt: 0 },
             { name: "steam", x: 296, y: 246, width: 56, height: 66, dx: 0, dy: -4, tilt: 9 }] },
+        { id: "forest", label: qsTr("Forest"), focus: 0.52, accent: "moss", bright: true, parts: [
+            { name: "ground", x: -40, y: 318, width: 1104, height: 110, dx: 18, dy: 0, tilt: 0 }] },
+        { id: "clouds", label: qsTr("Above the clouds"), focus: 0.52, accent: "sky", bright: true, parts: [
+            { name: "near", x: -40, y: 270, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
+        { id: "paper", label: qsTr("Paper hills"), focus: 0.52, accent: "orange", bright: true, parts: [
+            { name: "near", x: -40, y: 300, width: 1104, height: 130, dx: 16, dy: 0, tilt: 0 }] },
         { id: "lighthouse", label: qsTr("Lighthouse"), focus: 0.5, accent: "sky", bright: true, parts: [
             { name: "boat", x: 356, y: 214, width: 100, height: 100, dx: 6, dy: 4, tilt: 3 },
             { name: "waves", x: -40, y: 292, width: 1104, height: 130, dx: 14, dy: 0, tilt: 0 }] },
@@ -45,21 +59,7 @@ QtObject {
             { name: "pencil", x: 146, y: 96, width: 220, height: 110, dx: 5, dy: 3, tilt: 4 }] },
         { id: "antenna", label: qsTr("Antenna"), focus: 0.5, accent: "teal", bright: true, parts: [
             { name: "waves", x: 430, y: -44, width: 260, height: 248, dx: 0, dy: 0, tilt: 0, glow: true },
-            { name: "trees", x: -40, y: 272, width: 1104, height: 150, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "glass", label: qsTr("Glass"), focus: 0.5, accent: "orange", parts: [] },
-        { id: "silk", label: qsTr("Silk"), focus: 0.5, accent: "ember", parts: [
-            { name: "fold", x: -40, y: 300, width: 1104, height: 130, dx: 16, dy: 0, tilt: 0 }] },
-        { id: "fjord", label: qsTr("Fjord"), focus: 0.52, accent: "teal", parts: [
-            { name: "shore", x: -40, y: 262, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "orbit", label: qsTr("Ringed planet"), focus: 0.52, accent: "violet", parts: [
-            { name: "moon", x: 422, y: 74, width: 48, height: 48, dx: 14, dy: -8, tilt: 6 }] },
-        { id: "rain", label: qsTr("Rain"), focus: 0.5, accent: "rose", parts: [] },
-        { id: "forest", label: qsTr("Forest"), focus: 0.52, accent: "moss", bright: true, parts: [
-            { name: "ground", x: -40, y: 318, width: 1104, height: 110, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "clouds", label: qsTr("Above the clouds"), focus: 0.52, accent: "sky", bright: true, parts: [
-            { name: "near", x: -40, y: 270, width: 1104, height: 160, dx: 18, dy: 0, tilt: 0 }] },
-        { id: "paper", label: qsTr("Paper hills"), focus: 0.52, accent: "orange", bright: true, parts: [
-            { name: "near", x: -40, y: 300, width: 1104, height: 130, dx: 16, dy: 0, tilt: 0 }] }
+            { name: "trees", x: -40, y: 272, width: 1104, height: 150, dx: 18, dy: 0, tilt: 0 }] }
     ]
     // Another one every day, that goes with the look.
     readonly property string daily: "daily"

@@ -688,10 +688,6 @@ Window {
         },
         "box-power": () => powerMenu.open(),
         "box-try": () => controllerBox.open("", qsTr("Try it out")),
-        "box-clock": () => {
-            window.open("clock");
-            host.page.own = true;
-        },
         "box-buttons": () => {
             ControllerMaps.set("games", ControllerMaps.presets.shooter);
             controllerBox.open("games", qsTr("Buttons in games"));

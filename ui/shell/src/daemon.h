@@ -80,6 +80,7 @@ public:
     bool asked() const { return m_asked; }
     QVariantMap snapshot() const { return m_snapshot; }
     QVariantMap throttle() const;
+    static QVariantMap withoutDeleted(QVariantMap throttle, const QVariantMap &deleted, const QVariantList &findings, double started);
     QVariantMap machine() const { return m_machine; }
     QVariantMap settings() const { return m_settings; }
     QVariantMap update() const { return m_update; }

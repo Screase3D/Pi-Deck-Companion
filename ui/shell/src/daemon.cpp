@@ -517,16 +517,19 @@ void Daemon::sortFindings()
 
 QVariantMap Daemon::throttle() const
 {
-    auto throttle = m_snapshot.value(u"throttle"_s).toMap();
+    return withoutDeleted(m_snapshot.value(u"throttle"_s).toMap(), m_settings.value(u"config"_s).toMap().value(u"dismissed"_s).toMap(), m_findings,
+                          m_snapshot.value(u"time"_s).toDouble() - 1000 * m_snapshot.value(u"uptime_s"_s).toDouble());
+}
+
+QVariantMap Daemon::withoutDeleted(QVariantMap throttle, const QVariantMap &deleted, const QVariantList &findings, double started)
+{
     if (throttle.isEmpty()) {
         return {};
     }
-    const auto dismissed = m_settings.value(u"config"_s).toMap().value(u"dismissed"_s).toMap();
-    const auto started = m_snapshot.value(u"time"_s).toDouble() - 1000 * m_snapshot.value(u"uptime_s"_s).toDouble();
     const auto forget = [&](const QString &id, std::initializer_list<QString> flags) {
-        const auto gone = dismissed.value(id).toMap();
+        const auto gone = deleted.value(id).toMap();
         // Found again means that it has happened again.
-        const bool again = std::any_of(m_findings.cbegin(), m_findings.cend(), [&](const QVariant &one) { return one.toMap().value(u"id"_s) == id; });
+        const bool again = std::any_of(findings.cbegin(), findings.cend(), [&](const QVariant &one) { return one.toMap().value(u"id"_s) == id; });
         if (gone.isEmpty() || gone.value(u"time"_s).toDouble() < started || again) {
             return;
         }

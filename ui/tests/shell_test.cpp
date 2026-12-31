@@ -1568,6 +1568,54 @@ private Q_SLOTS:
         QTRY_VERIFY(daemon->findings().isEmpty());
     }
 
+    void aDeletedWarningIsGoneEverywhere()
+    {
+        // The firmware remembers low voltage until the next start.
+        const QVariantMap seen{{u"under_voltage"_s, false}, {u"under_voltage_seen"_s, true}, {u"throttled_seen"_s, true}};
+        const auto deleted = [](double time) { return QVariantMap{{u"under-voltage"_s, QVariantMap{{u"time"_s, time}}}}; };
+        const auto voltage = [&](const QVariantMap &gone, const QVariantList &findings) {
+            return Daemon::withoutDeleted(seen, gone, findings, 1000).value(u"under_voltage_seen"_s).toBool();
+        };
+        QVERIFY(voltage({}, {}));
+        QVERIFY(!voltage(deleted(2000), {}));
+        // Deleted before this start, or it has happened again.
+        QVERIFY(voltage(deleted(500), {}));
+        QVERIFY(voltage(deleted(2000), {QVariantMap{{u"id"_s, u"under-voltage"_s}}}));
+        QVERIFY(Daemon::withoutDeleted(seen, deleted(2000), {}, 1000).value(u"throttled_seen"_s).toBool());
+        QVERIFY(Daemon::withoutDeleted({}, {}, {}, 0).isEmpty());
+    }
+
+    void projectsCanBeHidden()
+    {
+        open("projects");
+        QMetaObject::invokeMethod(page(), "hideRequested");
+        QTRY_COMPARE(route(), u"apps"_s);
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        QVERIFY(!prefs->property("projectsPage").toBool());
+        // The area does not lead to a page that is not there.
+        open("start");
+        QMetaObject::invokeMethod(m_window, "openArea", Q_ARG(QString, u"apps"_s));
+        QTRY_COMPARE(route(), u"apps"_s);
+        // Whoever opens it by a key or finds it with the search has it back.
+        open("projects");
+        QTRY_COMPARE(route(), u"projects"_s);
+        QVERIFY(prefs->property("projectsPage").toBool());
+    }
+
+    void theLoginScreenLooksTheSame()
+    {
+        auto *daemon = Daemon::create(nullptr, nullptr);
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        const auto look = [&] { return daemon->settings().value(u"config"_s).toMap().value(u"login"_s).toMap(); };
+        QTRY_VERIFY(!look().isEmpty());
+        const auto before = prefs->property("background");
+        prefs->setProperty("background", u"fjord"_s);
+        m_window->setProperty("tellsLogin", true);
+        QTRY_COMPARE_WITH_TIMEOUT(look().value(u"scene"_s).toString(), u"fjord"_s, 9000);
+        m_window->setProperty("tellsLogin", false);
+        prefs->setProperty("background", before);
+    }
+
     void findingsAndSelfTestShareAPage()
     {
         open("selftest");

@@ -57,7 +57,8 @@ add_test(NAME backup COMMAND backup-test)
 # The login screen runs in the program of SDDM, so only QtQuick is there.
 qt_add_executable(login-test login_test.cpp)
 target_link_libraries(login-test PRIVATE Qt6::Quick Qt6::Test)
-target_compile_definitions(login-test PRIVATE LOGIN_THEME="${CMAKE_BINARY_DIR}/login/pideck")
+target_compile_definitions(login-test PRIVATE LOGIN_THEME="${CMAKE_BINARY_DIR}/login/pideck"
+    SCENES="${CMAKE_SOURCE_DIR}/shell/qml/Scenes.qml")
 add_test(NAME login COMMAND login-test)
 set_tests_properties(login PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 

@@ -42,6 +42,7 @@ Item {
         color: tones[[...String(tile.game.console ?? "")].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tones.length]
         scale: tap.down ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
+        Glass { anchors.fill: parent; visible: !cover.ready; radius: parent.radius; tone: Qt.lighter(picture.color, 1.12) }
         RoundPicture {
             id: cover
             anchors.fill: parent

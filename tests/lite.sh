@@ -164,6 +164,8 @@ if in_deck "sudo modprobe mac80211_hwsim radios=1 && sleep 3 && ls -d /sys/class
 fi
 
 echo "== the login screen"
+# It gets the picture and the colour from the interface.
+in_deck "sudo pideckctl system login-look fjord '#4DBDAB'"
 restart
 wait_for 90 "pgrep -f sddm-greeter"
 sleep 12
@@ -172,6 +174,9 @@ in_deck "ps -eo user,args | grep -E 'sddm|labwc|Xorg' | grep -v grep" | tee "$pi
 # The session that is chosen, and the month in the language of the system.
 look greeter Pi-Deck "$(in_deck "date +%B")" || { grep -iE 'sddm|labwc|greeter' "$pictures/greeter.log" | tail -n 40; exit 1; }
 grep -q 'labwc.*greeter' "$pictures/greeter.txt"
+own=$(convert "$pictures/greeter.png" -fuzz 6% -fill '#FF00FF' -opaque '#4DBDAB' -fuzz 0 -fill black +opaque '#FF00FF' -fill white -opaque '#FF00FF' -format '%[fx:int(w*h*mean)]' info:)
+echo "   pixels in the chosen colour: $own"
+[ "$own" -gt 6000 ] || { small greeter; exit 1; }
 
 echo "== logging in"
 qmp text "$password"

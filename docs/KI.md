@@ -31,7 +31,7 @@ Die Zeile über dem Eingabefeld sagt immer, was die KI gerade tut: Modell laden,
 
 Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein.
 
-Das Mikrofon eines Bluetooth-Lautsprechers funktioniert nur im Telefon-Modus. Solange das Deck zuhört, klingt Musik deshalb schlechter. Zum dauerhaften Zuhören ist ein USB-Mikrofon besser.
+Das Mikrofon eines Bluetooth-Lautsprechers funktioniert nur im Telefon-Modus. Solange das Deck zuhört, klingt Musik deshalb schlechter. Die Antwort selbst kommt in voller Qualität: Das Deck schließt das Mikrofon vorher. Zum dauerhaften Zuhören ist ein USB-Mikrofon besser.
 
 Ein so kleines Modell irrt sich öfter als Claude. Für schwierige Fragen zum System ist Claude die bessere Wahl.
 

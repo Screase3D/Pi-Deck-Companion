@@ -44,11 +44,11 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    Item {
         id: sign
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-        width: 48; height: 48; radius: 10
-        color: icon.plain ? card.tone : "transparent"
+        width: 50; height: 50
+        Glass { anchors.fill: parent; visible: icon.plain; radius: 16; tone: card.tone }
         ProgramIcon {
             id: icon
             anchors { fill: parent; margins: plain ? 12 : 0 }

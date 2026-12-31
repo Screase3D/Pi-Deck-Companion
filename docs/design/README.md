@@ -3,13 +3,15 @@
 Oberfläche für 7 Zoll, 1024 × 600. Seit 3.0 gilt der Stil „Tiefe“: Der Hintergrund der Startseite liegt weich gezeichnet hinter allen Seiten, die Flächen darauf sind halb durchsichtig, die Bereiche stehen als Leiste am linken Rand.
 
 - `tokens.json` ist die Quelle für Farben, Schriften und Abstände. In QML gibt es dafür **eine** Datei (`Theme.qml`), keine festen Farbwerte in den Ansichten.
-- `hintergruende/zeichnen.py` erzeugt die Hintergründe samt der weich gezeichneten Fassungen.
+- `hintergruende/zeichnen.py` erzeugt die Hintergründe samt der weich gezeichneten Fassungen und der Kopien für den Anmeldebildschirm.
 - `bildschirme/` und `quelle/` zeigen den ersten Entwurf (bis 2.3). Aufbau und Maße dort gelten nicht mehr, sie bleiben als Herkunft von Motiv und Texten.
 
 ## Regeln
 
 - **Flächen:** `pane` liegt auf dem Hintergrund, `raised` hebt etwas von dem ab, was darunter liegt (Tasten, Zeilen), `surface` ist deckend und für Fenster über einer Seite. Flächen liegen nie in anderen Flächen, innen trennen dünne Linien.
 - **Durchsicht kostet nichts extra:** Weichgezeichnet wird vorher, nie beim Zeichnen. „Deckend“ unter Aussehen schaltet die Durchsicht ab. Passt ein helles Bild nicht zum dunklen Aussehen (oder umgekehrt), werden die Flächen dichter (`against`).
+- **Kacheln aus Glas:** Programme, der Katalog und Spiele ohne Bild liegen auf `Glass` – oben heller, Lichtkante, weicher Schein hinter dem Symbol. Die Farbe kommt aus dem Symbol (`pictures::shade`), ohne Symbol aus `Theme.tones`. Dieselbe Farbe hat das Ladebild
+- **Berührung:** Ein Tippen zählt, bis der Finger 48 px verrutscht ist (in Listen 16 px, dann wird gescrollt), egal wie lange er liegt. `Tap.around` vergrößert das Ziel über die Zeichnung hinaus. Am Rand des Bildschirms gibt es keine Lücke zwischen Taste und Rand
 - **Akzent:** eine Farbe pro Bildschirm, für das Wichtigste und für „an“. Voreingestellt passt sie zum Hintergrund, acht weitere sind wählbar.
 - Motiv sind die beiden Striche aus dem Logo. Sie tauchen in jeder Anzeige auf, die einen Füllstand zeigt (um 20° geneigte Balken).
 - Tasten mindestens 44 px hoch, für das Häufigste 48 bis 58 px. Text mindestens 14 px, in Zeilen 16 px.

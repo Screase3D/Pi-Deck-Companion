@@ -45,28 +45,12 @@
         <translation>Alle</translation>
     </message>
     <message>
-        <source>Used last</source>
-        <translation>Zuletzt benutzt</translation>
-    </message>
-    <message>
         <source>Games</source>
         <translation>Spiele</translation>
     </message>
     <message>
         <source>Internet</source>
         <translation>Internet</translation>
-    </message>
-    <message>
-        <source>Pictures and sound</source>
-        <translation>Bild und Ton</translation>
-    </message>
-    <message>
-        <source>Office and learning</source>
-        <translation>Büro und Lernen</translation>
-    </message>
-    <message>
-        <source>Development</source>
-        <translation>Entwicklung</translation>
     </message>
     <message>
         <source>Tools</source>
@@ -83,6 +67,30 @@
     <message>
         <source>Nothing is called like that.</source>
         <translation>So heißt hier nichts.</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation>Zuletzt</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Medien</translation>
+    </message>
+    <message>
+        <source>Office</source>
+        <translation>Büro</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <source>Name of a program or what it is for</source>
+        <translation>Name eines Programms oder wofür es ist</translation>
+    </message>
+    <message>
+        <source>Close the search</source>
+        <translation>Suche schließen</translation>
     </message>
 </context>
 <context>
@@ -873,10 +881,6 @@
 <context>
     <name>ClockPage</name>
     <message>
-        <source>Choose</source>
-        <translation>Auswählen</translation>
-    </message>
-    <message>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
@@ -913,88 +917,20 @@
         <translation>Suche beenden</translation>
     </message>
     <message>
-        <source>Search again</source>
-        <translation>Neu suchen</translation>
-    </message>
-    <message>
         <source>Find the limit</source>
         <translation>Limit suchen</translation>
-    </message>
-    <message>
-        <source>restarting in %1 s</source>
-        <translation>Neustart in %1 s</translation>
-    </message>
-    <message>
-        <source>testing %1 GHz</source>
-        <translation>%1 GHz werden getestet</translation>
-    </message>
-    <message>
-        <source>the search goes on in a moment</source>
-        <translation>die Suche geht gleich weiter</translation>
-    </message>
-    <message>
-        <source>found, on trial until you keep it</source>
-        <translation>gefunden, gilt bis zum Neustart</translation>
-    </message>
-    <message>
-        <source>on trial, until the next restart</source>
-        <translation>auf Probe, bis zum nächsten Neustart</translation>
-    </message>
-    <message>
-        <source>after a restart: %1</source>
-        <translation>nach dem Neustart: %1</translation>
-    </message>
-    <message>
-        <source>last trial with %1: %2</source>
-        <translation>letzter Probestart mit %1: %2</translation>
-    </message>
-    <message>
-        <source>the regular clock</source>
-        <translation>der Standardtakt</translation>
-    </message>
-    <message>
-        <source>Stress test, %1 of %2 s</source>
-        <translation>Stresstest, %1 von %2 s</translation>
-    </message>
-    <message>
-        <source>Stress test: %1</source>
-        <translation>Stresstest: %1</translation>
     </message>
     <message>
         <source>Stress test</source>
         <translation>Stresstest</translation>
     </message>
     <message>
-        <source>%1 checks, %2 errors, at most %3</source>
-        <translation>%1 Prüfungen, %2 Fehler, höchstens %3</translation>
-    </message>
-    <message>
-        <source>Loads all cores and checks their arithmetic</source>
-        <translation>Lastet alle Kerne aus und prüft ihre Ergebnisse</translation>
-    </message>
-    <message>
         <source>Stop</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <source>%1 min</source>
-        <translation>%1 Min.</translation>
-    </message>
-    <message>
-        <source>Processor clock</source>
-        <translation>CPU-Takt</translation>
-    </message>
-    <message>
         <source>Voltage</source>
         <translation>Spannung</translation>
-    </message>
-    <message>
-        <source>GPU clock</source>
-        <translation>GPU-Takt</translation>
-    </message>
-    <message>
-        <source>Stop the restart (%1)</source>
-        <translation>Neustart abbrechen (%1)</translation>
     </message>
     <message>
         <source>Drop</source>
@@ -1017,10 +953,6 @@
         <translation>Behalten</translation>
     </message>
     <message>
-        <source>Back to regular</source>
-        <translation>Zurück auf Standard</translation>
-    </message>
-    <message>
         <source>This only works on a Raspberry Pi 5.</source>
         <translation>Das geht nur auf einem Raspberry Pi 5.</translation>
     </message>
@@ -1035,42 +967,6 @@
     <message>
         <source>Open programs are closed.</source>
         <translation>Offene Programme werden beendet.</translation>
-    </message>
-    <message>
-        <source>now, then the regular clock again</source>
-        <translation>jetzt, danach wieder der Standardtakt</translation>
-    </message>
-    <message>
-        <source>now, %1 after the trial start</source>
-        <translation>jetzt, nach dem Probestart %1</translation>
-    </message>
-    <message>
-        <source>SSD, PCIe</source>
-        <translation>SSD, PCIe</translation>
-    </message>
-    <message>
-        <source>Levels</source>
-        <translation>Stufen</translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <source>Fast</source>
-        <translation>Schnell</translation>
-    </message>
-    <message>
-        <source>Very fast</source>
-        <translation>Schneller</translation>
-    </message>
-    <message>
-        <source>Maximum</source>
-        <translation>Maximum</translation>
-    </message>
-    <message>
-        <source>Back to the regular clock?</source>
-        <translation>Zurück zum Standardtakt?</translation>
     </message>
     <message>
         <source>It could not be measured</source>
@@ -1093,24 +989,8 @@
         <translation>auf Probe</translation>
     </message>
     <message>
-        <source>running</source>
-        <translation>läuft</translation>
-    </message>
-    <message>
-        <source>after a restart</source>
-        <translation>nach Neustart</translation>
-    </message>
-    <message>
-        <source>Your own</source>
-        <translation>Eigene</translation>
-    </message>
-    <message>
         <source>The deck restarts in %1 s</source>
         <translation>Das Deck startet in %1 s neu</translation>
-    </message>
-    <message>
-        <source>Pi-Deck is looking for the highest clock</source>
-        <translation>Pi-Deck sucht den höchsten Takt</translation>
     </message>
     <message>
         <source>Checks every result under full load, %1 of %2 s. Programs may be slow meanwhile.</source>
@@ -1119,10 +999,6 @@
     <message>
         <source>Passed, at most %1. Keep it and it stays after every start.</source>
         <translation>Bestanden, höchstens %1. Mit „Behalten“ gilt es bei jedem Start.</translation>
-    </message>
-    <message>
-        <source>Not passed: %1. A lower level is better for this deck.</source>
-        <translation>Nicht bestanden: %1. Für dieses Deck ist eine niedrigere Stufe besser.</translation>
     </message>
     <message>
         <source>Runs on trial until the next start. Check it for two minutes, then keep it.</source>
@@ -1137,10 +1013,6 @@
         <translation>Das schafft nicht jeder Pi 5. Es ist nur eine Probe: Hängt das Deck, schalte es aus und wieder ein, dann ist alles wie vorher.</translation>
     </message>
     <message>
-        <source>Needs a restart, the firmware sets the highest clock when it starts. If it hangs, switch the deck off and on and it is as before.</source>
-        <translation>Braucht einen Neustart, die Firmware legt den Höchsttakt beim Start fest. Hängt das Deck, schalte es aus und wieder ein, dann ist alles wie vorher.</translation>
-    </message>
-    <message>
         <source>The last trial with %1 did not work: %2</source>
         <translation>Der letzte Probestart mit %1 hat nicht geklappt: %2</translation>
     </message>
@@ -1151,14 +1023,6 @@
     <message>
         <source>Check, 2 min</source>
         <translation>Prüfen, 2 Min.</translation>
-    </message>
-    <message>
-        <source>Switch over</source>
-        <translation>Umschalten</translation>
-    </message>
-    <message>
-        <source>What it brings</source>
-        <translation>Was es bringt</translation>
     </message>
     <message>
         <source>Takes about 20 seconds …</source>
@@ -1229,36 +1093,112 @@
         <translation>Profil</translation>
     </message>
     <message>
-        <source>The clock follows the work. Games that keep only one or two cores busy stay cool, even at the highest level.</source>
-        <translation>Der Takt folgt der Arbeit. Spiele, die nur einen oder zwei Kerne beschäftigen, bleiben auch auf der höchsten Stufe kühl.</translation>
-    </message>
-    <message>
-        <source>How far does this Pi go?</source>
-        <translation>Wie weit kommt dieser Pi?</translation>
-    </message>
-    <message>
-        <source>Pi-Deck can find the highest clock by itself: it goes up in steps of 100 MHz, checks each one under full load and restarts in between. That takes about half an hour, and it goes on by itself after every start. What it finds is on trial until you keep it.</source>
-        <translation>Pi-Deck kann den höchsten Takt selbst finden: Es geht in Schritten von 100 MHz hoch, prüft jeden unter Volllast und startet dazwischen neu. Das dauert etwa eine halbe Stunde und geht nach jedem Start von allein weiter. Was es findet, läuft auf Probe, bis du es behältst.</translation>
-    </message>
-    <message>
-        <source>Set them</source>
-        <translation>Einstellen</translation>
-    </message>
-    <message>
-        <source>The regular clock. A faster level runs on trial first.</source>
-        <translation>Der Standardtakt. Eine schnellere Stufe läuft zuerst auf Probe.</translation>
-    </message>
-    <message>
-        <source>Now</source>
-        <translation>Jetzt</translation>
-    </message>
-    <message>
         <source>Full USB current</source>
         <translation>Voller USB-Strom</translation>
     </message>
     <message>
         <source>Holds %1 under full load</source>
         <translation>Hält %1 unter Volllast</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Next area</source>
+        <translation>Nächster Bereich</translation>
+    </message>
+    <message>
+        <source>Tries %1 GHz, %2 of %3 s</source>
+        <translation>Prüft %1 GHz, %2 von %3 s</translation>
+    </message>
+    <message>
+        <source>The search goes on in a moment</source>
+        <translation>Die Suche geht gleich weiter</translation>
+    </message>
+    <message>
+        <source>Back to what the Pi does by itself, after a restart.</source>
+        <translation>Zurück zu dem, was der Pi von selbst macht, nach einem Neustart.</translation>
+    </message>
+    <message>
+        <source>Runs on trial for one start. If it hangs, switch the deck off and on and it is as before.</source>
+        <translation>Läuft einen Start lang zur Probe. Hängt es, das Deck aus- und einschalten, dann ist alles wie vorher.</translation>
+    </message>
+    <message>
+        <source>Not passed: %1. This deck needs less clock or more voltage.</source>
+        <translation>Nicht bestanden: %1. Dieses Deck braucht weniger Takt oder mehr Spannung.</translation>
+    </message>
+    <message>
+        <source>Last check: %1, %2 errors, at most %3</source>
+        <translation>Letzte Prüfung: %1, %2 Fehler, höchstens %3</translation>
+    </message>
+    <message>
+        <source>The regular clock. Move the first slider to make the deck faster.</source>
+        <translation>Der normale Takt. Mit dem ersten Regler wird das Deck schneller.</translation>
+    </message>
+    <message>
+        <source>Loads all cores and checks their arithmetic. It shows whether the clock is stable and how hot the deck gets.</source>
+        <translation>Lastet alle Kerne aus und prüft, ob sie richtig rechnen. So zeigt sich, ob der Takt stabil ist und wie heiß das Deck wird.</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 Minuten</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Prozessor</translation>
+    </message>
+    <message>
+        <source>cooler and slower</source>
+        <translation>kühler und langsamer</translation>
+    </message>
+    <message>
+        <source>follows the clock</source>
+        <translation>folgt dem Takt</translation>
+    </message>
+    <message>
+        <source>little for this clock</source>
+        <translation>wenig für diesen Takt</translation>
+    </message>
+    <message>
+        <source>more than usual, runs hotter</source>
+        <translation>mehr als üblich, wird heißer</translation>
+    </message>
+    <message>
+        <source>suits the clock</source>
+        <translation>passt zum Takt</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Grafik</translation>
+    </message>
+    <message>
+        <source>for games</source>
+        <translation>für Spiele</translation>
+    </message>
+    <message>
+        <source>Faster SSD</source>
+        <translation>Schnellere SSD</translation>
+    </message>
+    <message>
+        <source>for Wine and Steam</source>
+        <translation>für Wine und Steam</translation>
+    </message>
+    <message>
+        <source>As it was</source>
+        <translation>Wie vorher</translation>
+    </message>
+    <message>
+        <source>Try it</source>
+        <translation>Ausprobieren</translation>
+    </message>
+    <message>
+        <source>Benchmark</source>
+        <translation>Benchmark</translation>
+    </message>
+    <message>
+        <source>Runs right now</source>
+        <translation>Läuft gerade</translation>
     </message>
 </context>
 <context>
@@ -4110,6 +4050,18 @@
         <source>About a watt. System, Optimise shows how the bootloader cuts it.</source>
         <translation>Rund ein Watt. Unter System, Optimieren steht, wie der Bootloader ihn abschaltet.</translation>
     </message>
+    <message>
+        <source>Login screen</source>
+        <translation>Anmeldebildschirm</translation>
+    </message>
+    <message>
+        <source>New every day</source>
+        <translation>Täglich neu</translation>
+    </message>
+    <message>
+        <source>Without picture</source>
+        <translation>Ohne Bild</translation>
+    </message>
 </context>
 <context>
     <name>FooterBar</name>
@@ -5798,6 +5750,10 @@
         <source>Colours</source>
         <translation>Farben</translation>
     </message>
+    <message>
+        <source>Hidden. The settings under Programs bring it back.</source>
+        <translation>Ausgeblendet. In den Einstellungen unter Programme kommt sie zurück.</translation>
+    </message>
 </context>
 <context>
     <name>MenuBox</name>
@@ -6471,6 +6427,26 @@
     <message>
         <source>Switches the local AI and Claude off. The diagnostics go on without them.</source>
         <translation>Schaltet die lokale KI und Claude aus. Die Diagnose läuft ohne sie weiter.</translation>
+    </message>
+    <message>
+        <source>Bluetooth speaker with microphone</source>
+        <translation>Bluetooth-Lautsprecher mit Mikrofon</translation>
+    </message>
+    <message>
+        <source>Closes the microphone first, the answer comes a second later</source>
+        <translation>Schließt erst das Mikrofon, die Antwort kommt eine Sekunde später</translation>
+    </message>
+    <message>
+        <source>Answers at once, but sounds like a telephone</source>
+        <translation>Antwortet sofort, klingt aber wie ein Telefon</translation>
+    </message>
+    <message>
+        <source>Full sound</source>
+        <translation>Voller Klang</translation>
+    </message>
+    <message>
+        <source>Quick</source>
+        <translation>Flott</translation>
     </message>
 </context>
 <context>
@@ -7161,6 +7137,14 @@
         <source>The programs of the last time, in their workspaces. No games</source>
         <translation>Die Programme vom letzten Mal auf ihren Arbeitsflächen. Keine Spiele</translation>
     </message>
+    <message>
+        <source>Page for own code</source>
+        <translation>Seite für eigenen Code</translation>
+    </message>
+    <message>
+        <source>Under Programs: folders with Git, from GitHub and back</source>
+        <translation>Unter Programme: Ordner mit Git, von GitHub und zurück</translation>
+    </message>
 </context>
 <context>
     <name>Projects</name>
@@ -7308,18 +7292,6 @@
         <translation>Editor …</translation>
     </message>
     <message>
-        <source>Pull</source>
-        <translation>Pull</translation>
-    </message>
-    <message>
-        <source>Push %1</source>
-        <translation>Push (%1)</translation>
-    </message>
-    <message>
-        <source>Push</source>
-        <translation>Push</translation>
-    </message>
-    <message>
         <source>Open in %1</source>
         <translation>In %1 öffnen</translation>
     </message>
@@ -7332,10 +7304,6 @@
         <translation>Editor wählen</translation>
     </message>
     <message>
-        <source>No projects yet</source>
-        <translation>Noch keine Projekte</translation>
-    </message>
-    <message>
         <source>Folders with Git show up here by themselves. New ones go into %1.</source>
         <translation>Ordner mit Git erscheinen hier von selbst. Neue kommen nach %1.</translation>
     </message>
@@ -7346,6 +7314,62 @@
     <message>
         <source>Tools for coding</source>
         <translation>Werkzeuge zum Coden</translation>
+    </message>
+    <message>
+        <source>What is this page for?</source>
+        <translation>Wofür ist diese Seite?</translation>
+    </message>
+    <message>
+        <source>For your own code. A project comes from GitHub, is changed here in an editor or by Claude, and goes back to GitHub. If you write nothing on the deck, you do not need it.</source>
+        <translation>Für eigenen Code. Ein Projekt kommt von GitHub, wird hier im Editor oder von Claude geändert und geht zurück zu GitHub. Wer auf dem Deck nichts programmiert, braucht sie nicht.</translation>
+    </message>
+    <message>
+        <source>From GitHub or an empty one</source>
+        <translation>Von GitHub oder ein leeres</translation>
+    </message>
+    <message>
+        <source>Hide this page</source>
+        <translation>Seite ausblenden</translation>
+    </message>
+    <message>
+        <source>Comes back in the settings under Programs</source>
+        <translation>Kommt in den Einstellungen unter Programme zurück</translation>
+    </message>
+    <message>
+        <source>Get changes</source>
+        <translation>Abholen</translation>
+    </message>
+    <message>
+        <source>Upload %1</source>
+        <translation>Hochladen (%1)</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Hochladen</translation>
+    </message>
+    <message>
+        <source>A place for your own code</source>
+        <translation>Platz für eigenen Code</translation>
+    </message>
+    <message>
+        <source>A project from GitHub, or an empty one</source>
+        <translation>Ein Projekt von GitHub oder ein leeres</translation>
+    </message>
+    <message>
+        <source>Change it</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>In an editor, in the terminal or with Claude</source>
+        <translation>Im Editor, im Terminal oder mit Claude</translation>
+    </message>
+    <message>
+        <source>Bring it back</source>
+        <translation>Zurückbringen</translation>
+    </message>
+    <message>
+        <source>One touch and GitHub has the new version</source>
+        <translation>Eine Berührung, und GitHub hat die neue Fassung</translation>
     </message>
 </context>
 <context>
@@ -7705,10 +7729,6 @@
         <translation>%1 min</translation>
     </message>
     <message>
-        <source>While it is dark</source>
-        <translation>Solange es dunkel ist</translation>
-    </message>
-    <message>
         <source>Nothing</source>
         <translation>Nichts</translation>
     </message>
@@ -7784,6 +7804,22 @@
         <source>Then the deck asks for your password. Super + L locks it at once.</source>
         <translation>Danach fragt das Deck nach deinem Passwort. Super + L sperrt sofort.</translation>
     </message>
+    <message>
+        <source>While it rests</source>
+        <translation>Im Ruhezustand</translation>
+    </message>
+    <message>
+        <source>Behind the clock</source>
+        <translation>Hinter der Uhr</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Hintergrund</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Schwarz</translation>
+    </message>
 </context>
 <context>
     <name>RingBox</name>
@@ -7857,6 +7893,38 @@
     <message>
         <source>Antenna</source>
         <translation>Antenne</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>Glas</translation>
+    </message>
+    <message>
+        <source>Silk</source>
+        <translation>Seide</translation>
+    </message>
+    <message>
+        <source>Fjord</source>
+        <translation>Fjord</translation>
+    </message>
+    <message>
+        <source>Ringed planet</source>
+        <translation>Ringplanet</translation>
+    </message>
+    <message>
+        <source>Rain</source>
+        <translation>Regen</translation>
+    </message>
+    <message>
+        <source>Forest</source>
+        <translation>Wald</translation>
+    </message>
+    <message>
+        <source>Above the clouds</source>
+        <translation>Über den Wolken</translation>
+    </message>
+    <message>
+        <source>Paper hills</source>
+        <translation>Papierhügel</translation>
     </message>
 </context>
 <context>
@@ -9584,6 +9652,14 @@
         <source>Glass</source>
         <translation>Glas</translation>
     </message>
+    <message>
+        <source>Login screen looks like this one</source>
+        <translation>Anmeldebildschirm sieht genauso aus</translation>
+    </message>
+    <message>
+        <source>Same picture and same colour</source>
+        <translation>Gleiches Bild und gleiche Farbe</translation>
+    </message>
 </context>
 <context>
     <name>Setup</name>
@@ -10266,10 +10342,6 @@
     <message>
         <source>Too hot, the deck slows down</source>
         <translation>Zu heiß, das Deck drosselt</translation>
-    </message>
-    <message>
-        <source>Voltage was too low since the start</source>
-        <translation>Seit dem Start war die Spannung zu niedrig</translation>
     </message>
     <message>
         <source>Start</source>
@@ -11617,6 +11689,17 @@
     <message>
         <source>Keep</source>
         <translation>Behalten</translation>
+    </message>
+</context>
+<context>
+    <name>TuneRow</name>
+    <message>
+        <source>%1: less</source>
+        <translation>%1: weniger</translation>
+    </message>
+    <message>
+        <source>%1: more</source>
+        <translation>%1: mehr</translation>
     </message>
 </context>
 <context>
