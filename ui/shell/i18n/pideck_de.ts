@@ -6446,7 +6446,7 @@
     </message>
     <message>
         <source>Quick</source>
-        <translation>Flott</translation>
+        <translation>Schnell</translation>
     </message>
 </context>
 <context>
