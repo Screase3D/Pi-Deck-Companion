@@ -13,9 +13,9 @@ work=$(mktemp -d)
 # Not where a normal user looks, and the program has to find it anyway.
 iw() { /usr/sbin/iw "$@"; }
 
-# The cable belongs to the machine.
+# The cable belongs to the machine, and the other radios are routers.
 sudo mkdir -p /etc/NetworkManager/conf.d
-printf '[keyfile]\nunmanaged-devices=*,except:type:wifi\n' | sudo tee /etc/NetworkManager/conf.d/10-wifi-only.conf > /dev/null
+printf '[keyfile]\nunmanaged-devices=*,except:interface-name:wlan0\n' | sudo tee /etc/NetworkManager/conf.d/10-only-the-deck.conf > /dev/null
 sudo apt-get -qq update
 sudo apt-get -qq install -y --no-install-recommends iw hostapd network-manager wpasupplicant bluez iputils-ping \
     python3-venv polkitd curl > "$work/apt.log" 2>&1 || { tail -20 "$work/apt.log"; exit 1; }
@@ -31,6 +31,7 @@ RULE
 
 sudo modprobe mac80211_hwsim radios=4
 sleep 2
+sudo rfkill unblock all 2>/dev/null || true
 mapfile -t cards < <(iw dev | awk '$1 == "Interface" { print $2 }' | sort)
 [ ${#cards[@]} -ge 4 ] || { echo "no radios in this kernel"; iw dev; exit 1; }
 echo "radios: ${cards[*]}"
@@ -39,7 +40,8 @@ echo "radios: ${cards[*]}"
 router() { # card, name and the rest of its settings
     local card=$1 name=$2
     shift 2
-    sudo nmcli device set "$card" managed no 2>/dev/null || true
+    sudo ip link set "$card" down
+    sudo iw dev "$card" set type __ap
     { printf 'interface=%s\ndriver=nl80211\nhw_mode=g\nssid2=P"%s"\n' "$card" "$name"; printf '%s\n' "$@"; } > "$work/$card.conf"
     sudo hostapd -B "$work/$card.conf" > "$work/$card.log" 2>&1 || { cat "$work/$card.log"; exit 1; }
 }
