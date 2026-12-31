@@ -18,11 +18,14 @@ Item {
     function land(): void { filters.focusCurrent(); }
 
     function showForScreenshot(name: string): void {
-        const one = Scout.things.find(t => name === "tools-inside" ? t.kind === "" || t.kind === "home" : t.kind === "sensor");
+        const one = page.things.find(t => name === "tools-inside" ? t.kind === "" || t.kind === "home" : t.kind === "sensor");
         show(one?.id ?? "");
         if (name === "tools-inside")
             Scout.look(chosen);
     }
+    // Only what somebody sees is worked out again and again.
+    property var things: []
+    Binding on things { value: Scout.things; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("blue", wanted ? ["blue"] : [])
     // Back from a device to the radar.
@@ -40,12 +43,12 @@ Item {
     property string filter: "all"
     property string chosen
     property var last: null
-    readonly property var found: Scout.things.find(t => t.id === chosen) ?? null
+    readonly property var found: page.things.find(t => t.id === chosen) ?? null
     onFoundChanged: if (found) last = found
     // Whoever has just gone stays readable.
     readonly property var thing: chosen === "" ? null : found ?? last
     readonly property var inside: Scout.inside.id === chosen && chosen !== "" ? Scout.inside : null
-    readonly property var here: Scout.things.filter(t => (t.signal !== null && t.signal !== undefined) || t.connected)
+    readonly property var here: page.things.filter(t => (t.signal !== null && t.signal !== undefined) || t.connected)
     function named(t: var): bool { return t.name !== "" || t.paired; }
 
     Panel {

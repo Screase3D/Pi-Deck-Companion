@@ -19,7 +19,10 @@ Item {
         (thing ? sound : first ? first : nobody).forceActiveFocus();
     }
 
-    function showForScreenshot(name: string): void { Scout.sought = Scout.things.find(t => t.kind === "tracker")?.id ?? ""; }
+    function showForScreenshot(name: string): void { Scout.sought = page.things.find(t => t.kind === "tracker")?.id ?? ""; }
+    // Only what somebody sees is worked out again and again.
+    property var things: []
+    Binding on things { value: Scout.things; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("seek", wanted ? ["blue"] : [])
     onShownChanged: if (!shown) Scout.ticking = false
@@ -31,7 +34,7 @@ Item {
     }
 
     property var last: null
-    readonly property var found: Scout.things.find(t => t.id === Scout.sought) ?? null
+    readonly property var found: page.things.find(t => t.id === Scout.sought) ?? null
     onFoundChanged: if (found) last = found
     readonly property var thing: Scout.sought === "" ? null : found ?? last
     readonly property real near: Scout.nearness
@@ -71,7 +74,7 @@ Item {
             cacheBuffer: 400
             cellWidth: Math.floor(width / 2)
             cellHeight: 62
-            model: KeyedList { rank: "signal"; slack: 8; rows: Scout.things.filter(t => t.signal !== null && t.signal !== undefined) }
+            model: KeyedList { rank: "signal"; slack: 8; rows: page.things.filter(t => t.signal !== null && t.signal !== undefined) }
             move: Transition { enabled: Theme.motion; NumberAnimation { properties: "x,y"; duration: Theme.slow; easing.type: Easing.OutCubic } }
             displaced: Transition { enabled: Theme.motion; NumberAnimation { properties: "x,y"; duration: Theme.slow; easing.type: Easing.OutCubic } }
             delegate: ToolRow {

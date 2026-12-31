@@ -17,10 +17,13 @@ Item {
     readonly property Item entry: null
     function land(): void { list.land(); }
 
+    // Only what somebody sees is worked out again and again.
+    property var things: []
+    Binding on things { value: Scout.things; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("trackers", wanted ? ["blue"] : [])
 
-    readonly property var trackers: Scout.things.filter(t => t.kind === "tracker" && t.signal !== null && t.signal !== undefined)
+    readonly property var trackers: page.things.filter(t => t.kind === "tracker" && t.signal !== null && t.signal !== undefined)
     readonly property var alone: trackers.filter(t => t.alone)
     // Long enough to have come along.
     readonly property bool follows: alone.some(t => t.since > 600)

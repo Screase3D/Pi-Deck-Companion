@@ -18,19 +18,22 @@ Item {
     readonly property Item entry: again
 
     function showForScreenshot(name: string): void {
-        chosen = Scout.devices.find(d => d.gateway)?.mac ?? "";
+        chosen = page.devices.find(d => d.gateway)?.mac ?? "";
         if (device)
             Scout.askPorts(device.ip);
     }
+    // Only what somebody sees is worked out again and again.
+    property var devices: []
+    Binding on devices { value: Scout.devices; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("lan", wanted ? ["lan"] : [])
 
     readonly property bool busy: Scout.progress >= 0
     property string chosen
-    readonly property var here: Scout.devices.filter(d => !d.last)
+    readonly property var here: page.devices.filter(d => !d.last)
     // Those with something to say come first, then as they are numbered.
-    readonly property var rows: Scout.devices.map(d => Object.assign({ place: (d.contested ? 4000 : 0) + (d.fresh ? 2000 : 0) - (d.last ? 1000 : 0) - Number(d.ip.split(".").pop()) }, d))
-    readonly property var device: Scout.devices.find(d => (d.mac || d.ip) === chosen) ?? Scout.devices.find(d => d.contested) ?? Scout.devices.find(d => d.fresh) ?? Scout.devices.find(d => d.gateway) ?? null
+    readonly property var rows: page.devices.map(d => Object.assign({ place: (d.contested ? 4000 : 0) + (d.fresh ? 2000 : 0) - (d.last ? 1000 : 0) - Number(d.ip.split(".").pop()) }, d))
+    readonly property var device: page.devices.find(d => (d.mac || d.ip) === chosen) ?? page.devices.find(d => d.contested) ?? page.devices.find(d => d.fresh) ?? page.devices.find(d => d.gateway) ?? null
     property var ports: ({})
     function readPorts(): void { ports = device ? Scout.ports(device.ip) : ({}); }
     onDeviceChanged: readPorts()

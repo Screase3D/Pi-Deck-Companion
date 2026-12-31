@@ -13080,6 +13080,10 @@
         <source>read along</source>
         <translation>einfach mitlesen</translation>
     </message>
+    <message>
+        <source>waits while music plays</source>
+        <translation>pausiert, solange Musik läuft</translation>
+    </message>
 </context>
 <context>
     <name>TrackersPage</name>

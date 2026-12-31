@@ -18,10 +18,14 @@ Item {
     readonly property Item entry: mark
 
     function showForScreenshot(name: string): void { keep([{ signal: -48, down: 780, name: qsTr("Desk") }, { signal: -63, down: 390, name: qsTr("Kitchen") }, { signal: -79, down: 58, name: qsTr("Balcony") }]); }
+    // Only what somebody sees is worked out again and again.
+    property var strengths: []
+    Binding on strengths { value: Scout.strengths; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var link: ({})
+    Binding on link { value: Scout.link; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("signal", wanted ? ["link"] : [])
 
-    readonly property var link: Scout.link
     readonly property bool here: link.connected ?? false
     readonly property var places: Prefs.walkPlaces.map(line => {
         const parts = line.split(" ");
@@ -30,7 +34,7 @@ Item {
     function keep(list: var): void { Prefs.walkPlaces = list.map(p => [p.signal, p.down, p.name].join(" ")); }
     // The last three seconds, a single one jumps.
     readonly property var calm: {
-        const last = Scout.strengths.slice(-3).filter(v => v !== null && v !== undefined);
+        const last = page.strengths.slice(-3).filter(v => v !== null && v !== undefined);
         return last.length > 0 ? Math.round(last.reduce((a, b) => a + b, 0) / last.length) : null;
     }
     function remember(): void {
@@ -80,7 +84,7 @@ Item {
             to: -30
             color: Theme.strength(page.calm)
             label: value => "−" + Math.abs(value)
-            values: Scout.strengths
+            values: page.strengths
         }
         Row {
             id: values

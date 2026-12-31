@@ -16,10 +16,12 @@ Item {
     readonly property Item entry: start
 
     function showForScreenshot(name: string): void { Scout.measure(); }
+    // Only what somebody sees is worked out again and again.
+    property var way: ({})
+    Binding on way { value: Scout.way; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("route", wanted ? ["path", "link"] : [])
 
-    readonly property var way: Scout.way
     readonly property var near: way.gateway ?? ({})
     readonly property var far: way.outside ?? ({})
     readonly property var verdict: Air.verdict(way.verdict)

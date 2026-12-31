@@ -12,11 +12,14 @@ Item {
     readonly property string note: qsTr("BTHome, Xiaomi, RuuviTag and others that send openly")
     readonly property Item entry: board
 
+    // Only what somebody sees is worked out again and again.
+    property var things: []
+    Binding on things { value: Scout.things; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("sensors", wanted ? ["blue"] : [])
 
-    readonly property var open: Scout.things.filter(t => (t.readings ?? []).length > 0)
-    readonly property int closed: Scout.things.filter(t => t.locked).length
+    readonly property var open: page.things.filter(t => (t.readings ?? []).length > 0)
+    readonly property int closed: page.things.filter(t => t.locked).length
 
     // The grid would hand the focus on to the first sensor.
     Item {

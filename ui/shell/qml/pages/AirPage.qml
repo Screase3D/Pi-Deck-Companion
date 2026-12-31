@@ -16,13 +16,20 @@ Item {
     readonly property Item entry: null
     function land(): void { bands.focusCurrent(); }
 
-    function showForScreenshot(name: string): void { chosen = Scout.nets.find(n => n.security === "wep")?.bssid ?? ""; }
+    function showForScreenshot(name: string): void { chosen = page.nets.find(n => n.security === "wep")?.bssid ?? ""; }
+    // Only what somebody sees is worked out again and again.
+    property var nets: []
+    Binding on nets { value: Scout.nets; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var own: ({})
+    Binding on own { value: Scout.own; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var link: ({})
+    Binding on link { value: Scout.link; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("air", wanted ? ["air", "link"] : [])
 
     property string band: "all"
     property string chosen
-    readonly property var net: Scout.nets.find(n => n.bssid === chosen) ?? (Scout.own.bssid ? Scout.own : Scout.nets[0]) ?? null
+    readonly property var net: page.nets.find(n => n.bssid === chosen) ?? (page.own.bssid ? page.own : page.nets[0]) ?? null
 
     Panel {
         id: left
@@ -34,7 +41,7 @@ Item {
             stretch: true
             buttonHeight: 44
             options: [
-                { value: "all", label: qsTr("All") + " · " + Scout.nets.length },
+                { value: "all", label: qsTr("All") + " · " + page.nets.length },
                 { value: "2.4", label: Fmt.number(2.4, 1) + " GHz" },
                 { value: "5", label: "5 GHz" }
             ]
@@ -47,7 +54,7 @@ Item {
             key: "bssid"
             rank: "signal"
             first: "mine"
-            rows: Scout.nets.filter(n => page.band === "all" || n.band === page.band)
+            rows: page.nets.filter(n => page.band === "all" || n.band === page.band)
             emptyText: qsTr("Listening …")
             delegate: ToolRow {
                 required property var row
@@ -120,7 +127,7 @@ Item {
                 ValueRow { width: parent.width; label: qsTr("Width"); value: (page.net?.width ?? 0) + " MHz" }
                 ValueRow { width: parent.width; label: qsTr("Standard"); value: Air.standard(page.net) }
                 ValueRow { width: parent.width; visible: page.net?.load !== undefined && page.net?.load !== null; label: qsTr("Busy"); value: Fmt.percent((page.net?.load ?? 0) * 100) + (page.net?.clients ? " · " + qsTr("%n device(s)", "", page.net.clients) : "") }
-                ValueRow { width: parent.width; visible: !!page.net?.mine && !!Scout.link.down; label: qsTr("Rate"); value: Fmt.unit(Scout.link.down, 0, "Mbit/s") }
+                ValueRow { width: parent.width; visible: !!page.net?.mine && !!page.link.down; label: qsTr("Rate"); value: Fmt.unit(page.link.down, 0, "Mbit/s") }
                 ValueRow { width: parent.width; visible: !!page.net?.maker; label: qsTr("Maker"); value: page.net?.maker ?? "" }
                 ValueRow { width: parent.width; label: qsTr("Address"); value: page.net?.bssid ?? "" }
             }

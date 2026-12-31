@@ -17,16 +17,36 @@ Item {
     readonly property string note: Session.simulated ? qsTr("Simulated readings") : qsTr("It only listens, and only while this page is open")
     readonly property Item entry: air
 
+    // Only what somebody sees is worked out again and again.
+    property var nets: []
+    Binding on nets { value: Scout.nets; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var things: []
+    Binding on things { value: Scout.things; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var remarks: []
+    Binding on remarks { value: Scout.remarks; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var channels: []
+    Binding on channels { value: Scout.channels; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var own: ({})
+    Binding on own { value: Scout.own; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var link: ({})
+    Binding on link { value: Scout.link; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var way: ({})
+    Binding on way { value: Scout.way; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
-    onWantedChanged: Scout.want("tools", wanted ? ["air", "link", "blue", "path"] : [])
+    // Looking for devices would make the music stutter, and here nobody has asked
+    // for it.
+    readonly property bool music: Player.playing
+    readonly property var topics: !wanted ? [] : ["air", "link", "path"].concat(music ? [] : ["blue"])
+    onTopicsChanged: Scout.want("tools", topics)
+    onShownChanged: if (shown) Player.refresh()
 
-    readonly property var trackers: Scout.things.filter(t => t.kind === "tracker" && t.signal !== null)
-    readonly property var sensors: Scout.things.filter(t => (t.readings ?? []).length > 0)
-    readonly property int worries: Scout.remarks.filter(r => r.level !== "good").length
-    readonly property bool danger: Scout.remarks.some(r => r.level === "bad")
-    readonly property string band: Scout.own.band ?? "5"
-    readonly property var best: Scout.channels.find(c => c.band === band && c.best) ?? null
-    readonly property var verdict: Air.verdict(Scout.way.verdict)
+    readonly property var trackers: page.things.filter(t => t.kind === "tracker" && t.signal !== null)
+    readonly property var sensors: page.things.filter(t => (t.readings ?? []).length > 0)
+    readonly property int worries: page.remarks.filter(r => r.level !== "good").length
+    readonly property bool danger: page.remarks.some(r => r.level === "bad")
+    readonly property string band: page.own.band ?? "5"
+    readonly property var best: page.channels.find(c => c.band === band && c.best) ?? null
+    readonly property var verdict: Air.verdict(page.way.verdict)
 
     Flickable {
         id: scroll
@@ -54,7 +74,7 @@ Item {
                 width: grid.two; height: grid.high
                 icon: "wifi"
                 label: qsTr("Wi-Fi scanner")
-                aside: Scout.nets.length > 0 ? qsTr("%n network(s)", "", Scout.nets.length) : ""
+                aside: page.nets.length > 0 ? qsTr("%n network(s)", "", page.nets.length) : ""
                 onOpened: page.growRequested("air", this)
                 Spectrum {
                     id: lower
@@ -62,17 +82,17 @@ Item {
                     width: parent.width * 0.4
                     band: "2.4"
                     detailed: false
-                    nets: Scout.nets
+                    nets: page.nets
                 }
                 Spectrum {
                     anchors { left: lower.right; leftMargin: 18; right: parent.right; top: parent.top; bottom: lower.bottom }
                     band: "5"
                     detailed: false
-                    nets: Scout.nets
+                    nets: page.nets
                 }
                 DeckText {
                     anchors.centerIn: parent
-                    visible: Scout.nets.length === 0
+                    visible: page.nets.length === 0
                     text: Air.fault("air", Scout.faults) || qsTr("Listening …")
                     color: Theme.quiet
                 }
@@ -91,14 +111,14 @@ Item {
                 icon: "bluetooth"
                 label: qsTr("Bluetooth scanner")
                 onOpened: page.growRequested("blue", this)
-                value: Air.fault("blue", Scout.faults) ? "" : String(Scout.things.filter(t => t.signal !== null).length)
-                detail: qsTr("devices in reach")
+                value: Air.fault("blue", Scout.faults) ? "" : String(page.things.filter(t => t.signal !== null).length)
+                detail: page.music ? qsTr("waits while music plays") : qsTr("devices in reach")
                 Radar {
                     anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: -26; bottom: parent.bottom; bottomMargin: -4 }
                     width: height
                     small: true
-                    things: Scout.things
-                    scanning: page.wanted && Air.fault("blue", Scout.faults) === ""
+                    things: page.things
+                    scanning: page.topics.includes("blue") && Air.fault("blue", Scout.faults) === ""
                 }
                 DeckText {
                     anchors { left: parent.left; bottom: parent.bottom }
@@ -117,10 +137,10 @@ Item {
                 width: grid.one; height: grid.low
                 icon: "pulse"
                 label: qsTr("Signal")
-                value: Scout.link.connected ? "−" + Math.abs(Scout.link.signal) : Fmt.none
+                value: page.link.connected ? "−" + Math.abs(page.link.signal) : Fmt.none
                 unit: "dBm"
-                aside: Scout.link.connected ? Air.strength(Scout.link.signal) : ""
-                share: Scout.link.connected ? Air.share(Scout.link.signal) : 0
+                aside: page.link.connected ? Air.strength(page.link.signal) : ""
+                share: page.link.connected ? Air.share(page.link.signal) : 0
                 limits: [1, 1, 1]
                 onOpened: page.growRequested("signal", this)
             }
@@ -130,8 +150,8 @@ Item {
                 width: grid.one; height: grid.low
                 icon: "bars"
                 label: qsTr("Channels")
-                value: Scout.own.channel ?? Fmt.none
-                unit: Scout.own.band ? (Scout.own.band === "5" ? "5" : Fmt.number(2.4, 1)) + " GHz" : ""
+                value: page.own.channel ?? Fmt.none
+                unit: page.own.band ? (page.own.band === "5" ? "5" : Fmt.number(2.4, 1)) + " GHz" : ""
                 detail: !page.best ? "" : page.best.mine ? qsTr("nothing is quieter") : qsTr("%1 is quieter").arg(page.best.channel)
                 onOpened: page.growRequested("channels", this)
             }
@@ -143,8 +163,8 @@ Item {
                 label: qsTr("Wi-Fi check")
                 word: true
                 alarming: page.danger
-                value: Scout.remarks.length === 0 ? Fmt.none : page.danger ? qsTr("Not safe") : page.worries > 0 ? qsTr("Almost perfect") : qsTr("Safe")
-                detail: Scout.remarks.length === 0 ? "" : page.worries > 0 ? qsTr("%n hint(s)", "", page.worries) : qsTr("nothing to improve")
+                value: page.remarks.length === 0 ? Fmt.none : page.danger ? qsTr("Not safe") : page.worries > 0 ? qsTr("Almost perfect") : qsTr("Safe")
+                detail: page.remarks.length === 0 ? "" : page.worries > 0 ? qsTr("%n hint(s)", "", page.worries) : qsTr("nothing to improve")
                 onOpened: page.growRequested("guard", this)
             }
             InfoTile {
@@ -156,7 +176,7 @@ Item {
                 word: true
                 alarming: page.verdict.bad
                 value: page.verdict.word
-                detail: Scout.way.outside?.average ? Air.ms(Scout.way.outside.average) + " " + qsTr("to the internet") : ""
+                detail: page.way.outside?.average ? Air.ms(page.way.outside.average) + " " + qsTr("to the internet") : ""
                 onOpened: page.growRequested("route", this)
             }
 

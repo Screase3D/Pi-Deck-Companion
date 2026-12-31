@@ -16,16 +16,21 @@ Item {
     readonly property Item entry: null
     function land(): void { bands.focusCurrent(); }
 
+    // Only what somebody sees is worked out again and again.
+    property var nets: []
+    Binding on nets { value: Scout.nets; when: page.shown; restoreMode: Binding.RestoreNone }
+    property var channels: []
+    Binding on channels { value: Scout.channels; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("channels", wanted ? ["air"] : [])
 
     // The own band at first, afterwards whatever was chosen.
     property string asked
     readonly property string band: asked || (Scout.own.band ?? "2.4")
-    readonly property var list: Scout.channels.filter(c => c.band === band)
+    readonly property var list: page.channels.filter(c => c.band === band)
     readonly property var best: list.find(c => c.best) ?? null
     // The own router may send in both bands.
-    readonly property var own: Scout.nets.find(n => n.mine && n.band === band) ?? Scout.nets.find(n => n.same && n.band === band) ?? null
+    readonly property var own: page.nets.find(n => n.mine && n.band === band) ?? page.nets.find(n => n.same && n.band === band) ?? null
     readonly property var mine: {
         if (!own)
             return null;
@@ -52,14 +57,14 @@ Item {
         }
         DeckText {
             anchors { left: parent.left; leftMargin: Theme.inner; right: bands.left; rightMargin: 12; verticalCenter: bands.verticalCenter }
-            text: qsTr("%n network(s) in this band", "", Scout.nets.filter(n => n.band === page.band).length)
+            text: qsTr("%n network(s) in this band", "", page.nets.filter(n => n.band === page.band).length)
             color: Theme.quiet
         }
         Spectrum {
             objectName: "spectrum"
             anchors { fill: parent; leftMargin: Theme.inner; rightMargin: Theme.inner; topMargin: 58; bottomMargin: 6 }
             band: page.band
-            nets: Scout.nets
+            nets: page.nets
         }
     }
     Panel {

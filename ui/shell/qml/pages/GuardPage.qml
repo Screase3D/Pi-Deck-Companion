@@ -12,12 +12,15 @@ Item {
     readonly property string note: qsTr("Judged by what the router says about itself")
     readonly property Item entry: list
 
+    // Only what somebody sees is worked out again and again.
+    property var remarks: []
+    Binding on remarks { value: Scout.remarks; when: page.shown; restoreMode: Binding.RestoreNone }
     readonly property bool wanted: shown && Window.active
     onWantedChanged: Scout.want("guard", wanted ? ["air"] : [])
 
-    readonly property int bad: Scout.remarks.filter(r => r.level === "bad").length
-    readonly property int hinted: Scout.remarks.filter(r => r.level === "hint").length
-    readonly property bool known: Scout.remarks.length > 0
+    readonly property int bad: page.remarks.filter(r => r.level === "bad").length
+    readonly property int hinted: page.remarks.filter(r => r.level === "hint").length
+    readonly property bool known: page.remarks.length > 0
     readonly property real mark: known ? Math.max(0.1, 1 - bad * 0.45 - hinted * 0.12) : 0
 
     Panel {
@@ -74,7 +77,7 @@ Item {
             width: list.width
             spacing: 10
             Repeater {
-                model: Scout.remarks
+                model: page.remarks
                 Panel {
                     id: card
                     required property var modelData

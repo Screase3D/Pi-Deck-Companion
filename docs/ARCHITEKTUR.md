@@ -406,7 +406,7 @@ Boards kommen aus `/dev/serial/by-id`, ihren Namen nennt der USB-Eintrag. Der se
 - **Was der Chip nicht kann:** fremden Datenverkehr mitlesen (kein Monitor-Modus), 6 GHz, und klassische Bluetooth-Geräte, die sich nicht sichtbar machen
 - **Bewusst nicht dabei:** alles, was andere stört oder in fremde Netze eindringt
 
-`--simulate` erfindet eine Nachbarschaft in genau dem Format, das `iw` ausgibt. `tests/radio.sh` prüft den echten Weg mit Funkgeräten, die es nur im Kernel gibt (`mac80211_hwsim` mit hostapd, `hci_vhci` mit bumble).
+`--simulate` erfindet eine Nachbarschaft in genau dem Format, das `iw` ausgibt. `tests/radio.sh` prüft den echten Weg in einem virtuellen Debian 13 mit Funkgeräten, die es nur im Kernel gibt (`mac80211_hwsim` mit hostapd, `hci_vhci` mit bumble).
 
 ## Fernzugriff
 
