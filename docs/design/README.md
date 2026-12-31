@@ -10,7 +10,7 @@ Oberfläche für 7 Zoll, 1024 × 600. Seit 3.0 gilt der Stil „Tiefe“: Der Hi
 
 - **Flächen:** `pane` liegt auf dem Hintergrund, `raised` hebt etwas von dem ab, was darunter liegt (Tasten, Zeilen), `surface` ist deckend und für Fenster über einer Seite. Flächen liegen nie in anderen Flächen, innen trennen dünne Linien.
 - **Durchsicht kostet nichts extra:** Weichgezeichnet wird vorher, nie beim Zeichnen. „Deckend“ unter Aussehen schaltet die Durchsicht ab. Passt ein helles Bild nicht zum dunklen Aussehen (oder umgekehrt), werden die Flächen dichter (`against`).
-- **Kacheln aus Glas:** Programme, der Katalog und Spiele ohne Bild liegen auf `Glass` – oben heller, Lichtkante, weicher Schein hinter dem Symbol. Die Farbe kommt aus dem Symbol (`pictures::shade`), ohne Symbol aus `Theme.tones`. Dieselbe Farbe hat das Ladebild
+- **Kacheln aus Glas:** Programme, der Katalog und Spiele ohne Bild liegen auf `Glass`, derselben Fläche wie überall, oben etwas heller und mit Lichtkante. Kacheln haben nie eine eigene Farbe, die kommt nur vom Symbol. Farbige Flächen (3.1) wirkten neben zwanzig verschiedenen Symbolen wirr
 - **Berührung:** Ein Tippen zählt, bis der Finger 48 px verrutscht ist (in Listen 16 px, dann wird gescrollt), egal wie lange er liegt. `Tap.around` vergrößert das Ziel über die Zeichnung hinaus. Am Rand des Bildschirms gibt es keine Lücke zwischen Taste und Rand
 - **Akzent:** eine Farbe pro Bildschirm, für das Wichtigste und für „an“. Voreingestellt passt sie zum Hintergrund, acht weitere sind wählbar.
 - Motiv sind die beiden Striche aus dem Logo. Sie tauchen in jeder Anzeige auf, die einen Füllstand zeigt (um 20° geneigte Balken).
@@ -48,7 +48,7 @@ Drei Stufen (`Prefs.motion`, `Prefs.lively`): aus, ruhig, lebendig. Dauer und Ku
 |---|---|---|
 | Seitenwechsel | schieben und blenden | dazu steigen die Karten in Leserichtung nacheinander auf (`PageHost.raise`) |
 | Kachel der System-Übersicht | schieben und blenden | wächst zur Seite auf, zurück schrumpft sie in die Kachel (`PageHost.origin`) |
-| Programm startet | einblenden | Kreis öffnet sich an der Stelle der Berührung (`LaunchCover`) |
+| Programm startet | einblenden | die Seite geht, der Hintergrund bleibt, das Symbol wandert von der Kachel in die Mitte (`LaunchCover`) |
 | Dialoge, Knöpfe, Kacheln | kurz und gerade | gehen etwas zu weit und kommen zurück (`Theme.pop`, `Theme.spring`) |
 | Hell und Dunkel | sofort | das alte Bild blendet über dem neuen aus |
 | Start | | die beiden Striche aus dem Logo ziehen den Bildschirm auf (`Curtain`) |

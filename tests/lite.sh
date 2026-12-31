@@ -163,10 +163,35 @@ if in_deck "sudo modprobe mac80211_hwsim radios=1 && sleep 3 && ls -d /sys/class
     in_deck "sudo modprobe -r mac80211_hwsim"
 fi
 
-echo "== the login screen"
+echo "== the boot animation"
+# Goes into what the kernel starts with. On a Raspberry Pi the words for the
+# kernel come from a trial start, here from the bootloader of the machine.
+in_deck "sudo pideckctl system start-screen strokes"
+in_deck "sudo mkdir -p /etc/default/grub.d && echo 'GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT quiet splash plymouth.ignore-serial-consoles\"' | sudo tee /etc/default/grub.d/99-splash.cfg && sudo update-grub 2>&1 | tail -n 1"
+wait_for 300 "! systemctl is-active --quiet pideck-splash.service"
+in_deck "sudo lsinitramfs /boot/initrd.img-\$(uname -r) | grep themes/pideck/" | tee "$pictures/initramfs.txt"
+grep -q stroke.png "$pictures/initramfs.txt"
 # It gets the picture and the colour from the interface.
 in_deck "sudo pideckctl system login-look fjord '#4DBDAB'"
-restart
+in_deck sudo systemctl reboot || true
+best=0
+for i in $(seq 1 90); do
+    qmp shot "$work/start-$i.png" || continue
+    # The strokes, nothing else is orange before the login screen.
+    lit=$(convert "$work/start-$i.png" -fuzz 7% -fill '#FF00FF' -opaque '#E8703A' -fuzz 0 -fill black +opaque '#FF00FF' -fill white -opaque '#FF00FF' -format '%[fx:int(w*h*mean)]' info:)
+    if [ "$lit" -gt "$best" ]; then
+        best=$lit
+        cp "$work/start-$i.png" "$pictures/boot.png"
+    fi
+    rm -f "$work/start-$i.png"
+    sleep 0.4
+done
+echo "   pixels of the strokes: $best"
+[ "$best" -gt 700 ] || { [ -e "$pictures/boot.png" ] && small boot; collect boot; grep -i plymouth "$pictures/boot.log" | tail -n 20; exit 1; }
+small boot
+wait_for 180 true
+
+echo "== the login screen"
 wait_for 90 "pgrep -f sddm-greeter"
 sleep 12
 collect greeter

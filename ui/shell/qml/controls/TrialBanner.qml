@@ -26,6 +26,7 @@ Rectangle {
         anchors { left: parent.left; leftMargin: Theme.margin; right: buttons.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
         text: banner.restarting ? qsTr("The deck restarts in %1 s").arg(banner.boot.restart_in)
             : banner.searching ? qsTr("Pi-Deck is looking for the highest clock")
+            : banner.boot.trial?.config.splash && !banner.boot.saved?.splash ? qsTr("The boot animation is on trial. Does everything run well?")
             : qsTr("Trial start with %1. Does everything run well?").arg(Fmt.boot(banner.boot.trial?.config))
         font.weight: Font.DemiBold
     }

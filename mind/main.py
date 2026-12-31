@@ -6,6 +6,7 @@ settings go through the same tools as those of every other assistant."""
 
 import argparse
 import json
+import math
 import os
 import queue
 import re
@@ -341,10 +342,10 @@ class Mind:
             mouth.sing_like(self._who(self.singer), self.strength)
             self.tell("phase", name="idle")
 
-    def _microphone(self):
+    def _microphone(self, stopped):
         if self.simulated:
             return voice.PretendedMicrophone()
-        return voice.Microphone(self._voice().numpy)
+        return voice.Microphone(self._voice().numpy, stopped)
 
     def heard(self, text):
         return text if self.hears == "en" else quick.heard(text)
@@ -353,7 +354,7 @@ class Mind:
         """One order, after a touch."""
         self.stop.clear()
         ears = self._voice()
-        ear = self._microphone()
+        ear = self._microphone(self.stop.is_set)
         self.tell("phase", name="opening")
         try:
             ear.open()
@@ -363,15 +364,25 @@ class Mind:
                 ear.pause()
                 self.answer(text, aloud)
             else:
+                if not self.stop.is_set():
+                    self.missed(ears, ear)
                 self.tell("phase", name="idle")
         finally:
             ear.close()
+
+    def missed(self, ears, ear):
+        """Nobody shall wonder why nothing happens."""
+        peak = getattr(getattr(ears, "loudness", None), "peak", 0.0)
+        loudest = round(20 * math.log10(peak)) if peak > 0 else None
+        self.tell("missed", why=ears.missed or "quiet", loudest=loudest, first=getattr(ear, "first", None), wireless=voice.SPEAKER.hears)
+        print(f"microphone: {ears.missed}, loudest {loudest} dB, first sound after {getattr(ear, 'first', None)} s, "
+              f"{'Bluetooth' if voice.SPEAKER.hears else 'cable'}", file=sys.stderr, flush=True)
 
     def wait_for_calls(self, name, over):
         """Runs in a thread of its own until `over` is set."""
         ears = self._voice()
         while not over.is_set():
-            ear = self._microphone()
+            ear = self._microphone(over.is_set)
             try:
                 ear.open()
                 if ears.wait_for_name(ear, name, lambda: over.is_set() or self.busy()) is None:

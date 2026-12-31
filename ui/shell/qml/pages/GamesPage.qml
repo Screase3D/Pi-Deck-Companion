@@ -79,14 +79,14 @@ Item {
         width: 420
         visible: Games.list.length > 0
         radius: 28
-        color: Theme.tone(page.game.title ?? "")
+        color: cover.ready ? Theme.night.ground : "transparent"
         clip: false
         // What can be set for this game lies over its picture.
         property bool setting: false
         readonly property string picture: String(page.game.scene ?? "") || String(page.game.cover ?? "")
         // Small pictures only get blurred when they fill everything.
         readonly property bool tiny: cover.ready && cover.original.width < 240
-        Glass { anchors.fill: parent; visible: !cover.ready; radius: stage.radius; tone: Theme.tone(page.game.title ?? "") }
+        Glass { anchors.fill: parent; visible: !cover.ready; radius: stage.radius; dark: true }
         RoundPicture {
             id: cover
             anchors { fill: parent; margins: stage.tiny ? 70 : 0; bottomMargin: stage.tiny ? 150 : 0 }
@@ -98,7 +98,7 @@ Item {
             anchors { centerIn: parent; verticalCenterOffset: -50 }
             visible: !cover.ready
             text: String(page.game.title ?? "").split(" ").map(w => w[0]).join("").slice(0, 3)
-            color: Theme.onTone
+            color: Theme.onPicture
             font.family: Theme.display
             font.weight: Font.ExtraBold
             font.pixelSize: 96
@@ -120,7 +120,7 @@ Item {
             DeckText {
                 width: parent.width
                 text: page.game.title ?? ""
-                color: Theme.onTone
+                color: Theme.onPicture
                 font.family: Theme.display
                 font.weight: Font.ExtraBold
                 font.pixelSize: text.length > 18 ? 27 : 34

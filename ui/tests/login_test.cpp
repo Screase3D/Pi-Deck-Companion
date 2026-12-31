@@ -196,6 +196,7 @@ private Q_SLOTS:
     {
         Q_EMIT m_greeter.loginFailed();
         QVERIFY(!text("message").isEmpty());
+        picture("wrong");
         QCOMPARE(text("password"), QString());
         type("x");
         QCOMPARE(text("password"), u"x"_s);

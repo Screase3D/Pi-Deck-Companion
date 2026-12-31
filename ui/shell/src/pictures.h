@@ -37,7 +37,8 @@ public:
     /// The blurred copy that lies behind the pages.
     Q_INVOKABLE static QUrl calm(const QString &name);
     /// Looks through the usual folders and connected storage.
-    Q_INVOKABLE void look();
+    /// With `moving` also films and animations, of any size.
+    Q_INVOKABLE void look(bool moving = false);
     /// Makes a copy in a fitting size, so that the original may go.
     Q_INVOKABLE void add(const QUrl &picture);
     Q_INVOKABLE void remove(const QString &name);
@@ -68,8 +69,5 @@ QImage blurred(const QImage &image);
 /// Name of the colour in `Theme.colours` that is closest to the ones that
 /// stand out in the picture. Orange if there are none.
 QString tint(const QImage &image);
-/// The colour of an icon, dark enough for bright letters on it. Empty if it has
-/// none, such as one in grey.
-QString shade(const QImage &icon);
 
 } // namespace pictures

@@ -39,11 +39,34 @@ pub struct BootConfig {
     pub usb_full_current: bool,
     /// Kernel with 4 KiB pages, some emulators need it.
     pub small_pages: bool,
+    /// A start screen instead of the messages of the kernel. This is about
+    /// `cmdline.txt` and has nothing to do with the clock, so whoever says
+    /// nothing leaves it as it is.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub splash: Option<bool>,
 }
 
 impl BootConfig {
+    /// Clock, voltage and everything else as the Pi has them by itself.
     pub fn is_stock(&self) -> bool {
-        *self == Self::default()
+        self.same_clock(&Self::default())
+    }
+
+    /// The same apart from the start screen.
+    pub fn same_clock(&self, other: &Self) -> bool {
+        Self {
+            splash: None,
+            ..*self
+        } == Self {
+            splash: None,
+            ..*other
+        }
+    }
+
+    /// Nothing said about the start screen means what `saved` has.
+    pub fn resolved(mut self, saved: &Self) -> Self {
+        self.splash = self.splash.or(saved.splash).filter(|on| *on);
+        self.normalized()
     }
 
     /// Values equal to the default are left out, so that there is only one way
@@ -110,6 +133,10 @@ impl BootConfig {
             };
             lines.push(format!("kernel={kernel}"));
         }
+        // Otherwise the firmware shows a colourful square first.
+        if self.splash == Some(true) {
+            lines.push("disable_splash=1".into());
+        }
         lines
     }
 
@@ -159,12 +186,14 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>, Vec<&str>) {
     )
 }
 
-const KEYS: [&str; 5] = [
+const KEYS: [&str; 7] = [
     "arm_freq",
     "over_voltage_delta",
     "v3d_freq",
     "usb_max_current_enable",
     "kernel",
+    "disable_splash",
+    "cmdline",
 ];
 
 fn is_ours(line: &str) -> bool {
@@ -218,6 +247,7 @@ pub fn foreign(text: &str) -> Vec<String> {
     for line in effective(before.into_iter().chain(after)) {
         let name = match line.split_once('=') {
             Some(("dtparam", value)) if is_ours(line) => value.split('=').next().unwrap_or(value),
+            Some(("disable_splash" | "cmdline", _)) => continue,
             Some((key, _)) if is_ours(line) || RELATED.contains(&key.trim()) => key.trim(),
             _ => continue,
         };
@@ -256,9 +286,99 @@ pub fn merge(text: &str, config: &BootConfig) -> String {
     out
 }
 
+/// Where the kernel gets its orders from during a trial.
+pub const TRIAL_CMDLINE: &str = "pideck-cmdline.txt";
+
+/// The copy of `config.txt` for one start, with a command line of its own.
+pub fn merge_trial(text: &str, config: &BootConfig, own_cmdline: bool) -> String {
+    let mut out = merge(text, config);
+    if own_cmdline {
+        out.push_str(&format!("[all]\ncmdline={TRIAL_CMDLINE}\n"));
+    }
+    out
+}
+
+/// Marks the words of Pi-Deck. The kernel takes it for the setting of a module
+/// that does not exist, and says nothing about it.
+const MARK: &str = "pideck.splash=1";
+/// Few messages, a start screen, also with a serial console, no raspberries
+/// and no cursor.
+const WORDS: [&str; 5] = [
+    "quiet",
+    "splash",
+    "plymouth.ignore-serial-consoles",
+    "logo.nologo",
+    "vt.global_cursor_default=0",
+];
+
+/// Whether the words of Pi-Deck are on the command line of the kernel.
+pub fn has_splash(cmdline: &str) -> bool {
+    cmdline.split_whitespace().any(|word| word == MARK)
+}
+
+/// The command line with our words or without them. What was there before
+/// stays, and so does what somebody has added since.
+pub fn with_splash(cmdline: &str, on: bool) -> String {
+    let mut words: Vec<&str> = cmdline.split_whitespace().collect();
+    if let Some(at) = words.iter().position(|word| *word == MARK) {
+        let length = words[at + 1..]
+            .iter()
+            .take_while(|word| WORDS.contains(word))
+            .count();
+        words.drain(at..=at + length);
+    }
+    if on {
+        let missing: Vec<&str> = WORDS.into_iter().filter(|w| !words.contains(w)).collect();
+        words.push(MARK);
+        words.extend(missing);
+    }
+    words.join(" ") + "\n"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_command_line_comes_back_as_it_was() {
+        let plain = "console=serial0,115200 console=tty1 root=PARTUUID=12-02 rootfstype=ext4 fsck.repair=yes rootwait quiet\n";
+        let on = with_splash(plain, true);
+        assert_eq!(on.lines().count(), 1);
+        assert!(on.starts_with(plain.trim_end()) && has_splash(&on));
+        assert_eq!(on.matches("quiet").count(), 1);
+        assert!(on.contains(" splash plymouth.ignore-serial-consoles "));
+        assert_eq!(with_splash(&on, true), on);
+        assert_eq!(with_splash(&on, false), plain);
+        let more = on.trim_end().to_owned() + " cfg80211.ieee80211_regdom=DE\n";
+        assert_eq!(
+            with_splash(&more, false),
+            plain.trim_end().to_owned() + " cfg80211.ieee80211_regdom=DE\n"
+        );
+        // Somebody else has one already.
+        assert!(!has_splash("quiet splash root=/dev/sda2"));
+    }
+
+    #[test]
+    fn the_start_screen_is_not_about_the_clock() {
+        let on = BootConfig {
+            splash: Some(true),
+            ..Default::default()
+        };
+        assert!(on.is_stock());
+        assert_eq!(BootConfig::default().resolved(&on), on);
+        let off = BootConfig {
+            splash: Some(false),
+            ..Default::default()
+        };
+        assert_eq!(off.resolved(&on), BootConfig::default());
+        let text = merge_trial(ORIGINAL, &on, true);
+        assert!(
+            text.contains("disable_splash=1") && text.ends_with("cmdline=pideck-cmdline.txt\n")
+        );
+        let plain = "dtparam=audio=on\n";
+        assert_eq!(merge(&merge(plain, &on), &off), plain);
+        assert!(foreign("disable_splash=1\n").is_empty());
+    }
 
     const ORIGINAL: &str = "# For more options see http://rptl.io/configtxt\n\
         dtparam=audio=on\n\n[cm5]\ndtoverlay=dwc2,dr_mode=host\n\n[all]\narm_freq=2500\n\n";
@@ -271,6 +391,7 @@ mod tests {
             pcie_gen3: true,
             usb_full_current: true,
             small_pages: true,
+            splash: None,
         }
     }
 

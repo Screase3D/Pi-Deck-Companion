@@ -204,6 +204,24 @@ impl SettingsApi {
         to_json(&overview.map_err(|e| ApiError::Failed(e.to_string()))?)
     }
 
+    /// Keeps the pictures of a start screen of the user: plain PNG files,
+    /// `rate` of them in a second. Returns their name for the setting
+    /// `start-screen`.
+    async fn keep_frames(
+        &self,
+        rate: u32,
+        frames: Vec<Vec<u8>>,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] connection: &Connection,
+    ) -> Result<String, ApiError> {
+        self.guard
+            .check(connection, &header, Action::System)
+            .await?;
+        let tweaks = self.engine.with(|e| e.tweaks()).await;
+        let name = tokio::task::spawn_blocking(move || tweaks.keep_frames(rate, &frames)).await;
+        Ok(name.map_err(|e| ApiError::Failed(e.to_string()))??)
+    }
+
     /// Services that can be switched, see `pideck_core::services::Unit`.
     async fn services(&self) -> Result<String, ApiError> {
         let (services, also) = self

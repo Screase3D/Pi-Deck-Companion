@@ -158,7 +158,7 @@ Item {
                             width: (view.width - (view.columns - 1) * view.gap) / view.columns
                             height: (view.height - (view.lines - 1) * view.gap) / view.lines
                             radius: 15
-                            color: Theme.shade(program, name)
+                            color: Theme.solid
                             opacity: ghost.window?.id === window.id ? 0.35 : 1
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
@@ -323,7 +323,7 @@ Item {
         visible: window !== null
         width: 180; height: 106
         radius: Theme.buttonRadius
-        color: Theme.tone(name)
+        color: Theme.solid
         border.color: Theme.accent
         border.width: 2
         opacity: 0.92
@@ -338,7 +338,7 @@ Item {
             anchors.centerIn: parent
             visible: ghost.window !== null && !Desk.pictures[ghost.window.id]
             text: ghost.name
-            color: "white"
+            color: Theme.text
         }
     }
 }

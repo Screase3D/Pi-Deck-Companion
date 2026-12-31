@@ -11,11 +11,13 @@ Rectangle {
     property string label
     // Smaller second line.
     property string detail
+    property color detailTone: Theme.quiet
+    property bool underline: plain
     property bool on: false
     signal toggled
 
     implicitHeight: Math.max(plain ? 64 : detail ? 62 : Theme.touch, words.implicitHeight + 16)
-    Rectangle { visible: row.plain; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
+    Rectangle { visible: row.underline; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
     radius: Theme.buttonRadius
     color: row.plain ? "transparent" : row.floating ? Theme.pane : Theme.raised
     opacity: enabled ? 1 : 0.45
@@ -52,7 +54,7 @@ Rectangle {
             text: row.detail
             wrapMode: Text.WordWrap
             maximumLineCount: 2
-            color: Theme.quiet
+            color: row.detailTone
             font.pixelSize: 14
         }
     }

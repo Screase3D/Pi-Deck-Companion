@@ -957,10 +957,6 @@
         <translation>Das geht nur auf einem Raspberry Pi 5.</translation>
     </message>
     <message>
-        <source>4K kernel</source>
-        <translation>4K-Kernel</translation>
-    </message>
-    <message>
         <source>Restart the deck?</source>
         <translation>Deck neu starten?</translation>
     </message>
@@ -1057,10 +1053,6 @@
         <translation>von %1 GHz</translation>
     </message>
     <message>
-        <source>Load</source>
-        <translation>Auslastung</translation>
-    </message>
-    <message>
         <source>Temperature</source>
         <translation>Temperatur</translation>
     </message>
@@ -1087,10 +1079,6 @@
     <message>
         <source>no</source>
         <translation>nein</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>Profil</translation>
     </message>
     <message>
         <source>Full USB current</source>
@@ -1181,10 +1169,6 @@
         <translation>Schnellere SSD</translation>
     </message>
     <message>
-        <source>for Wine and Steam</source>
-        <translation>für Wine und Steam</translation>
-    </message>
-    <message>
         <source>As it was</source>
         <translation>Wie vorher</translation>
     </message>
@@ -1199,6 +1183,38 @@
     <message>
         <source>Runs right now</source>
         <translation>Läuft gerade</translation>
+    </message>
+    <message>
+        <source>%1, from the next start</source>
+        <translation>%1, ab dem nächsten Start</translation>
+    </message>
+    <message>
+        <source>PCIe Gen 3, about twice as fast</source>
+        <translation>PCIe Gen 3, etwa doppelt so schnell</translation>
+    </message>
+    <message>
+        <source>PCIe Gen 2, as delivered</source>
+        <translation>PCIe Gen 2, wie ab Werk</translation>
+    </message>
+    <message>
+        <source>1.6 A for all ports, needs a 5 A supply</source>
+        <translation>1,6 A für alle Anschlüsse, braucht ein Netzteil mit 5 A</translation>
+    </message>
+    <message>
+        <source>600 mA for all ports together</source>
+        <translation>600 mA für alle Anschlüsse zusammen</translation>
+    </message>
+    <message>
+        <source>Kernel for Wine and Steam</source>
+        <translation>Kernel für Wine und Steam</translation>
+    </message>
+    <message>
+        <source>The 4K kernel runs, both need it</source>
+        <translation>4K-Kernel aktiv, beide brauchen ihn</translation>
+    </message>
+    <message>
+        <source>The 16K kernel runs, a little faster</source>
+        <translation>16K-Kernel aktiv, etwas schneller</translation>
     </message>
 </context>
 <context>
@@ -2931,10 +2947,6 @@
         <translation>Für Sticks mit SIM-Karte, stört ESP32-Boards</translation>
     </message>
     <message>
-        <source>Start screen of Pi-Deck</source>
-        <translation>Startbild von Pi-Deck</translation>
-    </message>
-    <message>
         <source>From switching on until the interface is there</source>
         <translation>Vom Einschalten bis zur Oberfläche</translation>
     </message>
@@ -4061,6 +4073,78 @@
     <message>
         <source>Without picture</source>
         <translation>Ohne Bild</translation>
+    </message>
+    <message>
+        <source>first sound after %1 s</source>
+        <translation>erster Ton nach %1 s</translation>
+    </message>
+    <message>
+        <source>loudest moment %1 dB</source>
+        <translation>lauteste Stelle %1 dB</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Kein Ton</translation>
+    </message>
+    <message>
+        <source>The Bluetooth speaker only sent silence. Try again, or switch it off and on.</source>
+        <translation>Der Bluetooth-Lautsprecher hat nur Stille geschickt. Versuch es noch einmal oder schalte ihn aus und ein.</translation>
+    </message>
+    <message>
+        <source>The microphone only sends silence. Is it the right one?</source>
+        <translation>Das Mikrofon schickt nur Stille. Ist es das richtige?</translation>
+    </message>
+    <message>
+        <source>Nothing heard</source>
+        <translation>Nichts gehört</translation>
+    </message>
+    <message>
+        <source>It was very quiet, go closer</source>
+        <translation>Es war sehr leise, geh näher heran</translation>
+    </message>
+    <message>
+        <source>Nobody seems to have spoken</source>
+        <translation>Es hat wohl niemand gesprochen</translation>
+    </message>
+    <message>
+        <source>Not understood</source>
+        <translation>Nicht verstanden</translation>
+    </message>
+    <message>
+        <source>Something was there, but no words</source>
+        <translation>Da war etwas, aber keine Worte</translation>
+    </message>
+    <message>
+        <source>like the system</source>
+        <translation>wie das System</translation>
+    </message>
+    <message>
+        <source>Strokes</source>
+        <translation>Striche</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Balken</translation>
+    </message>
+    <message>
+        <source>Own film</source>
+        <translation>Eigener Film</translation>
+    </message>
+    <message>
+        <source>boot animation</source>
+        <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation</source>
+        <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation of Pi-Deck</source>
+        <translation>Bootanimation von Pi-Deck</translation>
     </message>
 </context>
 <context>
@@ -6861,6 +6945,10 @@
         <source>No pictures found. Put some into the folder Pictures or Downloads, or connect a USB stick.</source>
         <translation>Keine Bilder gefunden. Lege welche in den Ordner Bilder oder Downloads oder stecke einen USB-Stick an.</translation>
     </message>
+    <message>
+        <source>Choose a film, an animation or a picture</source>
+        <translation>Film, Animation oder Bild wählen</translation>
+    </message>
 </context>
 <context>
     <name>PowerMenu</name>
@@ -9437,10 +9525,6 @@
         <translation>Sicherung</translation>
     </message>
     <message>
-        <source>Being set up, please do not pull the cable now</source>
-        <translation>Wird eingerichtet, bitte jetzt nicht das Kabel ziehen</translation>
-    </message>
-    <message>
         <source>Games</source>
         <translation>Spiele</translation>
     </message>
@@ -9880,10 +9964,6 @@
         <translation>Nach Tageszeit</translation>
     </message>
     <message>
-        <source>Start screen of Pi-Deck</source>
-        <translation>Startbild von Pi-Deck</translation>
-    </message>
-    <message>
         <source>Start without a password</source>
         <translation>Ohne Passwort starten</translation>
     </message>
@@ -9994,6 +10074,10 @@
     <message>
         <source>Quicker start and network, more memory for games. System, Optimise shows each switch.</source>
         <translation>Schnellerer Start, schnelleres Netz, mehr Speicher für Spiele. Unter System, Optimieren steht jeder Schalter.</translation>
+    </message>
+    <message>
+        <source>Boot animation of Pi-Deck</source>
+        <translation>Bootanimation von Pi-Deck</translation>
     </message>
 </context>
 <context>
@@ -10414,6 +10498,93 @@
     <message>
         <source>More about %1</source>
         <translation>Mehr zu %1</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreenRow</name>
+    <message>
+        <source>So far the kernel shows its messages while it starts. The new way counts for one start only: if something goes wrong, switch the deck off and on again and everything is as before.</source>
+        <translation>Bisher zeigt der Kernel beim Starten seine Meldungen. Das Neue gilt nur für einen Start: Geht etwas schief, das Deck aus- und wieder einschalten, dann ist alles wie vorher.</translation>
+    </message>
+    <message>
+        <source>Trial start</source>
+        <translation>Probestart</translation>
+    </message>
+    <message>
+        <source>This needs ffmpeg, you find it among the programs.</source>
+        <translation>Dafür fehlt ffmpeg, du findest es bei den Programmen.</translation>
+    </message>
+    <message>
+        <source>There is too much going on in it. Take a shorter or calmer one.</source>
+        <translation>Darin passiert zu viel. Nimm einen kürzeren oder ruhigeren Film.</translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation>Die Datei ließ sich nicht lesen.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Reading the film …</source>
+        <translation>Liest den Film …</translation>
+    </message>
+    <message>
+        <source>Being set up, please do not pull the cable now</source>
+        <translation>Wird eingerichtet, bitte nicht den Strom trennen</translation>
+    </message>
+    <message>
+        <source>On trial for this start</source>
+        <translation>Läuft für diesen Start zur Probe</translation>
+    </message>
+    <message>
+        <source>Is set up, the kernel still has to be told to show it</source>
+        <translation>Eingerichtet, aber der Kernel zeigt noch seine Meldungen</translation>
+    </message>
+    <message>
+        <source>From switching on until the interface is there, and when switching off</source>
+        <translation>Vom Einschalten bis zur Oberfläche und beim Ausschalten</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>Behalten</translation>
+    </message>
+    <message>
+        <source>Try it</source>
+        <translation>Ausprobieren</translation>
+    </message>
+    <message>
+        <source>Strokes</source>
+        <translation>Striche</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Balken</translation>
+    </message>
+    <message>
+        <source>Own film</source>
+        <translation>Eigener Film</translation>
+    </message>
+    <message>
+        <source>Restart to try the boot animation?</source>
+        <translation>Neu starten und die Bootanimation ausprobieren?</translation>
+    </message>
+    <message>
+        <source>That did not become a boot animation</source>
+        <translation>Daraus wurde keine Bootanimation</translation>
+    </message>
+    <message>
+        <source>Boot animation</source>
+        <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>System</translation>
     </message>
 </context>
 <context>
@@ -11690,6 +11861,10 @@
         <source>Keep</source>
         <translation>Behalten</translation>
     </message>
+    <message>
+        <source>The boot animation is on trial. Does everything run well?</source>
+        <translation>Die Bootanimation läuft zur Probe. Ist alles in Ordnung?</translation>
+    </message>
 </context>
 <context>
     <name>TuneRow</name>
@@ -12094,6 +12269,10 @@
     <message>
         <source>Stop</source>
         <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Say it again</source>
+        <translation>Noch einmal</translation>
     </message>
 </context>
 <context>

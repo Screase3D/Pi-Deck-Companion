@@ -36,11 +36,11 @@ Rectangle {
         id: sign
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
         width: 44; height: 44; radius: 13
-        tone: Theme.tone(tile.name)
+        inner: true
         DeckText {
             anchors.centerIn: parent
             text: tile.name.slice(0, 2)
-            color: Theme.onTone
+            color: Theme.accentLight
             font.family: Theme.display
             font.weight: Font.ExtraBold
             font.pixelSize: 18

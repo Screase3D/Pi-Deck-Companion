@@ -172,15 +172,16 @@ Item {
 
     Panel {
         id: board
-        anchors { left: parent.left; leftMargin: Theme.margin; right: now.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: speed.top; bottomMargin: Theme.gap }
+        anchors { left: parent.left; leftMargin: Theme.margin; right: now.left; rightMargin: Theme.gap; top: parent.top; topMargin: Theme.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
 
         Column {
             id: rows
             x: 18; y: 14
             width: parent.width - 36
             // Little room next to a banner.
-            readonly property real spare: board.height - 28 - 3 * 66 - chips.height - end.height
-            spacing: Math.max(2, Math.min(14, spare / 4))
+            readonly property real spare: board.height - 24 - 3 * 66 - end.height
+            readonly property real line: Math.max(46, Math.min(56, spare / 3 - 4))
+            spacing: Math.max(0, Math.min(8, (spare - 3 * line - 8) / 7))
             enabled: page.usable && !page.busy
             opacity: page.searching ? 0 : enabled ? 1 : 0.6
             visible: opacity > 0
@@ -219,34 +220,42 @@ Item {
                 changed: page.gpu !== page.runningGpu
                 onMoved: value => page.edit(() => page.gpu = value)
             }
-            Row {
-                id: chips
-                width: parent.width
-                height: 52
-                spacing: 8
-                FlipChip {
-                    objectName: "pcie"
-                    width: (parent.width - 16) / 3
-                    label: qsTr("Faster SSD")
-                    note: page.pcie ? "PCIe Gen 3" : "PCIe Gen 2"
-                    on: page.pcie
-                    onToggled: page.edit(() => page.pcie = !page.pcie)
-                }
-                FlipChip {
-                    width: (parent.width - 16) / 3
-                    label: qsTr("Full USB current")
-                    note: page.usb ? "1.6 A" : "600 mA"
-                    on: page.usb
-                    onToggled: page.edit(() => page.usb = !page.usb)
-                }
-                FlipChip {
-                    width: (parent.width - 16) / 3
-                    enabled: page.boot.small_pages_possible ?? false
-                    label: qsTr("4K kernel")
-                    note: qsTr("for Wine and Steam")
-                    on: page.pages
-                    onToggled: page.edit(() => page.pages = !page.pages)
-                }
+            Rectangle { width: parent.width; height: 1; color: Theme.line }
+            component Extra: SwitchRow {
+                property bool running
+                x: -14
+                width: rows.width + 28
+                height: rows.line
+                plain: true
+                underline: false
+                // What it says is how it is, or how it is going to be.
+                readonly property bool changed: on !== running
+                detailTone: changed ? Theme.accent : Theme.quiet
+                property string now
+                detail: changed ? qsTr("%1, from the next start").arg(now) : now
+            }
+            Extra {
+                objectName: "pcie"
+                label: qsTr("Faster SSD")
+                now: on ? qsTr("PCIe Gen 3, about twice as fast") : qsTr("PCIe Gen 2, as delivered")
+                on: page.pcie
+                running: !!page.running["pcie-gen3"]
+                onToggled: page.edit(() => page.pcie = !page.pcie)
+            }
+            Extra {
+                label: qsTr("Full USB current")
+                now: on ? qsTr("1.6 A for all ports, needs a 5 A supply") : qsTr("600 mA for all ports together")
+                on: page.usb
+                running: !!page.running["usb-full-current"]
+                onToggled: page.edit(() => page.usb = !page.usb)
+            }
+            Extra {
+                enabled: page.boot.small_pages_possible ?? false
+                label: qsTr("Kernel for Wine and Steam")
+                now: on ? qsTr("The 4K kernel runs, both need it") : qsTr("The 16K kernel runs, a little faster")
+                on: page.pages
+                running: !!page.running["small-pages"]
+                onToggled: page.edit(() => page.pages = !page.pages)
             }
         }
 
@@ -283,6 +292,7 @@ Item {
             id: end
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 14; bottomMargin: 10 }
             height: 50
+            Rectangle { anchors { left: parent.left; right: parent.right; rightMargin: 4; bottom: parent.top; bottomMargin: 2 } height: 1; color: Theme.line }
             DeckText {
                 anchors { left: parent.left; right: actions.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 wrapMode: Text.Wrap
@@ -359,8 +369,8 @@ Item {
 
     Panel {
         id: speed
-        anchors { left: board.left; right: board.right; bottom: parent.bottom; bottomMargin: Theme.bottom }
-        height: 124
+        anchors { left: now.left; right: now.right; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        height: 232
         readonly property var result: Speed.results.find(r => r.arm_mhz === page.runningArm && r.gpu_mhz === page.runningGpu) ?? ({})
         readonly property var regular: Speed.results.find(r => r.arm_mhz === page.stockArm && r.gpu_mhz === page.stockGpu) ?? null
         // Without a measurement at the regular clock it can be worked out
@@ -374,7 +384,7 @@ Item {
         }
         Heading { id: title; x: 18; anchors.verticalCenter: measure.verticalCenter; text: qsTr("Benchmark"); font.pixelSize: 17 }
         DeckText {
-            anchors { left: title.right; leftMargin: 12; right: measure.left; rightMargin: 12; baseline: title.baseline }
+            anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 14; top: measure.bottom; topMargin: 6 }
             font.pixelSize: 14
             readonly property bool slowed: (speed.result.held_mhz ?? 0) > 0 && speed.result.held_mhz < 0.96 * speed.result.clock_mhz
             color: slowed || speed.result.errors > 0 ? Theme.errorText : Theme.quiet
@@ -387,17 +397,19 @@ Item {
         DeckButton {
             id: measure
             objectName: "measure"
-            anchors { right: parent.right; rightMargin: 10; top: parent.top; topMargin: 8 }
-            height: 38
+            anchors { right: parent.right; rightMargin: 10; top: parent.top; topMargin: 10 }
+            height: 40
             enabled: !page.busy
             icon: Speed.running ? "stop" : "gauge"
             text: Speed.running ? qsTr("Stop") : qsTr("Measure")
             onClicked: Speed.running ? Speed.stop() : Speed.measure()
         }
-        Row {
+        Grid {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 14 }
-            spacing: 22
-            readonly property real one: (width - 3 * spacing) / 4
+            columns: 2
+            columnSpacing: 22
+            rowSpacing: 6
+            readonly property real one: (width - columnSpacing) / 2
             ResultTile {
                 width: parent.one
                 label: qsTr("One core")
@@ -441,7 +453,7 @@ Item {
 
     Panel {
         id: now
-        anchors { right: parent.right; rightMargin: Theme.margin; top: board.top; bottom: parent.bottom; bottomMargin: Theme.bottom }
+        anchors { right: parent.right; rightMargin: Theme.margin; top: board.top; bottom: speed.top; bottomMargin: Theme.gap }
         width: 280
         readonly property var cpu: Daemon.snapshot.cpu ?? {}
         readonly property var throttle: Daemon.throttle.throttled === undefined ? null : Daemon.throttle
@@ -479,7 +491,8 @@ Item {
         }
         HistoryGraph {
             x: 10
-            anchors { top: parent.top; topMargin: 108; bottom: facts.top; bottomMargin: 10 }
+            anchors { top: parent.top; topMargin: 100; bottom: facts.top; bottomMargin: 6 }
+            visible: height > 50
             width: parent.width - 26
             labelWidth: 34
             from: 1
@@ -490,20 +503,14 @@ Item {
         Column {
             id: facts
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 10 }
-            ValueRow { width: parent.width; height: 34; label: qsTr("Load"); value: Fmt.percent(now.cpu.usage) }
-            ValueRow { width: parent.width; height: 34; label: qsTr("Temperature"); value: Fmt.temperature(Daemon.snapshot.temp_c) }
+            ValueRow { width: parent.width; height: 30; label: qsTr("Temperature"); value: Fmt.temperature(Daemon.snapshot.temp_c) }
             ValueRow {
-                width: parent.width; height: 34
+                width: parent.width; height: 30
                 label: qsTr("Slowed down")
                 readonly property bool bad: !!now.throttle && (now.throttle.throttled || now.throttle.soft_limit || now.throttle.under_voltage || now.throttle.freq_capped)
                 value: !now.throttle ? Fmt.none : now.throttle.under_voltage ? qsTr("too little power") : bad ? qsTr("too hot")
                     : now.throttle.throttled_seen || now.throttle.soft_limit_seen ? qsTr("was too hot") : now.throttle.under_voltage_seen ? qsTr("had too little power") : qsTr("no")
                 tone: bad ? Theme.errorText : Theme.text
-            }
-            ValueRow {
-                width: parent.width; height: 34
-                label: qsTr("Profile")
-                value: Fmt.profile(Daemon.snapshot.profile)
             }
         }
     }

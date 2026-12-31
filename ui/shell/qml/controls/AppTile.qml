@@ -15,7 +15,6 @@ Glass {
     signal held
 
     radius: Theme.radius
-    tone: Theme.shade(program, "")
     activeFocusOnTab: true
     readonly property int focusMargin: 5
     Accessible.role: Accessible.Button
@@ -55,6 +54,8 @@ Glass {
         width: tile.iconSize
         height: tile.iconSize
         program: tile.program
+        scale: press.down ? 0.92 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
     }
     Rectangle {
         anchors.fill: parent
@@ -77,7 +78,7 @@ Glass {
         // The number that starts it together with Super.
         readonly property int number: Desk.alone ? Prefs.pinned.indexOf(tile.program.id ?? "") + 1 : 0
         text: number > 0 && number < 10 ? "★ " + number : "★"
-        color: Theme.night.accentLight
+        color: cover.visible ? Theme.night.accentLight : Theme.accentLight
         font.pixelSize: 16
         Accessible.name: qsTr("Pinned")
     }
@@ -86,11 +87,12 @@ Glass {
         horizontalAlignment: Text.AlignHCenter
         visible: tile.named
         text: tile.program.name ?? ""
-        color: Theme.onTone
+        color: cover.visible ? Theme.night.text : Theme.text
         font.pixelSize: 16
         font.weight: Font.DemiBold
     }
     Tap {
+        id: press
         holds: true
         onLongPressed: if (reached) tile.held()
         onHit: {

@@ -363,6 +363,14 @@ void Daemon::change(const QString &key, const QVariant &value)
     act(u"change"_s, "Settings", "Set", {text, u"ui"_s}, changeTimeout);
 }
 
+void Daemon::keepFrames(int rate, const QList<QByteArray> &frames)
+{
+    call(
+        "Settings", "KeepFrames", {uint(rate), QVariant::fromValue(QByteArrayList(frames))}, installTimeout,
+        [this](const QVariantList &answer) { Q_EMIT framesKept(answer.value(0).toString()); },
+        [this](const QDBusError &error) { Q_EMIT failed(u"frames"_s, error.name().section(u'.', -1), error.message()); });
+}
+
 void Daemon::undo(qint64 entry)
 {
     // Taking back an update downloads the previous version.
@@ -574,7 +582,7 @@ void Daemon::onSettingChanged(const QString &key)
     if (QStringList{u"hostname"_s, u"timezone"_s, u"language"_s, u"keyboard"_s, u"wifi-country"_s, u"ssh"_s, u"session"_s}.contains(key)) {
         loadHost();
     }
-    if (key == "tweak"_L1 || key == "service"_L1) {
+    if (key == "tweak"_L1 || key == "service"_L1 || key == "start-screen"_L1) {
         loadTweaks();
     }
     if (key == "assistant"_L1) {

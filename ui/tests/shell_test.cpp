@@ -8,6 +8,7 @@
 #include "mixer.h"
 #include "daemon.h"
 #include "exam.h"
+#include "film.h"
 #include "idle.h"
 #include "network.h"
 #include "prefs.h"
@@ -22,6 +23,7 @@
 #include <QImage>
 #include <QJSValue>
 #include <QPainter>
+#include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlExpression>
 #include <QQmlComponent>
@@ -1600,6 +1602,39 @@ private Q_SLOTS:
         open("projects");
         QTRY_COMPARE(route(), u"projects"_s);
         QVERIFY(prefs->property("projectsPage").toBool());
+    }
+
+    void theStartScreenIsChosen()
+    {
+        open("settings");
+        const auto group = page()->property("group");
+        page()->setProperty("group", u"look"_s);
+        auto *daemon = Daemon::create(nullptr, nullptr);
+        const auto style = [&] { return daemon->tweaks().value(u"start_screen"_s).toMap().value(u"style"_s).toString(); };
+        QTRY_COMPARE(style(), u"off"_s);
+        auto *tile = below(page(), "splash-terminal");
+        QVERIFY(tile);
+        QMetaObject::invokeMethod(tile, "chosen");
+        QTRY_COMPARE(style(), u"terminal"_s);
+        // The kernel of this deck does not know about it, so it asks for a
+        // trial.
+        auto *action = below(page(), "startScreenAction");
+        QTRY_VERIFY(action->isVisible());
+        QMetaObject::invokeMethod(action, "clicked");
+        auto *box = item("confirm");
+        QTRY_VERIFY(box->property("shown").toBool());
+        key(Qt::Key_Escape);
+        QTRY_VERIFY(!box->property("shown").toBool());
+        // A film of the user goes to the service as plain pictures.
+        QTemporaryDir directory;
+        const auto film = directory.filePath(u"film.gif"_s);
+        if (QProcess::execute(u"ffmpeg"_s, {u"-v"_s, u"error"_s, u"-f"_s, u"lavfi"_s, u"-i"_s, u"testsrc2=size=200x100:rate=12:duration=1"_s, film}) == 0) {
+            Film::create(nullptr, nullptr)->make(QUrl::fromLocalFile(film));
+            QTRY_COMPARE_WITH_TIMEOUT(style(), u"own"_s, 20000);
+        }
+        QMetaObject::invokeMethod(below(page(), "splash-off"), "chosen");
+        QTRY_COMPARE(style(), u"off"_s);
+        page()->setProperty("group", group);
     }
 
     void theLoginScreenLooksTheSame()

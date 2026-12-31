@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::services::{StartTime, Systemd};
 use crate::setting::LoginLook;
+use crate::splash::{self, StartScreen, StartState, Style};
 use crate::{Error, Result};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +119,7 @@ pub struct Overview {
     pub tweaks: Vec<Offer>,
     /// Dispensable services that are installed.
     pub services: Vec<StartTime>,
+    pub start_screen: StartState,
     /// Settings of the bootloader. Pi-Deck only reads them.
     pub bootloader: BTreeMap<String, String>,
 }
@@ -125,6 +127,11 @@ pub struct Overview {
 pub trait Tweaks: Send + Sync {
     fn state(&self, id: Tweak) -> Offer;
     fn set(&self, id: Tweak, on: bool) -> Result<()>;
+    /// What is shown until the interface is there.
+    fn start_screen(&self) -> StartState;
+    fn set_start_screen(&self, screen: &StartScreen) -> Result<()>;
+    /// Keeps pictures for a start screen of the user and returns their name.
+    fn keep_frames(&self, rate: u32, frames: &[Vec<u8>]) -> Result<String>;
     /// Tells the theme of the login screen what to show.
     fn set_login_look(&self, look: &LoginLook) -> Result<()>;
     fn overview(&self) -> Overview;
@@ -169,6 +176,8 @@ const UFW_RULES: &str = "etc/ufw/user.rules";
 
 const THEMES: &str = "usr/share/plymouth/themes";
 const OLD_THEME: &str = "var/lib/pideck/splash-before";
+/// Pictures of the user, a directory for each choice.
+const OWN_FRAMES: &str = "var/lib/pideck/splash";
 const SPLASH_UNIT: &str = "pideck-splash.service";
 
 /// Reading back from compressed memory is quick and needs no reading ahead.
@@ -352,9 +361,20 @@ impl System {
             .unwrap_or_default()
     }
 
+    fn can_show_start_screen(&self) -> bool {
+        let there = |path: &str| self.root.join(path).exists();
+        there("usr/sbin/plymouth-set-default-theme")
+            && there("usr/share/plymouth/themes/pideck/pideck.plymouth")
+    }
+
+    fn is_told_to_show(&self) -> bool {
+        self.read("proc/cmdline")
+            .is_some_and(|line| line.split_whitespace().any(|w| w == "splash"))
+    }
+
     /// The picture is part of the files the kernel starts with. Building them
     /// takes a while, so that goes on in the background.
-    fn set_boot_logo(&self, on: bool) -> Result<()> {
+    fn use_theme(&self, screen: &StartScreen) -> Result<()> {
         if self.splash_busy() {
             return Err(Error::Failed(
                 "the start screen is still being set up, that takes about a minute".into(),
@@ -367,12 +387,25 @@ impl System {
                     .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
                 && self.root.join(THEMES).join(name).is_dir()
         };
-        let theme = if on {
+        let theme = if let Some(theme) = screen.style.theme() {
             let old = self.theme();
-            if old != "pideck" && plain(&old) {
+            if Style::of_theme(&old) == Style::Off && plain(&old) {
                 self.write(OLD_THEME, &old)?;
             }
-            "pideck".to_owned()
+            if screen.style == Style::Own {
+                let from = self.root.join(OWN_FRAMES).join(&screen.own);
+                if !from.join("id").is_file() {
+                    return Err(Error::NotFound("these pictures are gone".into()));
+                }
+                let from = from.to_string_lossy();
+                let to = self.root.join(THEMES).join(theme);
+                let to = to.to_string_lossy();
+                // The place for themes is closed to the daemon.
+                let outside = ["systemd-run", "--quiet", "--wait", "--collect"];
+                self.order(&[&outside[..], &["rm", "-rf", "--", &to]].concat())?;
+                self.order(&[&outside[..], &["cp", "-rT", "--", &from, &to]].concat())?;
+            }
+            theme.to_owned()
         } else {
             // The one of Raspberry Pi OS if nobody knows better.
             let old = self.read(OLD_THEME).unwrap_or_default();
@@ -618,12 +651,9 @@ impl Tweaks for System {
             ),
             Tweak::SkipCloudInit => (there(NO_CLOUD), there("usr/bin/cloud-init")),
             Tweak::BootLogo => {
-                let possible = there("usr/sbin/plymouth-set-default-theme")
-                    && there("usr/share/plymouth/themes/pideck/pideck.plymouth")
-                    && self
-                        .read("proc/cmdline")
-                        .is_some_and(|line| line.split_whitespace().any(|w| w == "splash"));
-                (possible && self.theme() == "pideck", possible)
+                let possible = self.can_show_start_screen() && self.is_told_to_show();
+                let on = possible && Style::of_theme(&self.theme()) != Style::Off;
+                (on, possible)
             }
             Tweak::LoginScreen => {
                 // The theme needs the greeter of SDDM for Qt 6.
@@ -688,7 +718,10 @@ impl Tweaks for System {
                 "Written by Pi-Deck, delete it to run cloud-init.\n",
             ),
             Tweak::SkipCloudInit => self.remove(NO_CLOUD),
-            Tweak::BootLogo => self.set_boot_logo(on),
+            Tweak::BootLogo => self.use_theme(&StartScreen {
+                style: if on { Style::Strokes } else { Style::Off },
+                own: String::new(),
+            }),
             Tweak::LoginScreen => self.set_login_screen(on),
             Tweak::QuickStop => self.set_quick_stop(on),
             Tweak::KeptLog => self.set_kept_log(on),
@@ -711,6 +744,73 @@ impl Tweaks for System {
         }
     }
 
+    fn start_screen(&self) -> StartState {
+        let possible = self.can_show_start_screen();
+        let style = if possible {
+            Style::of_theme(&self.theme())
+        } else {
+            Style::Off
+        };
+        let own = (style == Style::Own)
+            .then(|| self.read(&format!("{THEMES}/pideck-own/id")))
+            .flatten()
+            .unwrap_or_default();
+        StartState {
+            screen: StartScreen {
+                style,
+                own: own.trim().into(),
+            },
+            possible,
+            shown: self.is_told_to_show(),
+            busy: possible && self.splash_busy(),
+        }
+    }
+
+    fn set_start_screen(&self, screen: &StartScreen) -> Result<()> {
+        screen.validate()?;
+        if !self.can_show_start_screen() {
+            return Err(Error::Unsupported("plymouth is not installed".into()));
+        }
+        self.use_theme(screen)
+    }
+
+    fn keep_frames(&self, rate: u32, frames: &[Vec<u8>]) -> Result<String> {
+        splash::check_frames(rate, frames)?;
+        let id = splash::name_of(rate, frames);
+        let script = self
+            .read("usr/share/plymouth/themes/pideck/pideck.script")
+            .ok_or_else(|| Error::Unsupported("the start screens are not installed".into()))?;
+        let all = self.root.join(OWN_FRAMES);
+        let here = all.join(&id);
+        let failed = |e: std::io::Error| Error::Failed(format!("{}: {e}", here.display()));
+        std::fs::create_dir_all(&here).map_err(failed)?;
+        for (number, frame) in frames.iter().enumerate() {
+            std::fs::write(here.join(format!("frame-{number}.png")), frame).map_err(failed)?;
+        }
+        // The name comes last, only what is complete has one.
+        for (name, text) in splash::own_theme(rate, frames.len(), &script)
+            .into_iter()
+            .chain([("id", id.clone())])
+        {
+            std::fs::write(here.join(name), text).map_err(failed)?;
+        }
+        // Those from before stay for a while, so that a change can be undone.
+        let mut old: Vec<_> = std::fs::read_dir(&all)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy() != id)
+            .filter_map(|entry| Some((entry.metadata().ok()?.modified().ok()?, entry.path())))
+            .collect();
+        old.sort();
+        for (_, path) in old.iter().rev().skip(2) {
+            if let Err(e) = std::fs::remove_dir_all(path) {
+                tracing::warn!("{}: {e}", path.display());
+            }
+        }
+        Ok(id)
+    }
+
     fn set_login_look(&self, look: &LoginLook) -> Result<()> {
         look.validate()?;
         self.write(
@@ -729,6 +829,7 @@ impl Tweaks for System {
         Overview {
             tweaks: Tweak::ALL.map(|t| self.state(t)).to_vec(),
             services: Systemd.optional(),
+            start_screen: self.start_screen(),
             bootloader: self.bootloader(),
         }
     }
@@ -900,6 +1001,43 @@ mod tests {
         assert!(calls.contains("--wait --collect plymouth-set-default-theme pideck\n"));
         assert!(calls.contains("--wait --collect plymouth-set-default-theme pix\n"));
         assert_eq!(calls.matches("update-initramfs -u -k all").count(), 2);
+    }
+
+    #[test]
+    fn own_pictures_become_a_start_screen() {
+        use crate::splash::tests::png;
+        let (dir, system, calls) = system();
+        let own = |id: &str| StartScreen {
+            style: Style::Own,
+            own: id.into(),
+        };
+        assert!(system.keep_frames(12, &[png(640, 400)]).is_err());
+        for path in [
+            "usr/sbin/plymouth-set-default-theme",
+            "usr/share/plymouth/themes/pideck/pideck.plymouth",
+            "usr/share/plymouth/themes/pideck/pideck.script",
+        ] {
+            system.write(path, "x").unwrap();
+        }
+        let state = system.start_screen();
+        assert!(state.possible && !state.shown && state.screen == StartScreen::default());
+        let mut ids = Vec::new();
+        for wide in 100..105 {
+            let frames = [png(wide, 400), png(wide, 400)];
+            ids.push(system.keep_frames(12, &frames).unwrap());
+        }
+        let kept = |id: &String| dir.path().join(OWN_FRAMES).join(id).is_dir();
+        assert_eq!(ids.iter().filter(|id| kept(id)).count(), 3);
+        assert!(kept(&ids[4]));
+        let theme = system
+            .read(&format!("{OWN_FRAMES}/{}/pideck-own.script", ids[4]))
+            .unwrap();
+        assert_eq!(theme, "frames = 2;\nrate = 12;\nx");
+        system.set_start_screen(&own(&ids[4])).unwrap();
+        assert!(system.set_start_screen(&own("0123456789abcdef")).is_err());
+        let calls = calls.lock().unwrap().join("\n");
+        assert!(calls.contains(&format!("--collect cp -rT -- {}", dir.path().display())));
+        assert!(calls.contains("--collect plymouth-set-default-theme pideck-own\n"));
     }
 
     #[test]

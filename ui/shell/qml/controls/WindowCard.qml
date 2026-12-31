@@ -61,7 +61,7 @@ Rectangle {
             anchors.fill: parent
             visible: !picture.ready
             radius: 16
-            tone: Theme.shade(card.program, card.name)
+            inner: true
             ProgramIcon {
                 anchors.centerIn: parent
                 width: 56; height: 56

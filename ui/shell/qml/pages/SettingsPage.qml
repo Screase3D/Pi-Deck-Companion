@@ -16,6 +16,9 @@ Item {
     signal inputRequested(var question, var callback)
     signal pickRequested(string title, var entries, string current, var callback)
     signal pictureRequested(var callback)
+    signal filmRequested(var callback)
+    // For a look at what is further down.
+    function toEnd(): void { scroll.contentY = Math.max(0, scroll.contentHeight - scroll.height); }
     signal noticeRequested(string text)
     signal menuRequested(string title, string text, var entries, var callback, var refused)
     signal confirmRequested(string title, string text, string action, var callback)
@@ -132,6 +135,7 @@ Item {
     }
     Flickable {
         id: scroll
+        objectName: "scroll"
         anchors { fill: frame; margins: 6; topMargin: 8; bottomMargin: 8 }
         contentWidth: width
         contentHeight: content.height + 12
@@ -241,19 +245,10 @@ Item {
                 current: Prefs.headline
                 onPicked: value => Prefs.headline = value
             }
-            SwitchRow {
-                plain: true
-                id: logo
-                readonly property var offer: (Daemon.tweaks.tweaks ?? []).find(t => t.id === "boot-logo") ?? ({ on: false, possible: false, busy: false })
-                Component.onCompleted: Daemon.loadTweaks()
+            StartScreenRow {
                 width: parent.width
-                visible: offer.possible
-                enabled: Daemon.connected && !offer.busy
-                label: Fmt.tweak("boot-logo").label
-                detail: offer.busy ? qsTr("Being set up, please do not pull the cable now") : Fmt.tweak("boot-logo").detail
-                on: offer.on
-                onToggled: Daemon.change("tweak", { id: "boot-logo", on: !on })
-                Timer { interval: 2000; repeat: true; running: logo.offer.busy; onTriggered: Daemon.loadTweaks() }
+                onFilmRequested: callback => page.filmRequested(callback)
+                onConfirmRequested: (title, text, action, callback) => page.confirmRequested(title, text, action, callback)
             }
             SwitchRow {
                 id: loginScreen

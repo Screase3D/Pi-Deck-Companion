@@ -330,9 +330,9 @@ Item {
             spacing: 12
             Repeater {
                 model: [
-                    { icon: "download", tone: 0, title: qsTr("Get it"), text: qsTr("A project from GitHub, or an empty one") },
-                    { icon: "edit", tone: 1, title: qsTr("Change it"), text: qsTr("In an editor, in the terminal or with Claude") },
-                    { icon: "upload", tone: 2, title: qsTr("Bring it back"), text: qsTr("One touch and GitHub has the new version") }
+                    { icon: "download", title: qsTr("Get it"), text: qsTr("A project from GitHub, or an empty one") },
+                    { icon: "edit", title: qsTr("Change it"), text: qsTr("In an editor, in the terminal or with Claude") },
+                    { icon: "upload", title: qsTr("Bring it back"), text: qsTr("One touch and GitHub has the new version") }
                 ]
                 Panel {
                     id: step
@@ -345,8 +345,8 @@ Item {
                         x: 18; y: 18
                         width: 52; height: 52
                         radius: 18
-                        tone: Theme.tones[step.modelData.tone * 2]
-                        Glyph { anchors.centerIn: parent; name: step.modelData.icon; tone: "#FAF9F5"; size: 24 }
+                        inner: true
+                        Glyph { anchors.centerIn: parent; name: step.modelData.icon; tone: Theme.accent; size: 24 }
                     }
                     Heading { anchors { left: badge.right; leftMargin: 14; right: parent.right; rightMargin: 12; verticalCenter: badge.verticalCenter } text: step.modelData.title; font.pixelSize: 19 }
                     DeckText {

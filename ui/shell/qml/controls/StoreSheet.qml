@@ -173,7 +173,7 @@ Item {
                     id: sign
                     y: 2
                     width: 72; height: 72
-                    Glass { anchors.fill: parent; visible: icon.plain; radius: 22; tone: Theme.tones[1] }
+                    Glass { anchors.fill: parent; visible: icon.plain; radius: 22 }
                     ProgramIcon {
                         id: icon
                         anchors { fill: parent; margins: plain ? 18 : 0 }

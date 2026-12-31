@@ -1,13 +1,19 @@
 // The start screen of Pi-Deck, seen from switching on until the interface is
 // there. See https://www.freedesktop.org/wiki/Software/Plymouth/Scripts/
+//
+// `style` comes from the .plymouth file: `strokes`, `terminal`, `bars` or
+// `own`, which plays `frames` pictures, `rate` of them in a second. Those two
+// are put in front of this by the daemon, a theme file only has words.
 
 Window.SetBackgroundTopColor(0.078, 0.078, 0.075);
 Window.SetBackgroundBottomColor(0.078, 0.078, 0.075);
 
 width = Window.GetWidth();
 height = Window.GetHeight();
-centre.x = Window.GetX() + width / 2;
-centre.y = Window.GetY() + height / 2;
+left = Window.GetX();
+top = Window.GetY();
+centre.x = left + width / 2;
+centre.y = top + height / 2;
 
 // Drawn for 1024 wide.
 scale = width / 1024;
@@ -18,26 +24,19 @@ fun fit(name) {
     if (scale == 1) return picture;
     return picture.Scale(Math.Int(picture.GetWidth() * scale), Math.Int(picture.GetHeight() * scale));
 }
-
-logo.image = fit("logo.png");
-logo.sprite = Sprite(logo.image);
-logo.sprite.SetX(centre.x - logo.image.GetWidth() / 2);
-logo.sprite.SetY(centre.y - logo.image.GetHeight() * 0.9);
-
-bars.count = 16;
-bars.on = fit("bar-on.png");
-bars.off = fit("bar-off.png");
-bars.step = bars.on.GetWidth() * 0.86;
-bars.left = centre.x - (bars.step * (bars.count - 1) + bars.on.GetWidth()) / 2;
-bars.top = centre.y + logo.image.GetHeight() * 0.65;
-for (i = 0; i < bars.count; i++) {
-    bars[i].off = Sprite(bars.off);
-    bars[i].off.SetPosition(bars.left + i * bars.step, bars.top, 1);
-    bars[i].on = Sprite(bars.on);
-    bars[i].on.SetPosition(bars.left + i * bars.step, bars.top, 2);
-    bars[i].on.SetOpacity(0);
+fun between(value, least, most) {
+    if (value < least) return least;
+    if (value > most) return most;
+    return value;
+}
+// From 0 to 1 between two moments, quick at first.
+fun rise(now, from, to) {
+    x = 1 - between((now - from) / (to - from), 0, 1);
+    return 1 - x * x * x;
 }
 
+// Seconds since the beginning, it is drawn fifty times in each.
+global.clock = 0;
 // 0 to 1, follows `goal` softly.
 global.goal = 0;
 global.level = 0;
@@ -46,17 +45,263 @@ if (global.leaving) {
     global.goal = 1;
     global.level = 1;
 }
-
-fun refresh() {
+fun flow() {
+    global.clock = global.clock + 0.02;
     if (global.leaving && global.goal > 0) global.goal = global.goal - 0.012;
     global.level = global.level + (global.goal - global.level) * 0.08;
-    lit = global.level * bars.count;
-    for (i = 0; i < bars.count; i++) {
-        opacity = lit - i;
-        if (opacity < 0) opacity = 0;
-        if (opacity > 1) opacity = 1;
-        bars[i].on.SetOpacity(opacity);
+}
+
+// ------------------------------------------------------------- strokes
+// The two strokes of the logo meet, light up, and the letters come out from
+// behind them.
+fun strokes_begin() {
+    global.stroke.image = fit("stroke.png");
+    global.stroke.wide = stroke.image.GetWidth();
+    global.stroke.high = stroke.image.GetHeight();
+    global.stroke.gap = 46 * scale;
+    for (i = 0; i < 2; i++) {
+        global.stroke[i].sprite = Sprite(stroke.image);
+        stroke[i].sprite.SetZ(5);
+        stroke[i].sprite.SetOpacity(0);
     }
+    global.glow.image = fit("glow.png");
+    global.glow.sprite = Sprite(glow.image);
+    glow.sprite.SetZ(1);
+    glow.sprite.SetOpacity(0);
+    global.pi.image = fit("pi.png");
+    global.pi.sprite = Sprite(pi.image);
+    global.deck.image = fit("deck.png");
+    global.deck.sprite = Sprite(deck.image);
+    pi.sprite.SetOpacity(0);
+    deck.sprite.SetOpacity(0);
+
+    global.ticks.count = 32;
+    global.ticks.step = 12 * scale;
+    ticks.on = fit("tick-on.png");
+    ticks.off = fit("tick-off.png");
+    ticks.hot = fit("tick-hot.png");
+    global.ticks.top = centre.y + 128 * scale;
+    x = centre.x - ticks.step * ticks.count / 2;
+    for (i = 0; i < ticks.count; i++) {
+        global.ticks[i].off = Sprite(ticks.off);
+        global.ticks[i].on = Sprite(ticks.on);
+        global.ticks[i].hot = Sprite(ticks.hot);
+        ticks[i].off.SetPosition(x + i * ticks.step, ticks.top, 1);
+        ticks[i].on.SetPosition(x + i * ticks.step, ticks.top, 2);
+        ticks[i].hot.SetPosition(x + i * ticks.step, ticks.top, 3);
+        ticks[i].off.SetOpacity(0);
+        ticks[i].on.SetOpacity(0);
+        ticks[i].hot.SetOpacity(0);
+    }
+    global.y = centre.y - 40 * scale;
+}
+fun strokes_draw() {
+    if (global.leaving) {
+        near = 1;
+        open = 1 - rise(clock, 0.9, 1.7);
+        shown = 1 - rise(clock, 0.6, 1.2);
+    } else {
+        near = rise(clock, 0.05, 0.75);
+        open = rise(clock, 1.0, 1.75);
+        shown = rise(clock, 1.5, 2.1);
+    }
+    // Open, the word is in the middle, closed the strokes are.
+    letters = pi.image.GetWidth() - deck.image.GetWidth();
+    middle = centre.x + open * letters / 2;
+    // They come along their own direction, one from below and one from above.
+    way = (1 - near) * 300 * scale;
+    for (i = 0; i < 2; i++) {
+        sign = 1;
+        if (i) sign = -1;
+        x = middle - stroke.wide / 2 + (i - 0.5) * stroke.gap - sign * way * 0.364;
+        stroke[i].sprite.SetPosition(x, y - stroke.high / 2 + sign * way, 5);
+        stroke[i].sprite.SetOpacity(between(near * 1.6, 0, 1));
+    }
+    edge = stroke.gap / 2 + stroke.wide / 2 + 7 * scale;
+    pi.sprite.SetPosition(middle - edge - pi.image.GetWidth() + (1 - open) * 70 * scale, y - pi.image.GetHeight() / 2, 4);
+    deck.sprite.SetPosition(middle + edge - (1 - open) * 70 * scale, y - deck.image.GetHeight() / 2, 4);
+    pi.sprite.SetOpacity(between(open * 2 - 0.8, 0, 1));
+    deck.sprite.SetOpacity(between(open * 2 - 0.8, 0, 1));
+
+    // A flash when they meet, afterwards it breathes.
+    light = rise(clock, 0.6, 0.9) * (0.62 + 0.18 * Math.Sin(clock * 2.4));
+    if (!global.leaving) light = light + (1 - rise(clock, 0.7, 1.5)) * rise(clock, 0.6, 0.7) * 0.4;
+    glow.sprite.SetPosition(middle - glow.image.GetWidth() / 2, y - glow.image.GetHeight() / 2, 1);
+    glow.sprite.SetOpacity(between(light, 0, 1));
+
+    lit = level * ticks.count;
+    // A light runs over what has been reached.
+    spot = (clock * 26) % (ticks.count + 26);
+    for (i = 0; i < ticks.count; i++) {
+        ticks[i].off.SetOpacity(shown);
+        ticks[i].on.SetOpacity(shown * between(lit - i, 0, 1));
+        far = spot - i;
+        hot = 0;
+        if (far >= 0 && far < 6 && i < lit) hot = 0.85 * (1 - far / 6);
+        ticks[i].hot.SetOpacity(shown * hot);
+    }
+}
+
+// ------------------------------------------------------------ terminal
+// What the system starts, as it happens, letter by letter.
+fun terminal_begin() {
+    names = "abcdefghijklmnopqrstuvwxyz0123456789-_.@:/%~$[]()+,!?= ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    codes[0] = 0;
+    for (i = 0; i < 26; i++) codes[i] = 97 + i;
+    for (i = 0; i < 10; i++) codes[26 + i] = 48 + i;
+    more = 36;
+    codes[36] = 45; codes[37] = 95; codes[38] = 46; codes[39] = 64; codes[40] = 58; codes[41] = 47; codes[42] = 37; codes[43] = 126;
+    codes[44] = 36; codes[45] = 91; codes[46] = 93; codes[47] = 40; codes[48] = 41; codes[49] = 43; codes[50] = 44; codes[51] = 33;
+    codes[52] = 63; codes[53] = 61; codes[54] = 0;
+    for (i = 0; i < 26; i++) codes[55 + i] = 65 + i;
+    for (i = 0; i < 81; i++) {
+        if (codes[i]) global.letter[String(names).CharAt(i)] = fit("letters/" + codes[i] + ".png");
+    }
+    global.cell.wide = 10.2 * scale;
+    global.cell.high = 25 * scale;
+    global.lines.most = 17;
+    global.lines.wide = 52;
+    global.lines.count = 0;
+    global.lines.left = left + 56 * scale;
+    global.lines.top = top + 92 * scale;
+    ok = fit("ok.png");
+    for (l = 0; l < lines.most; l++) {
+        global.lines[l].text = "";
+        global.lines[l].mark = Sprite(ok);
+        lines[l].mark.SetPosition(lines.left, lines.top + l * cell.high, 3);
+        lines[l].mark.SetOpacity(0);
+        for (c = 0; c < lines.wide; c++) {
+            global.lines[l][c] = Sprite();
+            lines[l][c].SetPosition(lines.left + 34 * scale + c * cell.wide, lines.top + l * cell.high, 3);
+        }
+    }
+    prompt = fit("prompt.png");
+    global.prompt.sprite = Sprite(prompt);
+    global.prompt.wide = prompt.GetWidth();
+    global.prompt.sprite.SetPosition(lines.left, top + 52 * scale, 3);
+    order = "boot --now";
+    if (global.leaving) order = "poweroff";
+    if (Plymouth.GetMode() == "reboot") order = "reboot";
+    global.order.count = String(order).Length();
+    for (c = 0; c < global.order.count; c++) {
+        global.order[c] = Sprite();
+        at = String(order).CharAt(c);
+        if (letter[at]) global.order[c].SetImage(letter[at]);
+        global.order[c].SetPosition(lines.left + global.prompt.wide + (c + 1) * cell.wide, top + 52 * scale, 3);
+        global.order[c].SetOpacity(0);
+    }
+    global.cursor = Sprite(fit("cursor.png"));
+    strokes = fit("stroke.png");
+    for (i = 0; i < 2; i++) {
+        global.stroke[i].sprite = Sprite(strokes);
+        stroke[i].sprite.SetPosition(left + width - 190 * scale + i * 46 * scale, top + 52 * scale, 2);
+    }
+    global.waiting.count = 0;
+    global.waiting.next = 0;
+}
+fun terminal_write(l, text) {
+    long = String(text).Length();
+    if (long > lines.wide) long = lines.wide;
+    for (c = 0; c < lines.wide; c++) {
+        at = "";
+        if (c < long) at = String(text).CharAt(c);
+        if (c < long && letter[at]) {
+            lines[l][c].SetImage(letter[at]);
+            lines[l][c].SetOpacity(1);
+        } else lines[l][c].SetOpacity(0);
+    }
+    global.lines[l].text = text;
+    global.lines[l].long = long;
+    lines[l].mark.SetOpacity(1);
+}
+fun terminal_add(text) {
+    if (lines.count == lines.most) {
+        for (l = 1; l < lines.most; l++) terminal_write(l - 1, lines[l].text);
+        global.lines.count = lines.most - 1;
+    }
+    terminal_write(lines.count, text);
+    global.lines.count = lines.count + 1;
+}
+fun terminal_draw() {
+    typed = Math.Int(clock * 16) - 4;
+    for (c = 0; c < order.count; c++) {
+        if (c < typed) order[c].SetOpacity(1);
+    }
+    // Not more than one line with each picture.
+    if (typed > order.count + 2 && waiting.next < waiting.count) {
+        terminal_add(waiting[waiting.next]);
+        global.waiting[waiting.next] = 0;
+        global.waiting.next = waiting.next + 1;
+    }
+    if (lines.count == 0) {
+        at = between(typed, 0, order.count);
+        cursor.SetPosition(lines.left + prompt.wide + (at + 1) * cell.wide, top + 54 * scale, 4);
+    } else cursor.SetPosition(lines.left + 38 * scale + lines[lines.count - 1].long * cell.wide, lines.top + (lines.count - 1) * cell.high + 2 * scale, 4);
+    blink = 1;
+    if (clock * 1.6 % 1 > 0.6) blink = 0;
+    cursor.SetOpacity(blink);
+    for (i = 0; i < 2; i++) stroke[i].sprite.SetOpacity(0.75 + 0.25 * Math.Sin(clock * 3 - i * 1.3));
+}
+fun terminal_hear(text) {
+    // Numbers and orders of the system itself say nothing.
+    if (String(text).Length() < 4) return;
+    global.waiting[waiting.count] = text;
+    global.waiting.count = waiting.count + 1;
+}
+
+// ---------------------------------------------------------------- bars
+// They rise and fall like music, as many as there are reached.
+fun bars_begin() {
+    global.bars.count = 24;
+    global.bars.step = 24 * scale;
+    global.bars.left = centre.x - bars.step * bars.count / 2 - 6 * scale;
+    for (k = 1; k <= 12; k++) {
+        global.bars.on[k] = fit("bar-on-" + k + ".png");
+        global.bars.off[k] = fit("bar-off-" + k + ".png");
+    }
+    for (i = 0; i < bars.count; i++) global.bars[i].sprite = Sprite();
+}
+fun bars_draw() {
+    grown = rise(clock, 0, 0.9);
+    lit = level * bars.count;
+    for (i = 0; i < bars.count; i++) {
+        wave = 0.5 + 0.26 * Math.Sin(clock * 3.1 + i * 0.55) + 0.24 * Math.Sin(clock * 1.7 - i * 0.9);
+        k = between(Math.Int(1 + 11.9 * wave * grown), 1, 12);
+        if (i < lit) picture = bars.on[k];
+        else picture = bars.off[k];
+        bars[i].sprite.SetImage(picture);
+        bars[i].sprite.SetPosition(bars.left + i * bars.step, centre.y - picture.GetHeight() / 2, 2);
+    }
+}
+
+// ----------------------------------------------------------------- own
+fun own_begin() {
+    global.own.count = frames;
+    global.own.rate = rate;
+    for (i = 0; i < own.count; i++) global.own[i] = Image("frame-" + i + ".png");
+    global.own.sprite = Sprite();
+    global.own.now = -1;
+}
+fun own_draw() {
+    if (own.count < 1) return;
+    now = Math.Int(clock * own.rate) % own.count;
+    if (now == own.now) return;
+    global.own.now = now;
+    own.sprite.SetImage(own[now]);
+    own.sprite.SetPosition(centre.x - own[now].GetWidth() / 2, centre.y - own[now].GetHeight() / 2, 2);
+}
+
+if (style == "terminal") terminal_begin();
+else if (style == "bars") bars_begin();
+else if (style == "own") own_begin();
+else strokes_begin();
+
+fun refresh() {
+    flow();
+    if (style == "terminal") terminal_draw();
+    else if (style == "bars") bars_draw();
+    else if (style == "own") own_draw();
+    else strokes_draw();
 }
 Plymouth.SetRefreshFunction(refresh);
 
@@ -65,12 +310,16 @@ fun progress(time, share) {
 }
 Plymouth.SetBootProgressFunction(progress);
 
-// Updates tell how far they are.
+// Updates tell how far they are, the system what it starts.
 fun update(text) {
     share = Math.Int(text) / 100;
     if (share > 0 && share <= 1) global.goal = share;
 }
 Plymouth.SetSystemUpdateFunction(update);
+fun status(text) {
+    if (style == "terminal") terminal_hear(text);
+}
+Plymouth.SetUpdateStatusFunction(status);
 
 // Words of the system, for example while a disk is checked.
 message.sprite = Sprite();
@@ -80,7 +329,7 @@ fun show(text) {
     message.sprite.SetImage(picture);
     message.sprite.SetOpacity(1);
     message.sprite.SetX(centre.x - picture.GetWidth() / 2);
-    message.sprite.SetY(Window.GetY() + height - 60 * scale);
+    message.sprite.SetY(top + height - 60 * scale);
 }
 Plymouth.SetMessageFunction(show);
 fun hide(text) {
@@ -103,8 +352,3 @@ fun normal() {
     hide("");
 }
 Plymouth.SetDisplayNormalFunction(normal);
-
-fun quit() {
-    for (i = 0; i < bars.count; i++) bars[i].on.SetOpacity(1);
-}
-Plymouth.SetQuitFunction(quit);

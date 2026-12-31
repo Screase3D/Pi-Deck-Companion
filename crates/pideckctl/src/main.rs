@@ -22,6 +22,7 @@ use pideck_core::journal::Status;
 use pideck_core::services::ServiceState;
 use pideck_core::setting::LoginLook;
 use pideck_core::snapshot::Snapshot;
+use pideck_core::splash::{StartScreen, Style};
 use pideck_core::store::Config;
 use pideck_core::stress::Verdict;
 use pideck_core::trial::BootStatus;
@@ -263,6 +264,8 @@ enum SystemAction {
         #[arg(long)]
         user: Option<String>,
     },
+    /// What is shown until the interface is there: strokes, terminal, bars, off
+    StartScreen { style: String },
     /// Picture and colour of the login screen, such as `fjord #4DBDAB`
     LoginLook { scene: String, accent: String },
     /// Show the switches that make the system fit better, or use one
@@ -771,6 +774,22 @@ fn system(client: &Client, action: Option<SystemAction>) -> Result<()> {
             Ok(())
         }
         Some(SystemAction::Session { id }) => change(client, &Setting::Session(id)),
+        Some(SystemAction::StartScreen { style }) => {
+            let style = Style::ALL
+                .into_iter()
+                .find(|s| s.name() == style && *s != Style::Own)
+                .context(say(
+                    "Zur Wahl: strokes, terminal, bars, off",
+                    "Available: strokes, terminal, bars, off",
+                ))?;
+            change(
+                client,
+                &Setting::StartScreen(StartScreen {
+                    style,
+                    own: String::new(),
+                }),
+            )
+        }
         Some(SystemAction::LoginLook { scene, accent }) => {
             change(client, &Setting::LoginLook(LoginLook { scene, accent }))
         }
@@ -1014,6 +1033,7 @@ fn clock(client: &Client, action: Option<ClockAction>) -> Result<()> {
                 pcie_gen3,
                 usb_full_current,
                 small_pages,
+                splash: None,
             })?;
             println!("{}", restart_note());
         }

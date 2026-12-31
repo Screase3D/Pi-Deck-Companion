@@ -16,14 +16,6 @@ Rectangle {
     readonly property bool working: wanted !== "" && job.app === wanted && job.phase !== undefined && job.phase !== "idle"
     signal activated
 
-    // Something soft behind the first letters, always the same for one program.
-    readonly property color tone: {
-        const name = String(app.id ?? "");
-        let sum = 0;
-        for (let i = 0; i < name.length; ++i)
-            sum += name.charCodeAt(i);
-        return Theme.tones[sum % Theme.tones.length];
-    }
     readonly property string mood: installed ? "✓ " + qsTr("Installed") : waiting ? qsTr("Waits for its turn") : ""
 
     radius: Theme.radius
@@ -48,7 +40,7 @@ Rectangle {
         id: sign
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
         width: 50; height: 50
-        Glass { anchors.fill: parent; visible: icon.plain; radius: 16; tone: card.tone }
+        Glass { anchors.fill: parent; visible: icon.plain; radius: 16; inner: true }
         ProgramIcon {
             id: icon
             anchors { fill: parent; margins: plain ? 12 : 0 }

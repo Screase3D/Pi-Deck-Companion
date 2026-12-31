@@ -55,6 +55,10 @@ class Mind : public QObject
     Q_PROPERTY(QString answer READ answer NOTIFY answerChanged)
     Q_PROPERTY(QString tool READ tool NOTIFY toolChanged)
     Q_PROPERTY(QString question READ question NOTIFY answerChanged)
+    /// Why nothing came of listening: `why` is `silent`, `quiet` or `unclear`,
+    /// `loudest` in dB, `first` in seconds until the first sound, `wireless`.
+    /// Empty if something did.
+    Q_PROPERTY(QVariantMap missed READ missed NOTIFY answerChanged)
 
     /// The chosen model.
     Q_PROPERTY(QString model READ model WRITE setModel NOTIFY modelChanged)
@@ -98,6 +102,7 @@ public:
     QString answer() const { return m_answer; }
     QString tool() const { return m_tool; }
     QString question() const { return m_question; }
+    QVariantMap missed() const { return m_missed; }
     QString model() const { return m_model; }
     void setModel(const QString &model);
     QString name() const { return m_name; }
@@ -187,6 +192,7 @@ private:
     QVariantMap m_voice;
     QString m_loaded;
     QVariantMap m_memory;
+    QVariantMap m_missed;
     bool m_clearSound = true;
     int m_keep = 10;
     bool m_looksUp = false;

@@ -16,6 +16,7 @@ use crate::profile::ClockRange;
 use crate::services::{FailedUnit, Services, StartTime, SystemFacts, Unit};
 use crate::setting::LoginLook;
 use crate::snapshot::{Disk, Machine, Memory, Ssd, Throttle};
+use crate::splash::{self, StartScreen, StartState};
 use crate::tweak::{Offer, Overview, Tweak, Tweaks};
 use crate::upkeep::Upkeep;
 
@@ -43,6 +44,8 @@ pub struct SimState {
     pub broken: bool,
     pub config_txt: String,
     pub tryboot_txt: Option<String>,
+    pub cmdline_txt: String,
+    pub start_screen: StartScreen,
     /// Counts the starts.
     pub boot: u32,
     pub trial_boot: bool,
@@ -86,6 +89,8 @@ pub fn board() -> (Board, SimHandle) {
         broken: false,
         config_txt: CONFIG_TXT.into(),
         tryboot_txt: None,
+        start_screen: StartScreen::default(),
+        cmdline_txt: "console=serial0,115200 console=tty1 root=PARTUUID=5e8-02 rootwait\n".into(),
         boot: 1,
         trial_boot: false,
         booted: BootConfig::default(),
@@ -339,7 +344,18 @@ impl BootDevice for SimHandle {
         Ok(())
     }
 
-    fn save_trial(&mut self, text: &str) -> Result<()> {
+    fn cmdline(&self) -> Result<String> {
+        Ok(self.lock().cmdline_txt.clone())
+    }
+
+    fn save_cmdline(&mut self, text: &str) -> Result<()> {
+        let mut s = self.lock();
+        s.check()?;
+        s.cmdline_txt = text.into();
+        Ok(())
+    }
+
+    fn save_trial(&mut self, text: &str, _cmdline: Option<&str>) -> Result<()> {
         let mut s = self.lock();
         s.check()?;
         s.tryboot_txt = Some(text.into());
@@ -548,6 +564,28 @@ impl Tweaks for SimHandle {
         Ok(())
     }
 
+    fn start_screen(&self) -> StartState {
+        let s = self.lock();
+        StartState {
+            screen: s.start_screen.clone(),
+            possible: true,
+            shown: s.boot > 0 && boot::has_splash(&s.cmdline_txt),
+            busy: false,
+        }
+    }
+
+    fn set_start_screen(&self, screen: &StartScreen) -> Result<()> {
+        let mut s = self.lock();
+        s.check()?;
+        s.start_screen = screen.clone();
+        Ok(())
+    }
+
+    fn keep_frames(&self, rate: u32, frames: &[Vec<u8>]) -> Result<String> {
+        splash::check_frames(rate, frames)?;
+        Ok(splash::name_of(rate, frames))
+    }
+
     fn set_login_look(&self, look: &LoginLook) -> Result<()> {
         self.lock().check()?;
         look.validate()
@@ -557,6 +595,7 @@ impl Tweaks for SimHandle {
         Overview {
             tweaks: Tweak::ALL.map(|t| Tweaks::state(self, t)).to_vec(),
             services: self.facts().optional,
+            start_screen: Tweaks::start_screen(self),
             bootloader: self.bootloader(),
         }
     }

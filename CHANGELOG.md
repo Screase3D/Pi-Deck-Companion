@@ -2,6 +2,33 @@
 
 Der Abschnitt der jeweiligen Version erscheint als Text im GitHub-Release und im Update-Werkzeug.
 
+## 3.2.0
+
+Bootanimationen, eine Spracheingabe, die nicht mehr hängen bleibt, und ruhigere Programmkacheln.
+
+**Lokale KI**
+
+- **Die Spracheingabe bleibt nicht mehr hängen:** Kam vom Mikrofon plötzlich nichts mehr, wartete die KI für immer und ließ sich auch nicht stoppen. Jetzt merkt sie das nach anderthalb Sekunden, öffnet das Mikrofon neu und sagt Bescheid, wenn auch das nicht hilft
+- **Bluetooth-Lautsprecher:** Das Umschalten zwischen Musik und Mikrofon übernimmt die KI selbst, statt darauf zu warten, dass der Tondienst es tut. „Hört zu“ erscheint erst, wenn das Mikrofon wirklich offen ist
+- Versteht sie nichts, steht da jetzt warum: kein Ton, nichts gehört oder nicht verstanden, mit einer Taste zum Wiederholen
+- Dünne und entfernte Stimmen erkennt sie auch dann, wenn die Spracherkennung selbst nicht anspringt
+
+**Bootanimation**
+
+- **Drei Animationen** vom Einschalten bis zur Oberfläche und beim Ausschalten: „Striche“ (das Logo setzt sich zusammen), „Terminal“ (zeigt, was das System gerade startet) und „Balken“
+- **Eigener Film:** Video, GIF oder Bild auswählen, das Deck macht daraus eine Animation von bis zu vier Sekunden
+- Zu finden unter Einstellungen, Aussehen. Auf Raspberry Pi OS Lite zeigt der Kernel sonst nur Text, dort gibt es zuerst einen Probestart
+
+**Aussehen**
+
+- **Programmkacheln** haben keine eigene Farbe mehr, sondern sind aus demselben Glas wie alles andere. Farbig sind nur noch die Symbole, das gilt auch für Katalog, Projekte und die Übersicht der Arbeitsflächen
+- **Programmstart:** Die Seite blendet aus, der Hintergrund bleibt, und das Symbol wandert von der Kachel in die Mitte
+- **Anmeldebildschirm:** Die beiden Striche aus dem Logo statt Kürzel und Name. Sie antworten auf jeden Buchstaben, werden bei einem falschen Passwort rot und gehen beim Anmelden auf
+
+**Leistung**
+
+- „Schnellere SSD“, „Voller USB-Strom“ und „Kernel für Wine und Steam“ sind jetzt normale Schalter. Darunter steht, was gerade gilt und ob eine Änderung noch einen Neustart braucht
+
 ## 3.1.0
 
 Feinschliff nach den ersten Stunden mit 3.0: Tasten reagieren zuverlässiger, die Leistungsseite ist neu, der Anmeldebildschirm passt zum Rest, und es gibt acht neue Hintergründe.
