@@ -593,6 +593,8 @@ def spoken():
 class Tape:
     """A microphone that has recorded this before."""
 
+    tries = 0
+
     def __init__(self, sound):
         self.sound, self.at = sound, 0
 
