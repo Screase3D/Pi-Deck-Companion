@@ -16,7 +16,7 @@ for b in -2 -1 0; do
 done
 echo "=== pideckd"
 journalctl -u pideckd -o cat --no-pager 2>/dev/null | grep -iE "tries|trial|splash|start screen" | tail -n 12
-cat /var/lib/pideck/boot.json 2>/dev/null | tr -d '\n ' | cut -c1-600
+[ ! -r /var/lib/pideck/boot.json ] || tr -d '\n ' < /var/lib/pideck/boot.json | cut -c1-600
 echo
 echo "=== plymouth"
 grep -vhE "^#|^$" /etc/plymouth/plymouthd.conf /usr/share/plymouth/plymouthd.defaults 2>/dev/null
@@ -24,4 +24,4 @@ dpkg-query -W -f '${Package} ${Version}\n' plymouth initramfs-tools 2>/dev/null
 grep -rhE "^MODULES=" /etc/initramfs-tools/initramfs.conf /etc/initramfs-tools/conf.d /usr/share/initramfs-tools/conf.d 2>/dev/null
 lsinitramfs "/boot/initrd.img-$(uname -r)" 2>/dev/null | grep -E "/(vc4|v3d|drm_kms_helper|drm_display_helper|simpledrm|script|drm|frame-buffer)\.(ko|so)" | sed 's|.*/||' | sort | tr '\n' ' '
 echo
-ls -l /dev/dri 2>/dev/null | awk '{print $1, $NF}'
+find /dev/dri -maxdepth 1 -name 'card*' 2>/dev/null
