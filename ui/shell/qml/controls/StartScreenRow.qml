@@ -87,7 +87,7 @@ Item {
         opacity: enabled ? 1 : 0.5
         Repeater {
             model: [
-                { value: "off", label: qsTr("Like the system"), sign: "…" },
+                { value: "off", label: qsTr("System"), sign: "…" },
                 { value: "strokes", label: qsTr("Strokes"), sign: "" },
                 { value: "terminal", label: qsTr("Terminal"), sign: "" },
                 { value: "bars", label: qsTr("Bars"), sign: "" },

@@ -1607,6 +1607,8 @@ private Q_SLOTS:
     void theStartScreenIsChosen()
     {
         open("settings");
+        const auto group = page()->property("group");
+        page()->setProperty("group", u"look"_s);
         auto *daemon = Daemon::create(nullptr, nullptr);
         const auto style = [&] { return daemon->tweaks().value(u"start_screen"_s).toMap().value(u"style"_s).toString(); };
         QTRY_COMPARE(style(), u"off"_s);
@@ -1632,6 +1634,7 @@ private Q_SLOTS:
         }
         QMetaObject::invokeMethod(below(page(), "splash-off"), "chosen");
         QTRY_COMPARE(style(), u"off"_s);
+        page()->setProperty("group", group);
     }
 
     void theLoginScreenLooksTheSame()

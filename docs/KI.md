@@ -29,7 +29,7 @@ Welche Sprache du sprichst und in welcher das Deck antwortet, stellst du dort ge
 
 Die Zeile über dem Eingabefeld sagt immer, was die KI gerade tut: Modell laden, Mikrofon öffnen, zuhören, verstehen, nachdenken, antworten oder sprechen.
 
-Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein.
+Versteht es dich schlecht, hilft der Mikrofon-Test auf derselben Seite: Er zeigt, wie laut du ankommst, und stellt das Mikrofon mit „Lauter stellen“ passend ein. Kam gar nichts an, sagt das Deck auch das. Die genauen Werte dazu stehen im Protokoll: `journalctl -b -t pideck-session | grep microphone:`
 
 Das Mikrofon eines Bluetooth-Lautsprechers funktioniert nur im Telefon-Modus. Solange das Deck zuhört, klingt Musik deshalb schlechter. Die Antwort selbst kommt in voller Qualität: Das Deck schließt das Mikrofon vorher. Zum dauerhaften Zuhören ist ein USB-Mikrofon besser.
 

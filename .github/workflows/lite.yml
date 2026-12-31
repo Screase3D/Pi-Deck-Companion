@@ -21,6 +21,7 @@ on:
       - crates/pideckd/src/packages/**
       - crates/pideck-core/src/host.rs
       - ui/login/**
+      - packaging/splash/**
       - .github/workflows/lite.yml
   workflow_dispatch:
 

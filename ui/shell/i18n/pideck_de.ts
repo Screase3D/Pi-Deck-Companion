@@ -10555,10 +10555,6 @@
         <translation>Ausprobieren</translation>
     </message>
     <message>
-        <source>Like the system</source>
-        <translation>Wie das System</translation>
-    </message>
-    <message>
         <source>Strokes</source>
         <translation>Striche</translation>
     </message>
@@ -10585,6 +10581,10 @@
     <message>
         <source>Boot animation</source>
         <translation>Bootanimation</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>System</translation>
     </message>
 </context>
 <context>
