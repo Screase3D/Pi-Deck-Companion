@@ -258,8 +258,7 @@ private Q_SLOTS:
 
         // The menu gives the focus back, and the rows have changed. Nobody is
         // as quick as this test.
-        QTRY_VERIFY(left->isAncestorOf(focus()));
-        // For whoever reads the log: where Tab begins.
+        // For whoever reads the log: where the focus is.
         const auto place = [](QQuickItem *at) {
             QStringList way;
             for (; at; at = at->parentItem()) {
@@ -267,6 +266,7 @@ private Q_SLOTS:
             }
             return way.mid(0, 8).join(u" < "_s);
         };
+        QTRY_VERIFY2(left->isAncestorOf(focus()), qPrintable(place(focus())));
         const auto before = place(focus());
         key(Qt::Key_Tab);
         // The rows of a folder that has just been read again take a moment.
