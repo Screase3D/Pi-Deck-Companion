@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 scout=$(realpath "$1")
 work=$(mktemp -d)
 # Not where a normal user looks, and the program has to find it anyway.
-iw() { /usr/sbin/iw "$@"; }
+iw=/usr/sbin/iw
 
 # The cable belongs to the machine, and the other radios are routers.
 sudo mkdir -p /etc/NetworkManager/conf.d
@@ -32,8 +32,8 @@ RULE
 sudo modprobe mac80211_hwsim radios=4
 sleep 2
 sudo rfkill unblock all 2>/dev/null || true
-mapfile -t cards < <(iw dev | awk '$1 == "Interface" { print $2 }' | sort)
-[ ${#cards[@]} -ge 4 ] || { echo "no radios in this kernel"; iw dev; exit 1; }
+mapfile -t cards < <("$iw" dev | awk '$1 == "Interface" { print $2 }' | sort)
+[ ${#cards[@]} -ge 4 ] || { echo "no radios in this kernel"; "$iw" dev; exit 1; }
 echo "radios: ${cards[*]}"
 
 # The first one is the deck, the others are routers.
@@ -41,7 +41,7 @@ router() { # card, name and the rest of its settings
     local card=$1 name=$2
     shift 2
     sudo ip link set "$card" down
-    sudo iw dev "$card" set type __ap
+    sudo "$iw" dev "$card" set type __ap
     { printf 'interface=%s\ndriver=nl80211\nhw_mode=g\nssid2=P"%s"\n' "$card" "$name"; printf '%s\n' "$@"; } > "$work/$card.conf"
     sudo hostapd -B "$work/$card.conf" > "$work/$card.log" 2>&1 || { cat "$work/$card.log"; exit 1; }
 }
@@ -75,9 +75,12 @@ for _ in $(seq 20); do
 done
 bluetoothctl show | grep -E 'Controller|Powered' || { cat "$work/devices.log"; exit 1; }
 
-iw dev "${cards[0]}" scan dump > "$work/dump.txt" 2>&1 || true
+"$iw" dev "${cards[0]}" scan dump > "$work/dump.txt" 2>&1 || true
+sudo btmon > "$work/btmon.log" 2>&1 &
 python3 radio.py listen "$scout" || {
     echo "--- what iw says"; cat "$work/dump.txt"
     echo "--- the devices"; tail -30 "$work/devices.log"
+    echo "--- the chip"; grep -v "LE Extended Advertising Report\|LE Advertising Report" "$work/btmon.log" | grep -A400 "Create Connection" | head -260
+    echo "--- BlueZ"; sudo journalctl -u bluetooth --no-pager | tail -15
     exit 1
 }

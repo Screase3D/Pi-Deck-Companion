@@ -117,6 +117,9 @@ async fn read(id: &str, say: &impl Fn(&'static str, Vec<Service>)) -> Result<Vec
         if is(&all, "ServicesResolved") {
             break;
         }
+        if !is(&all, "Connected") {
+            bail!("it has hung up");
+        }
         tokio::time::sleep(Duration::from_millis(250)).await;
         all = objects(&bus).await?;
     }
