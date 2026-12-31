@@ -68,8 +68,5 @@ QImage blurred(const QImage &image);
 /// Name of the colour in `Theme.colours` that is closest to the ones that
 /// stand out in the picture. Orange if there are none.
 QString tint(const QImage &image);
-/// The colour of an icon, dark enough for bright letters on it. Empty if it has
-/// none, such as one in grey.
-QString shade(const QImage &icon);
 
 } // namespace pictures

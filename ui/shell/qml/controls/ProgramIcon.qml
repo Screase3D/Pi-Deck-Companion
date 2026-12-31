@@ -7,7 +7,7 @@ Item {
 
     property var program: ({})
     property string name: program.name ?? ""
-    property color ink: Theme.onTone
+    property color ink: Theme.accentLight
     // Only letters to see.
     readonly property bool plain: String(item.program.icon ?? "") === "" || picture.status === Image.Error
 

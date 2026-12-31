@@ -1,42 +1,29 @@
 import QtQuick
 import PiDeck
 
-// Coloured glass: brighter at the top, with a line of light around it and a
-// soft shine behind what stands in the middle.
+// A tile of the same glass as every other pane, with a line of light around
+// it. It has no colour of its own: that comes from what stands on it.
 Rectangle {
     id: glass
 
-    property color tone: Theme.tones[0]
-    // What lies below shines through.
-    property bool clear: true
-    property real shine: 0.3
-    property real shineSize: Math.min(width, height) * 1.5
+    // Lies on a pane and not on the background.
+    property bool inner: false
+    // Lies on something that is always dark.
+    property bool dark: false
+    readonly property bool bright: Theme.bright && !dark
 
     radius: Theme.radius
-    color: tone
-    opacity: 1
-    gradient: Gradient {
-        GradientStop { position: 0; color: glass.mix(1.22, glass.clear ? 0.9 : 1) }
-        GradientStop { position: 1; color: glass.mix(0.66, glass.clear ? 0.86 : 1) }
-    }
-    function mix(factor: real, strength: real): color {
-        return Qt.rgba(Math.min(1, tone.r * factor), Math.min(1, tone.g * factor), Math.min(1, tone.b * factor), strength);
-    }
+    color: inner ? (dark ? Theme.night.raised : Theme.raised) : dark ? Theme.night.pane : Theme.pane
 
-    Item {
-        anchors.fill: parent
-        clip: true
-        Image {
-            anchors.centerIn: parent
-            width: glass.shineSize; height: width
-            source: "qrc:/images/glow.png"
-            opacity: glass.shine
-        }
-    }
+    // Light falls on it from above.
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: "transparent"
-        border { color: Qt.rgba(1, 1, 1, 0.13); width: 1 }
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, glass.bright ? 0.35 : 0.09) }
+            GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, glass.bright ? 0.05 : 0.02) }
+            GradientStop { position: 1; color: "transparent" }
+        }
+        border { color: glass.bright ? Qt.rgba(0.12, 0.11, 0.09, 0.1) : Qt.rgba(1, 1, 1, 0.12); width: 1 }
     }
 }

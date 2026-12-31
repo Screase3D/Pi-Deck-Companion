@@ -11,10 +11,11 @@ Item {
     property bool shown: false
     onWantedChanged: shown = wanted
     // The answer can still be read for a moment.
-    Timer { id: linger; interval: 3500 }
+    Timer { id: linger; interval: sheet.missed.title !== "" ? 8000 : 3500 }
+    readonly property var missed: Fmt.mindMissed(Mind.missed)
     Connections {
         target: Mind
-        function onPhaseChanged(): void { if (!Mind.busy && Mind.answer !== "") linger.restart(); }
+        function onPhaseChanged(): void { if (!Mind.busy && (Mind.answer !== "" || sheet.missed.title !== "")) linger.restart(); }
     }
 
     visible: opacity > 0
@@ -57,6 +58,25 @@ Item {
                 color: Mind.phase === "loading" ? Theme.cool : Theme.accent
                 font.pixelSize: Mind.question ? 16 : 20
                 font.weight: Font.DemiBold
+            }
+            Heading { visible: !Mind.busy && sheet.missed.title !== ""; text: sheet.missed.title; font.pixelSize: 22 }
+            DeckText {
+                width: parent.width
+                visible: !Mind.busy && text !== ""
+                text: sheet.missed.detail
+                color: Theme.quiet
+                font.pixelSize: 16
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+            }
+            DeckButton {
+                objectName: "sayAgain"
+                visible: !Mind.busy && sheet.missed.title !== ""
+                height: 46
+                primary: true
+                icon: "microphone"
+                text: qsTr("Say it again")
+                onClicked: Mind.listen()
             }
             DeckText {
                 width: parent.width

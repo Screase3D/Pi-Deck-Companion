@@ -957,10 +957,6 @@
         <translation>Das geht nur auf einem Raspberry Pi 5.</translation>
     </message>
     <message>
-        <source>4K kernel</source>
-        <translation>4K-Kernel</translation>
-    </message>
-    <message>
         <source>Restart the deck?</source>
         <translation>Deck neu starten?</translation>
     </message>
@@ -1057,10 +1053,6 @@
         <translation>von %1 GHz</translation>
     </message>
     <message>
-        <source>Load</source>
-        <translation>Auslastung</translation>
-    </message>
-    <message>
         <source>Temperature</source>
         <translation>Temperatur</translation>
     </message>
@@ -1087,10 +1079,6 @@
     <message>
         <source>no</source>
         <translation>nein</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>Profil</translation>
     </message>
     <message>
         <source>Full USB current</source>
@@ -1181,10 +1169,6 @@
         <translation>Schnellere SSD</translation>
     </message>
     <message>
-        <source>for Wine and Steam</source>
-        <translation>für Wine und Steam</translation>
-    </message>
-    <message>
         <source>As it was</source>
         <translation>Wie vorher</translation>
     </message>
@@ -1199,6 +1183,38 @@
     <message>
         <source>Runs right now</source>
         <translation>Läuft gerade</translation>
+    </message>
+    <message>
+        <source>%1, from the next start</source>
+        <translation>%1, ab dem nächsten Start</translation>
+    </message>
+    <message>
+        <source>PCIe Gen 3, about twice as fast</source>
+        <translation>PCIe Gen 3, etwa doppelt so schnell</translation>
+    </message>
+    <message>
+        <source>PCIe Gen 2, as delivered</source>
+        <translation>PCIe Gen 2, wie ab Werk</translation>
+    </message>
+    <message>
+        <source>1.6 A for all ports, needs a 5 A supply</source>
+        <translation>1,6 A für alle Anschlüsse, braucht ein Netzteil mit 5 A</translation>
+    </message>
+    <message>
+        <source>600 mA for all ports together</source>
+        <translation>600 mA für alle Anschlüsse zusammen</translation>
+    </message>
+    <message>
+        <source>Kernel for Wine and Steam</source>
+        <translation>Kernel für Wine und Steam</translation>
+    </message>
+    <message>
+        <source>The 4K kernel runs, both need it</source>
+        <translation>4K-Kernel aktiv, beide brauchen ihn</translation>
+    </message>
+    <message>
+        <source>The 16K kernel runs, a little faster</source>
+        <translation>16K-Kernel aktiv, etwas schneller</translation>
     </message>
 </context>
 <context>
@@ -4061,6 +4077,46 @@
     <message>
         <source>Without picture</source>
         <translation>Ohne Bild</translation>
+    </message>
+    <message>
+        <source>first sound after %1 s</source>
+        <translation>erster Ton nach %1 s</translation>
+    </message>
+    <message>
+        <source>loudest moment %1 dB</source>
+        <translation>lauteste Stelle %1 dB</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Kein Ton</translation>
+    </message>
+    <message>
+        <source>The Bluetooth speaker only sent silence. Try again, or switch it off and on.</source>
+        <translation>Der Bluetooth-Lautsprecher hat nur Stille geschickt. Versuch es noch einmal oder schalte ihn aus und ein.</translation>
+    </message>
+    <message>
+        <source>The microphone only sends silence. Is it the right one?</source>
+        <translation>Das Mikrofon schickt nur Stille. Ist es das richtige?</translation>
+    </message>
+    <message>
+        <source>Nothing heard</source>
+        <translation>Nichts gehört</translation>
+    </message>
+    <message>
+        <source>It was very quiet, go closer</source>
+        <translation>Es war sehr leise, geh näher heran</translation>
+    </message>
+    <message>
+        <source>Nobody seems to have spoken</source>
+        <translation>Es hat wohl niemand gesprochen</translation>
+    </message>
+    <message>
+        <source>Not understood</source>
+        <translation>Nicht verstanden</translation>
+    </message>
+    <message>
+        <source>Something was there, but no words</source>
+        <translation>Da war etwas, aber keine Worte</translation>
     </message>
 </context>
 <context>
@@ -12094,6 +12150,10 @@
     <message>
         <source>Stop</source>
         <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Say it again</source>
+        <translation>Noch einmal</translation>
     </message>
 </context>
 <context>

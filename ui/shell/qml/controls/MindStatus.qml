@@ -13,6 +13,7 @@ Item {
     readonly property var words: Fmt.mindPhase(now, Mind.tool)
     readonly property color tone: now === "loading" ? Theme.cool : now === "listening" ? Theme.accent : now === "idle" ? Theme.quiet : Theme.accentLight
     readonly property bool active: phase !== "idle"
+    readonly property var missed: Fmt.mindMissed(Mind.missed)
     // How long this part has taken so far.
     property int seconds: 0
     property double since: 0
@@ -40,7 +41,7 @@ Item {
         id: title
         anchors { left: parent.left; top: parent.top }
         width: Math.min(implicitWidth, status.width - 250)
-        text: status.active ? status.words.title : Mind.loaded !== "" ? qsTr("Ready") : qsTr("Asleep")
+        text: status.active ? status.words.title : status.missed.title !== "" ? status.missed.title : Mind.loaded !== "" ? qsTr("Ready") : qsTr("Asleep")
         color: status.active ? status.tone : Theme.text
         Behavior on color { ColorAnimation { duration: Theme.normal } }
         font.family: Theme.display
@@ -60,6 +61,8 @@ Item {
             }
             if (status.active)
                 return status.words.detail + (status.now === "thinking" && status.seconds >= 3 ? (status.words.detail ? " · " : "") + qsTr("%1 s").arg(status.seconds) : "");
+            if (status.missed.detail !== "")
+                return status.missed.detail;
             if (Mind.name !== "")
                 return qsTr("Hears „%1“").arg(Mind.name === "deck" ? "Hey Deck" : "Computer");
             return Mind.loaded !== "" ? qsTr("%1 is awake").arg(model) : qsTr("The next question wakes %1 up").arg(model);

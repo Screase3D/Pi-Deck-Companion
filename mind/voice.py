@@ -4,7 +4,9 @@ import collections
 import os
 import queue
 import re
+import select
 import subprocess
+import sys
 import threading
 import time
 import wave
@@ -21,7 +23,11 @@ PATIENCE = 6.0
 # A Bluetooth speaker needs a moment until its microphone is open. Until then
 # exactly nothing arrives, but some are that quiet afterwards as well.
 OPENING = 1.5
+SLOW_OPENING = 3.0
 SLOW = 9.0
+# Blocks that have to stand out for a sentence, and as many quiet ones after it.
+SAID = 14
+PAUSE = 28
 # Longer orders than this are none.
 LONGEST = 20.0
 # What the name sounds like to a model that only knows English, and how sure it
@@ -72,6 +78,9 @@ class Loudness:
         self.rooms = collections.deque(maxlen=300)
         self.voice = 0.0
         self.gain = 1.0
+        # Louder than the room, whatever it is.
+        self.stands_out = False
+        self.peak = 0.0
 
     def hear(self, block):
         """The block without hum, and the same as loud as it should be."""
@@ -80,12 +89,14 @@ class Loudness:
         self.before = whole[-len(self.before):]
         clean = numpy.convolve(whole, self.filter, "valid").astype(numpy.float32)
         power = float(numpy.sqrt(numpy.mean(clean * clean)))
+        self.stands_out = False
         if power < 1e-6:
             return clean, clean
         peak = float(numpy.abs(clean).max())
         self.rooms.append(power)
         room = float(numpy.percentile(numpy.array(self.rooms), 15))
-        speaks = len(self.rooms) > 4 and power > 3 * room
+        speaks = self.stands_out = len(self.rooms) > 4 and power > 3 * room
+        self.peak = max(self.peak, peak)
         # Half of it is forgotten after three seconds, in case that was a door.
         self.voice = max(self.voice * 0.9926, peak if speaks else 0.0)
         wanted = max(1.0, min(MOST, VOICE / self.voice if speaks else ROOM / room))
@@ -185,17 +196,26 @@ def _play(rate):
 class Microphone:
     """Blocks of samples from the microphone in use."""
 
-    def __init__(self, numpy):
+    # Nothing at all comes for that long, or nothing but silence from a
+    # Bluetooth device: then the recording is not connected to anything.
+    STUCK = 1.5
+    DEAF = 3.0
+
+    def __init__(self, numpy, stopped=lambda: False):
         self.numpy = numpy
+        self.stopped = stopped
         self.process = None
+        self.buffer = b""
         self.rest = None
         self.volume = None
         self.heard = 0
+        self.tries = 0
+        self.began = 0.0
+        # Seconds until the first sound, for a look at what went wrong.
+        self.first = None
 
     def hold(self):
-        """Goes on recording, but nobody listens. A Bluetooth speaker changes
-        how it is connected when a recording ends, and would swallow half of
-        the answer."""
+        """Goes on recording, but nobody listens."""
         over = threading.Event()
 
         def pour_away():
@@ -209,9 +229,8 @@ class Microphone:
     def pause(self):
         """After a question. A speaker that sounds like a telephone as long as
         its microphone is open gets time to change before the answer."""
-        if SPEAKER.telephone():
+        if SPEAKER.switched and SPEAKER.clear:
             self.close()
-            SPEAKER.to_music()
         else:
             self.hold()
 
@@ -228,13 +247,16 @@ class Microphone:
         return False
 
     def open(self):
-        SPEAKER.settle()
         self.volume, self.heard = _volume(), 0
-        # It takes half a second until the speaker changes.
-        threading.Thread(target=SPEAKER.notice, daemon=True).start()
+        self.tries, self.first = 0, None
+        SPEAKER.to_talk()
+        self._begin()
+
+    def _begin(self):
+        self.buffer, self.began = b"", time.monotonic()
         for command in _record():
             try:
-                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
             except FileNotFoundError as error:
                 raise store.Trouble("microphone", "pw-record") from error
             time.sleep(0.15)
@@ -243,13 +265,53 @@ class Microphone:
                 return
         raise store.Trouble("microphone")
 
+    def _end(self):
+        process, self.process = self.process, None
+        if process:
+            # Nobody has read for a while, so it waits for room in the pipe and
+            # hears nothing else.
+            process.stdout.close()
+            process.kill()
+            process.wait()
+
+    def _again(self):
+        """Another try. Whether there may be one."""
+        self.tries += 1
+        if self.tries > 2:
+            return False
+        print(f"microphone: nothing arrives, try {self.tries + 1}", file=sys.stderr, flush=True)
+        self._end()
+        SPEAKER.to_talk()
+        self._begin()
+        return True
+
     def read(self):
-        data = self.process.stdout.read(BLOCK * 2) if self.process else b""
-        if len(data) < BLOCK * 2:
-            return None
+        wanted = BLOCK * 2
+        last = time.monotonic()
+        while len(self.buffer) < wanted:
+            if self.process is None:
+                return None
+            ready = select.select([self.process.stdout], [], [], 0.2)[0]
+            piece = os.read(self.process.stdout.fileno(), wanted - len(self.buffer)) if ready else b""
+            if piece:
+                self.buffer += piece
+                last = time.monotonic()
+            elif self.stopped():
+                return self.numpy.zeros(BLOCK, dtype=self.numpy.float32)
+            elif ready or time.monotonic() - last > self.STUCK:
+                # It has ended, or it is connected to nothing.
+                if not self._again():
+                    return None
+                last = time.monotonic()
+        data, self.buffer = self.buffer, b""
+        sound = any(data)
+        if sound and self.first is None:
+            self.first = round(time.monotonic() - self.began, 1)
+        if self.first is None and SPEAKER.hears and self.tries == 0 and time.monotonic() - self.began > self.DEAF:
+            self._again()
         # Now the speaker has changed how it is connected. Before the user has
         # said anything, or this would take back «quieter».
-        self.heard += any(data)
+        self.heard += sound
         if self.heard == 12 and self.volume is not None:
             threading.Thread(target=keep_volume, args=(self.volume,), daemon=True).start()
         return self.numpy.frombuffer(data, dtype=self.numpy.int16).astype(self.numpy.float32) / 32768.0
@@ -257,13 +319,8 @@ class Microphone:
     def close(self):
         if self.rest:
             self.resume()
-        if self.process:
-            # Nobody has read for a while, so it waits for room in the pipe and
-            # hears nothing else.
-            self.process.stdout.close()
-            self.process.kill()
-            self.process.wait()
-            self.process = None
+        self._end()
+        SPEAKER.to_music()
 
 
 def words_for(text, german):
@@ -313,6 +370,7 @@ class Voice:
         self.spotter = None
         self.player = None
         self.loudness = Loudness(numpy)
+        self.missed = ""
         self.lead = self._lead(hears) if hears else None
         # Names nobody would guess, such as those of the programs.
         self.names = []
@@ -388,16 +446,20 @@ class Voice:
 
     def one_order(self, microphone, stopped, before=()):
         """Listens until somebody has finished a sentence. The text, or nothing.
-        `before` is what `wait_for_name` has heard last."""
+        `before` is what `wait_for_name` has heard last. Why there is nothing
+        stands in `missed` afterwards."""
         numpy = self.numpy
         detector = self._detector()
         opened = time.monotonic()
         begin = None
         silent = not before
-        spoken = False
-        shown = 0.0
+        shown = last = 0.0
+        self.missed, self.loudness.peak = "", 0.0
         # As it has arrived, the detector only gets it louder.
         whole = [clean for clean, _ in before]
+        # Blocks that stand out from the room, for voices the detector does not
+        # take for one: thin ones of a telephone, or far away.
+        marks = [False] * len(whole)
         for _, loud in before:
             detector.accept_waveform(loud)
         while not stopped():
@@ -407,25 +469,48 @@ class Voice:
             clean, loud = self.loudness.hear(block)
             silent = silent and not block.any()
             if begin is None:
-                if silent and time.monotonic() - opened < OPENING:
+                if silent and time.monotonic() - opened < (SLOW_OPENING if SPEAKER.hears else OPENING):
                     continue
-                begin = time.monotonic()
+                begin = last = time.monotonic()
                 self.tell("phase", name="listening")
             whole.append(clean)
+            marks.append(self.loudness.stands_out)
             detector.accept_waveform(loud)
             shown = max(float(numpy.abs(loud).max()), shown * 0.8)
             self.tell("level", value=round(min(1.0, shown * 1.6), 2))
-            spoken = spoken or detector.is_speech_detected()
+            speaks = detector.is_speech_detected()
+            if speaks:
+                # A cough begins like a sentence, but none comes of it.
+                last = time.monotonic()
             if not detector.empty():
                 first, length = detector.front.start, len(detector.front.samples)
                 self.tell("phase", name="understanding")
                 # A bit more on both sides, it is late with a soft «sch».
                 sentence = numpy.concatenate(whole)[max(0, first - RATE // 4):first + length + RATE // 10]
-                return self.understand(self.loudness.even(sentence))
-            waited = time.monotonic() - begin
-            if (not spoken and waited > (SLOW if silent else PATIENCE)) or waited > LONGEST + PATIENCE:
-                return ""
+                text = self.understand(self.loudness.even(sentence))
+                self.missed = "" if text else "unclear"
+                return text
+            now = time.monotonic()
+            ended = now - last > (SLOW if silent else PATIENCE) or now - begin > LONGEST + PATIENCE
+            if ended or (not speaks and self._said(marks)):
+                if sum(marks) >= SAID:
+                    self.tell("phase", name="understanding")
+                    text = self.understand(self.loudness.even(numpy.concatenate(whole[max(0, marks.index(True) - 10):])))
+                    # Noise becomes a short word now and then.
+                    if len(re.sub(r"\W", "", text)) >= 4:
+                        return text
+                    self.missed = "unclear"
+                if ended:
+                    self.missed = self.missed or ("silent" if silent else "quiet")
+                    return ""
+                marks = [False] * len(marks)
+                self.tell("phase", name="listening")
         return ""
+
+    @staticmethod
+    def _said(marks):
+        """Something stood out, and it has been quiet since for a while."""
+        return sum(marks) >= SAID and len(marks) > PAUSE and not any(marks[-PAUSE:])
 
     def wait_for_name(self, microphone, name, stopped):
         """Until somebody calls. The sound since then comes along."""
@@ -582,6 +667,7 @@ class PretendedVoice:
         self.tell = tell
         self.german = (hears or language) == "de"
         self.names = []
+        self.missed = ""
 
     def sing_like(self, singer, strength):
         self.singer, self.strength = singer, strength
@@ -594,6 +680,9 @@ class PretendedVoice:
                 return ""
             self.tell("level", value=level)
             time.sleep(0.05)
+        self.missed = os.environ.get("PIDECK_PRETEND", "")
+        if self.missed:
+            return ""
         self.tell("phase", name="understanding")
         return "Wie warm ist es?" if self.german else "How warm is it?"
 

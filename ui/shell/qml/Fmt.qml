@@ -594,6 +594,22 @@ QtObject {
 
     // What the local AI does, see Mind.phase. `answering` is when the first
     // words are there, `step` is the shortest name.
+    // What came of listening if nobody has been understood.
+    function mindMissed(missed: var): var {
+        const facts = [];
+        if (missed.first !== undefined && missed.first !== null && missed.first >= 1)
+            facts.push(qsTr("first sound after %1 s").arg(number(missed.first, 1)));
+        if (missed.loudest !== undefined && missed.loudest !== null)
+            facts.push(qsTr("loudest moment %1 dB").arg(missed.loudest));
+        const more = facts.length ? " (" + facts.join(", ") + ")" : "";
+        switch (missed.why) {
+        case "silent": return { title: qsTr("No sound"), detail: missed.wireless ? qsTr("The Bluetooth speaker only sent silence. Try again, or switch it off and on.") : qsTr("The microphone only sends silence. Is it the right one?") };
+        case "quiet": return { title: qsTr("Nothing heard"), detail: (missed.loudest < -45 ? qsTr("It was very quiet, go closer") : qsTr("Nobody seems to have spoken")) + more };
+        case "unclear": return { title: qsTr("Not understood"), detail: qsTr("Something was there, but no words") + more };
+        }
+        return { title: "", detail: "" };
+    }
+
     function mindPhase(phase: string, tool: string): var {
         switch (phase) {
         case "loading": return { title: qsTr("Loading the model"), detail: qsTr("It is being put into memory"), step: qsTr("Wake up") };

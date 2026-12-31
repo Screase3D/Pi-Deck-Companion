@@ -15,8 +15,6 @@ struct Program
     QString comment;
     /// Path of the picture, empty if none was found.
     QString icon;
-    /// Colour that goes with it, empty if there is none.
-    QString tone;
     /// What its windows call themselves, if that differs from the id.
     QString windowClass;
     QStringList command;

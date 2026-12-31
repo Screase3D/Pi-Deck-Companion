@@ -167,6 +167,7 @@ void Mind::listen()
         m_spoken = true;
         m_warming = false;
         m_question.clear();
+        m_missed.clear();
         m_answer.clear();
         Q_EMIT answerChanged();
         setPhase(u"opening"_s);
@@ -467,6 +468,7 @@ void Mind::take(const QJsonObject &news)
         if ((name == "listening"_L1 || name == "opening"_L1) && m_phase == "idle"_L1) {
             m_spoken = true;
             m_question.clear();
+            m_missed.clear();
             m_answer.clear();
             Q_EMIT answerChanged();
         }
@@ -476,9 +478,13 @@ void Mind::take(const QJsonObject &news)
         setPhase(name);
     } else if (kind == "question"_L1) {
         m_question = text;
+        m_missed.clear();
         m_answer.clear();
         Q_EMIT answerChanged();
         add(u"user"_s, text);
+    } else if (kind == "missed"_L1) {
+        m_missed = news.toVariantMap();
+        Q_EMIT answerChanged();
     } else if (kind == "piece"_L1) {
         m_answer += harmless(text);
         if (!m_tool.isEmpty()) {

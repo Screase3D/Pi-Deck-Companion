@@ -34,8 +34,8 @@ FACTS = {"now": {"temp": 48, "fan": 30, "load": 12, "mhz": 1500, "memory": "2.1 
 
 
 class Mind:
-    def __init__(self, binaries, *options):
-        environment = os.environ | {"PIDECKCTL": str(pathlib.Path(binaries) / "pideckctl"), "PYTHONDONTWRITEBYTECODE": "1"}
+    def __init__(self, binaries, *options, **more):
+        environment = os.environ | more | {"PIDECKCTL": str(pathlib.Path(binaries) / "pideckctl"), "PYTHONDONTWRITEBYTECODE": "1"}
         self.process = subprocess.Popen([sys.executable, str(ROOT / "mind/main.py"), *options], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=environment)
         # Nothing may stay behind after a check that failed.
         atexit.register(self.process.kill)
@@ -155,42 +155,61 @@ def rules():
     check("reads no signs aloud", voice.words_for("**48 °C** bei 2.4 GHz, `30 %`", True) == "48 Grad bei 2.4 Gigahertz, 30 Prozent")
 
 
+# A Bluetooth speaker with a microphone. What it is connected as stands in a
+# file, after it what else is going on.
 FAKE_DUMP = """#!/usr/bin/env python3
 import json, os
-now = open(os.environ["FAKE_CARD"]).read().split()
-sink = "bluez_output.00_11.1"
+now, *more = open(os.environ["FAKE_CARD"]).read().split()
+props = lambda **p: {"info": {"props": {k.replace("_", "."): v for k, v in p.items()}}}
+sink, source = "bluez_output.00_11.1", "bluez_input.00:11"
+nodes = [props(node_name=sink, media_class="Audio/Sink", device_id=40, api_bluez5_profile=now), props(node_name="hdmi", media_class="Audio/Sink", device_id=43),
+         props(node_name=source, media_class="Audio/Source", device_id=40), props(node_name="usb", media_class="Audio/Source", device_id=45)]
+if now.startswith("headset"):
+    nodes.append(props(node_name="bluez_input_internal.00_11", media_class="Audio/Source/Internal", device_id=40, api_bluez5_profile=now))
+if "others" in more:
+    nodes.append(props(node_name="call", media_class="Stream/Input/Audio"))
+can = [("off", 0, 0), ("a2dp-sink-sbc", 131, 18), ("a2dp-sink", 132, 16), ("headset-head-unit-cvsd", 256, 2), ("headset-head-unit", 257, 3)]
 print(json.dumps([
-    {"id": 40, "type": "PipeWire:Interface:Device", "info": {"props": {"device.api": "bluez5"}, "params": {
-        "Profile": [{"index": 0, "name": now[0]}],
-        "EnumProfile": [{"index": 0, "name": "off", "priority": 0, "available": "yes"}, {"index": 131, "name": "a2dp-sink-sbc", "priority": 18, "available": "yes"},
-                        {"index": 132, "name": "a2dp-sink", "priority": 16, "available": "yes"}, {"index": 257, "name": "headset-head-unit", "priority": 1, "available": "yes"}]}}},
-    {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": sink, "media.class": "Audio/Sink", "device.id": 40}}},
-    {"id": 42, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": "hdmi", "media.class": "Audio/Sink", "device.id": 43}}},
-    {"id": 44, "type": "PipeWire:Interface:Metadata", "props": {"metadata.name": "default"},
-     "metadata": [{"subject": 0, "key": "default.audio.sink", "value": {"name": now[1] if len(now) > 1 else sink}}]}]))
+    {"id": 40, "info": {"props": {"device.api": "bluez5"}, "params": {"Profile": [{"index": 0, "name": now}],
+     "EnumProfile": [{"name": n, "index": i, "priority": p, "available": "yes"} for n, i, p in can]}}}] + nodes + [
+    {"id": 44, "type": "PipeWire:Interface:Metadata", "props": {"metadata.name": "default"}, "metadata": [
+        {"key": "default.audio.sink", "value": {"name": "hdmi" if "hdmi" in more else sink}},
+        {"key": "default.audio.source", "value": {"name": "usb" if "usb" in more else source}}]}]))
 """
 FAKE_CONTROL = """#!/usr/bin/env python3
 import os, sys
-names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink"}
+names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink", "257": "headset-head-unit"}
 if sys.argv[1:3] == ["set-profile", "40"]:
     open(os.environ["FAKE_CARD"], "w").write(names[sys.argv[3]])
+"""
+# Does with each start what the next word says.
+FAKE_RECORD = """#!/usr/bin/env python3
+import os, sys, time
+plan = open(os.environ["FAKE_PLAN"]).read().split()
+open(os.environ["FAKE_PLAN"], "w").write(" ".join(plan[1:] or plan))
+while plan[0] != "ends":
+    if plan[0] != "stuck":
+        os.write(1, (b"\\0\\0" if plan[0] == "silence" else b"\\1\\2") * 512)
+    time.sleep(0.03)
+time.sleep(0.3)
 """
 
 
 def telephone():
-    """A Bluetooth speaker goes back to music before the answer."""
+    """A Bluetooth speaker listens, and goes back to music before the answer.
+    A recording that brings nothing does not keep anybody waiting."""
     import speaker  # pylint: disable=import-outside-toplevel
     folder = tempfile.mkdtemp()
-    for name, text in (("pw-dump", FAKE_DUMP), ("wpctl", FAKE_CONTROL)):
+    for name, text in (("pw-dump", FAKE_DUMP), ("wpctl", FAKE_CONTROL), ("pw-record", FAKE_RECORD)):
         with open(os.path.join(folder, name), "w", encoding="utf-8") as file:
             file.write(text)
         os.chmod(file.name, 0o755)
-    card = os.path.join(folder, "card")
-    path, os.environ["FAKE_CARD"] = os.environ["PATH"], card
+    card, plan = (os.path.join(folder, name) for name in ("card", "plan"))
+    path, os.environ["FAKE_CARD"], os.environ["FAKE_PLAN"] = os.environ["PATH"], card, plan
     os.environ["PATH"] = folder + ":" + path
 
-    def become(text):
-        with open(card, "w", encoding="utf-8") as file:
+    def become(text, where=card):
+        with open(where, "w", encoding="utf-8") as file:
             file.write(text)
 
     def now():
@@ -199,29 +218,74 @@ def telephone():
 
     one = speaker.Speaker()
     become("a2dp-sink")
-    one.notice()
-    check("knows a Bluetooth speaker", one.wireless and one.before == "a2dp-sink" and not one.telephone())
-    become("headset-head-unit")
-    one.notice()
-    check("hears that it is a telephone now", one.telephone() and one.before == "a2dp-sink")
+    check("opens the microphone of the speaker", one.to_talk() and one.wireless and one.hears and one.switched and now() == "headset-head-unit", now())
     one.to_music()
     one.wait()
-    check("goes back to what it was before", now() == "a2dp-sink", now())
-    begin = time.monotonic()
-    one.settle()
-    check("waits until WirePlumber knows as well", 0.5 < time.monotonic() - begin < speaker.AFTER, time.monotonic() - begin)
-    one.before = ""
+    check("goes back to what it was before", now() == "a2dp-sink" and not one.switched, now())
     become("headset-head-unit")
+    one.before = ""
+    check("does not leave it a telephone after somebody who is gone", one.to_talk() and one.switched)
     one.to_music()
     one.wait()
     check("takes the best one if it has never seen another", now() == "a2dp-sink-sbc", now())
-    one.clear = False
-    become("headset-head-unit")
-    check("leaves it alone if nobody wants that", not one.telephone())
-    one.clear = True
-    become("headset-head-unit hdmi")
-    one.notice()
-    check("does not touch it while the sound goes elsewhere", not one.telephone() and not one.wireless)
+    become("headset-head-unit others")
+    one.to_talk()
+    one.to_music()
+    check("leaves a call of somebody else alone", now() == "headset-head-unit others")
+    become("a2dp-sink usb")
+    check("does not touch it with another microphone", one.to_talk() and one.wireless and not one.hears and now() == "a2dp-sink usb")
+    become("a2dp-sink usb hdmi")
+    one.to_talk()
+    check("notices that the sound goes elsewhere", not one.wireless)
+
+    class Numbers:
+        """As much of numpy as a recording needs, this runs without it."""
+        int16, float32 = "h", "f"
+
+        class List(list):
+            def astype(self, _kind):
+                return self
+
+            def __truediv__(self, by):
+                return Numbers.List(value / by for value in self)
+
+        @staticmethod
+        def frombuffer(data, dtype):
+            import array  # pylint: disable=import-outside-toplevel
+            return Numbers.List(array.array(dtype, data))
+
+        @staticmethod
+        def zeros(size, dtype):  # pylint: disable=unused-argument
+            return Numbers.List([0.0] * size)
+
+    def record(steps, blocks, stopped=lambda: False):
+        """Whether sound arrives, after how many starts and seconds."""
+        become(steps, plan)
+        ear = voice.Microphone(Numbers, stopped)
+        ear.open()
+        begin, sound = time.monotonic(), False
+        for _ in range(blocks):
+            block = ear.read()
+            if block is None:
+                sound = None
+                break
+            sound = sound or any(block)
+        ear.close()
+        voice.SPEAKER.wait()
+        return sound, ear.tries, time.monotonic() - begin
+
+    check("records", record("sound", 5)[:2] == (True, 0))
+    found = record("stuck sound", 5)
+    check("begins again if nothing arrives", found[:2] == (True, 1) and found[2] < 4, found)
+    found = record("ends sound", 5)
+    check("begins again if it has ended", found[:2] == (True, 1), found)
+    found = record("stuck", 5)
+    check("gives up in the end", found[0] is None and found[2] < 8, found)
+    found = record("stuck", 5, lambda: True)
+    check("can be stopped while nothing arrives", found[0] is False and found[2] < 3, found)
+    become("a2dp-sink")
+    found = record("silence sound", 130)
+    check("begins again if a wireless one brings only silence", found[:2] == (True, 1) and now() == "a2dp-sink", (found, now()))
     os.environ["PATH"] = path
 
 
@@ -287,6 +351,12 @@ def simulated(binaries):
     check("a download can be stopped", mind.until("fetched")[-1]["what"] == "")
     mind.process.stdin.close()
     check("ends with the interface", mind.process.wait(timeout=10) == 0)
+    mind = Mind(binaries, "--simulate", "--language", "de", PIDECK_PRETEND="quiet")
+    mind.send("listen")
+    seen = mind.until("missed")
+    check("says so if it has heard nothing", seen[-1]["why"] == "quiet" and not any(n["say"] == "question" for n in seen), seen)
+    mind.until("phase", name="idle")
+    mind.process.stdin.close()
 
 
 # What somebody would ask, with what has to come of it.
@@ -510,6 +580,64 @@ def quiet(one):
                 pass
         print(f"   {loudest} dB: understood {good} of 4 orders, heard its name {calls} of 8 times", flush=True)
         check("hears a quiet microphone" if loudest < -20 else "hears a good microphone", good >= 3 and calls >= 4)
+    thin(one, plain, chance)
+
+
+class Clock:
+    """For a tape that is played faster than it was recorded."""
+
+    def __init__(self, tape):
+        self.tape = tape
+
+    def monotonic(self):
+        return self.tape.at / voice.RATE
+
+    def __getattr__(self, name):
+        return getattr(time, name)
+
+
+def thin(one, plain, chance):
+    """As it arrives from a speaker that is connected like a telephone, and
+    what must not keep anybody waiting."""
+    numpy = one.numpy
+
+    def telephone_line(sound):
+        # Nothing below 300 and above 3400 Hz, and noise in the voice.
+        size = 255
+        at = numpy.arange(size) - size // 2
+        low = [2 * f / voice.RATE * numpy.sinc(2 * f / voice.RATE * at) * numpy.hamming(size) for f in (3400, 300)]
+        sound = numpy.convolve(sound, low[0] - low[1], "same")
+        return sound + chance.normal(size=len(sound)) * 0.12 * numpy.abs(sound)
+
+    def play(*parts):
+        tape = Tape(numpy.concatenate(parts).astype(numpy.float32))
+        voice.time = Clock(tape)
+        try:
+            return quick.heard(one.one_order(tape, lambda: False)), tape.at / voice.RATE
+        except store.Trouble:
+            return "", tape.at / voice.RATE
+        finally:
+            voice.time = time
+
+    def room(seconds, level=0.0006):
+        return chance.normal(size=int(seconds * voice.RATE)) * level
+
+    good = 0
+    for text in ("Wie warm ist es gerade im Gehäuse?", "Mach einen Timer für zwölf Minuten.", "Öffne die Einstellungen für Bluetooth.", "Schalte das Deck in zehn Minuten aus."):
+        sound = telephone_line(plain(text)) * 0.03
+        heard, _ = play(room(0.8), sound + room(len(sound) / voice.RATE + 1)[:len(sound)], room(3))
+        words_ = [set(quick.re.findall(r"\w+", t.lower().replace("12", "zwölf").replace("10", "zehn"))) for t in (text, heard)]
+        good += len(words_[0] & words_[1]) >= 0.6 * len(words_[0])
+    print(f"   like a telephone: understood {good} of 4 orders", flush=True)
+    check("understands a speaker that is a telephone", good >= 3)
+    waits = {}
+    for name, parts in {"silence": [numpy.zeros(45 * voice.RATE)], "a room": [room(45)], "a knock": [room(2), room(0.12, 0.3), room(43)],
+                        "a cough": [room(1), room(0.35, 0.1) * numpy.hanning(int(0.35 * voice.RATE)), room(44)],
+                        "one syllable": [room(1), plain("Hm.")[:int(0.3 * voice.RATE)] * 0.2, room(44)]}.items():
+        heard, took = play(*parts)
+        waits[name] = (heard, round(took, 1), one.missed)
+    print("  ", waits)
+    check("nobody waits long for nothing", all(took < 13 for _, took, _ in waits.values()), waits)
 
 
 def through_the_air(binaries):

@@ -183,45 +183,6 @@ QString pictures::tint(const QImage &image)
     return known[size_t(std::max_element(votes.begin(), votes.end()) - votes.begin())].first;
 }
 
-QString pictures::shade(const QImage &icon)
-{
-    if (icon.isNull()) {
-        return {};
-    }
-    const auto small = icon.scaled(48, 48, Qt::KeepAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_ARGB32);
-    // Votes for 24 hues, neighbours help each other.
-    constexpr int steps = 24;
-    std::array<double, steps> votes{};
-    double strong = 0;
-    double all = 0;
-    for (int y = 0; y < small.height(); ++y) {
-        for (int x = 0; x < small.width(); ++x) {
-            const QColor colour = QColor::fromRgba(small.pixel(x, y));
-            all += colour.alphaF();
-            const double weight = colour.alphaF() * std::pow(colour.hsvSaturationF(), 1.5) * colour.valueF();
-            if (colour.hsvHue() < 0 || weight < 0.05) {
-                continue;
-            }
-            votes[size_t(colour.hsvHue() * steps / 360) % steps] += weight;
-            strong += weight;
-        }
-    }
-    if (strong < 0.06 * all) {
-        return {};
-    }
-    const auto around = [&](size_t i) { return votes[i] + 0.6 * (votes[(i + 1) % steps] + votes[(i + steps - 1) % steps]); };
-    size_t best = 0;
-    for (size_t i = 1; i < steps; ++i) {
-        if (around(i) > around(best)) {
-            best = i;
-        }
-    }
-    const int hue = int((double(best) + 0.5) * 360 / steps);
-    // Yellow and green look brighter than blue at the same numbers.
-    const bool loud = hue > 40 && hue < 190;
-    return QColor::fromHslF(float(hue) / 360, loud ? 0.44F : 0.48F, loud ? 0.25F : 0.33F).name();
-}
-
 Pictures *Pictures::create(QQmlEngine *, QJSEngine *)
 {
     static auto *pictures = new Pictures(QCoreApplication::instance());

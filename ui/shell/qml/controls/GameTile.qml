@@ -37,12 +37,10 @@ Item {
         width: parent.width
         height: parent.height
         radius: Theme.radius
-        // Always the same colour for the same console.
-        readonly property var tones: ["#35505f", "#5e3b43", "#3b4563", "#4d5532", "#5e4a32", "#4f3b5e", "#2f5750"]
-        color: tones[[...String(tile.game.console ?? "")].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tones.length]
+        color: cover.ready ? Theme.night.ground : "transparent"
         scale: tap.down ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Theme.press; easing.type: Theme.spring } }
-        Glass { anchors.fill: parent; visible: !cover.ready; radius: parent.radius; tone: Qt.lighter(picture.color, 1.12) }
+        Glass { anchors.fill: parent; visible: !cover.ready; radius: parent.radius; dark: true }
         RoundPicture {
             id: cover
             anchors.fill: parent
@@ -53,7 +51,7 @@ Item {
             anchors { centerIn: parent; verticalCenterOffset: -20 }
             visible: !cover.ready
             text: String(tile.game.title ?? "").split(" ").map(w => w[0]).join("").slice(0, 3)
-            color: Theme.onTone
+            color: Theme.onPicture
             font.family: Theme.display
             font.weight: Font.ExtraBold
             font.pixelSize: 44
@@ -72,7 +70,7 @@ Item {
         Column {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16; rightMargin: 12; bottomMargin: 13 }
             spacing: 1
-            DeckText { width: parent.width; text: tile.game.title ?? ""; color: Theme.onTone; font.pixelSize: 17; font.weight: Font.DemiBold; maximumLineCount: 2; wrapMode: Text.Wrap; lineHeight: 0.95 }
+            DeckText { width: parent.width; text: tile.game.title ?? ""; color: Theme.onPicture; font.pixelSize: 17; font.weight: Font.DemiBold; maximumLineCount: 2; wrapMode: Text.Wrap; lineHeight: 0.95 }
             DeckText { width: parent.width; text: tile.game.consoleName ?? ""; color: "#E4DED2"; font.pixelSize: 15 }
         }
         // On a NAS.

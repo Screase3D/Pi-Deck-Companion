@@ -35,19 +35,10 @@ Item {
 
     visible: shown || opacity > 0
     opacity: 0
-    // The circle is quicker than any fading.
-    Behavior on opacity { enabled: !(Theme.lively && cover.shown); NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
-    property real reach: 1
+    Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+    // 0 while the icon is still where it was touched, 1 in the middle.
     property real arrival: 1
-    ParallelAnimation {
-        id: opening
-        NumberAnimation { target: cover; property: "reach"; from: 0; to: 1; duration: 1.3 * Theme.slow; easing.type: Easing.InOutCubic }
-        SequentialAnimation {
-            PropertyAction { target: cover; property: "arrival"; value: 0 }
-            PauseAnimation { duration: 0.45 * Theme.slow }
-            NumberAnimation { target: cover; property: "arrival"; to: 1; duration: 1.3 * Theme.slow; easing.type: Easing.OutBack }
-        }
-    }
+    NumberAnimation { id: opening; target: cover; property: "arrival"; from: 0; to: 1; duration: 1.4 * Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.9 }
     Accessible.role: Accessible.AlertMessage
     Accessible.name: qsTr("%1 is starting …").arg(program.name ?? "")
 
@@ -61,32 +52,21 @@ Item {
         }
     }
     MouseArea { anchors.fill: parent; enabled: cover.shown; onClicked: cover.close() }
-    // In the colour of the icon, like its tile.
-    Rectangle {
-        id: ground
-        readonly property color tone: Theme.shade(cover.program, "")
-        readonly property real far: Math.hypot(Math.max(cover.spot.x, cover.width - cover.spot.x), Math.max(cover.spot.y, cover.height - cover.spot.y))
-        width: 2 * far * cover.reach
-        height: width
-        radius: cover.reach < 1 ? width / 2 : 0
-        x: cover.spot.x - width / 2
-        y: cover.spot.y - height / 2
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.tint(Theme.night.ground, Qt.rgba(ground.tone.r, ground.tone.g, ground.tone.b, 0.85)) }
-            GradientStop { position: 1; color: Qt.tint(Theme.night.ground, Qt.rgba(ground.tone.r, ground.tone.g, ground.tone.b, 0.25)) }
-        }
-    }
+    // The page goes, its background stays.
+    Ground { anchors.fill: parent }
     Column {
+        id: middle
         anchors.centerIn: parent
         spacing: 26
-        scale: Theme.lively ? 0.4 + 0.6 * cover.arrival : 0.92 + 0.08 * cover.opacity
-        opacity: Math.min(1, 1.6 * cover.arrival)
         Glass {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 176; height: 176
             radius: 44
-            tone: ground.tone
-            shine: 0.4
+            scale: 0.55 + 0.45 * cover.arrival
+            transform: Translate {
+                x: (1 - cover.arrival) * (cover.spot.x - cover.width / 2)
+                y: (1 - cover.arrival) * (cover.spot.y - (cover.height - middle.height) / 2 - 88)
+            }
             ProgramIcon {
                 anchors.centerIn: parent
                 width: 104; height: 104
@@ -95,8 +75,8 @@ Item {
         }
         DeckText {
             anchors.horizontalCenter: parent.horizontalCenter
+            opacity: Math.max(0, 2 * cover.arrival - 1)
             text: cover.program.name ?? ""
-            color: Theme.onTone
             font.family: Theme.display
             font.weight: Font.ExtraBold
             font.pixelSize: 34
@@ -105,6 +85,7 @@ Item {
         // Slashes from the logo, one after the other.
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
+            opacity: Math.max(0, 2 * cover.arrival - 1)
             spacing: 6
             Repeater {
                 model: 5
@@ -113,7 +94,7 @@ Item {
                     required property int index
                     width: 7; height: 22
                     radius: 2
-                    color: Theme.night.accent
+                    color: Theme.accent
                     opacity: 0.25
                     transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.36, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
                     SequentialAnimation on opacity {

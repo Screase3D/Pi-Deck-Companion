@@ -70,7 +70,6 @@ set(qml_files
     qml/controls/PowerMenu.qml
     qml/controls/ProfilePicker.qml
     qml/controls/ProgramIcon.qml
-    qml/controls/FlipChip.qml
     qml/controls/ResultTile.qml
     qml/controls/MindHands.qml
     qml/controls/Curtain.qml

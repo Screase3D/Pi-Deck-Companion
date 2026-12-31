@@ -113,20 +113,8 @@ QtObject {
     // For a choice, in the colours of now.
     readonly property var accents: colours.map(c => ({ value: c.value, label: c.label, color: bright ? c.day : c.color }))
 
-    // A calm colour of its own for every program.
-    // They are dark by day as well, with bright letters on them.
-    readonly property color onTone: night.text
-    readonly property var tones: ["#2F5A73", "#7A4430", "#4E6135", "#6C3F57", "#414F8A", "#7A5A2A"]
-    function tone(name: string): color {
-        let sum = 7;
-        for (let i = 0; i < name.length; ++i)
-            sum = (sum * 33 + name.charCodeAt(i)) % 65521;
-        return tones[sum % tones.length];
-    }
-
-    /// The colour of a program, from its icon if that has one.
-    function shade(program: var, name: string): color { return program?.tone ? program.tone : tone(program?.name ?? name); }
-
+    // Letters on pictures, which are dark where something is written.
+    readonly property color onPicture: night.text
     readonly property string display: "JetBrains Mono"
     readonly property string body: "Inter"
 
