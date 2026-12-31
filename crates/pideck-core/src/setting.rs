@@ -25,6 +25,45 @@ pub enum FanSetting {
     Firmware,
 }
 
+/// What the login screen shows. It runs before anybody is logged in, so it
+/// cannot look into the settings of a user.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LoginLook {
+    /// One of the pictures that come with Pi-Deck, or `daily` or `plain`.
+    pub scene: String,
+    /// `#rrggbb`
+    pub accent: String,
+}
+
+impl Default for LoginLook {
+    fn default() -> Self {
+        Self {
+            scene: "sea".into(),
+            accent: "#E8703A".into(),
+        }
+    }
+}
+
+impl LoginLook {
+    /// Only the form: a picture that is not there is replaced by the theme.
+    pub fn validate(&self) -> Result<()> {
+        let scene = (2..=20).contains(&self.scene.len())
+            && self.scene.chars().all(|c| c.is_ascii_lowercase());
+        if !scene {
+            return Err(Error::invalid("not the name of a picture"));
+        }
+        let accent = self
+            .accent
+            .strip_prefix('#')
+            .is_some_and(|hex| hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()));
+        if accent {
+            Ok(())
+        } else {
+            Err(Error::invalid("a colour looks like #E8703A"))
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "key", content = "value", rename_all = "kebab-case")]
 pub enum Setting {
@@ -63,6 +102,8 @@ pub enum Setting {
     /// Who is logged in after switching on without a password. Empty for
     /// nobody.
     Autologin(String),
+    /// Picture and colour of the login screen.
+    LoginLook(LoginLook),
     /// Clock, voltage and other settings in `config.txt`.
     Boot(BootConfig),
     /// A program of the catalogue.
@@ -99,6 +140,7 @@ impl Setting {
             Self::Ssh(_) => "ssh",
             Self::Session(_) => "session",
             Self::Autologin(_) => "autologin",
+            Self::LoginLook(_) => "login-look",
             Self::Boot(_) => "boot",
             Self::App(_) => "app",
             Self::Programs(_) => "programs",
@@ -121,6 +163,7 @@ impl Setting {
             Self::WifiCountry(code) => host::check_country(code),
             Self::Session(id) => host::check_session(id),
             Self::Autologin(user) => host::check_user(user),
+            Self::LoginLook(look) => look.validate(),
             Self::Programs(bundle) => programs::check_picks(&bundle.ids),
             Self::Service(service) => services::check_switchable(&service.unit),
             Self::BaseWatts(w) if !(0.0..=30.0).contains(w) => {
@@ -216,6 +259,19 @@ mod tests {
         assert!(Setting::BaseWatts(2.5).validate().is_ok());
         assert!(Setting::WarnTemp(90).validate().is_err());
         assert!(Setting::WarnTemp(0).validate().is_ok());
+        assert!(LoginLook::default().validate().is_ok());
+        for (scene, accent) in [
+            ("../../etc", "#E8703A"),
+            ("sea", "red"),
+            ("sea", "#E8703A\nbackground=/etc"),
+            ("", "#E8703A"),
+        ] {
+            let look = LoginLook {
+                scene: scene.into(),
+                accent: accent.into(),
+            };
+            assert!(Setting::LoginLook(look).validate().is_err());
+        }
         assert!(Setting::Version("1; rm".into()).validate().is_err());
     }
 }

@@ -50,6 +50,7 @@ Rectangle {
     }
     Tap {
         id: tap
+        holds: true
         onLongPressed: if (reached) tile.held()
         onHit: {
             tile.forceActiveFocus();

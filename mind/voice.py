@@ -11,6 +11,7 @@ import wave
 
 import spell
 import store
+from speaker import SPEAKER
 
 RATE = 16000
 # 32 ms, what the detector for speech wants.
@@ -205,15 +206,32 @@ class Microphone:
         thread.start()
         self.rest = (thread, over)
 
+    def pause(self):
+        """After a question. A speaker that sounds like a telephone as long as
+        its microphone is open gets time to change before the answer."""
+        if SPEAKER.telephone():
+            self.close()
+            SPEAKER.to_music()
+        else:
+            self.hold()
+
     def resume(self):
+        """Whether it had to be opened again."""
+        if self.process is None:
+            self.open()
+            return True
         if self.rest:
             thread, over = self.rest
             over.set()
             thread.join(timeout=2)
             self.rest = None
+        return False
 
     def open(self):
+        SPEAKER.settle()
         self.volume, self.heard = _volume(), 0
+        # It takes half a second until the speaker changes.
+        threading.Thread(target=SPEAKER.notice, daemon=True).start()
         for command in _record():
             try:
                 process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -237,7 +255,8 @@ class Microphone:
         return self.numpy.frombuffer(data, dtype=self.numpy.int16).astype(self.numpy.float32) / 32768.0
 
     def close(self):
-        self.resume()
+        if self.rest:
+            self.resume()
         if self.process:
             # Nobody has read for a while, so it waits for room in the pipe and
             # hears nothing else.
@@ -487,6 +506,8 @@ class Voice:
                     ready.put(self.sound(text))
             ready.put(None)
 
+        if SPEAKER.change is None:
+            threading.Thread(target=SPEAKER.notice, daemon=True).start()
         worker = threading.Thread(target=prepare, daemon=True)
         worker.start()
         try:
@@ -498,9 +519,15 @@ class Voice:
                 if not samples:
                     continue
                 if self.player is None:
+                    SPEAKER.wait(stopped)
+                    if stopped():
+                        break
                     self.player = self._open_player(rate)
                     if self.player is None:
                         break
+                    if SPEAKER.wireless:
+                        # The first moment gets lost on the way.
+                        self.player.stdin.write(b"\0\0" * (rate * 2 // 5))
                     self.tell("phase", name="speaking")
                 pause = b"\0\0" * (rate // 6)
                 self.player.stdin.write(samples + pause)
@@ -596,7 +623,7 @@ class PretendedMicrophone:
     def open(self):
         pass
 
-    def hold(self):
+    def pause(self):
         pass
 
     def resume(self):

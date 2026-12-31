@@ -32,11 +32,11 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    Glass {
         id: sign
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-        width: 44; height: 44; radius: 10
-        color: Theme.tone(tile.name)
+        width: 44; height: 44; radius: 13
+        tone: Theme.tone(tile.name)
         DeckText {
             anchors.centerIn: parent
             text: tile.name.slice(0, 2)

@@ -55,7 +55,7 @@ Column {
         height: 148
         enabled: Prefs.dimAfter > 0
         opacity: enabled ? 1 : 0.45
-        DeckText { x: 14; y: 10; text: qsTr("While it is dark"); font.pixelSize: 16; font.weight: Font.Medium }
+        DeckText { x: 14; y: 10; text: qsTr("While it rests"); font.pixelSize: 16; font.weight: Font.Medium }
         ListView {
             id: faces
             objectName: "clockFaces"
@@ -70,6 +70,8 @@ Column {
             cacheBuffer: 2000
             readonly property string current: Prefs.restClock ? Prefs.restStyle : ""
             readonly property date now: new Date()
+            Ground { id: behind; visible: false; dark: true }
+            readonly property url scene: !behind.there ? "" : behind.picture.own ? Pictures.calm(behind.picture.own) : Scenes.calm(behind.picture)
             model: [
                 { value: "", label: qsTr("Nothing") },
                 { value: "digital", label: qsTr("Digits") },
@@ -95,10 +97,24 @@ Column {
                     x: 5; y: 5
                     width: parent.width - 10; height: 98 - 25 - 11
                     color: "black"
-                    ClockFace { anchors { fill: parent; margins: 2 } visible: modelData.value !== ""; kind: modelData.value; now: faces.now }
+                    radius: 10
+                    readonly property bool pictured: Prefs.restGround === "picture" && Prefs.restTone !== "red" && modelData.value !== ""
+                    RoundPicture { anchors.fill: parent; radius: 10; visible: parent.pictured; source: parent.pictured ? faces.scene : "" }
+                    ClockFace { anchors { fill: parent; margins: 2 } visible: modelData.value !== ""; kind: modelData.value; now: faces.now; pictured: parent.pictured }
                 }
             }
         }
+    }
+    ChoiceRow {
+        width: parent.width
+        visible: Prefs.restClock && Prefs.dimAfter > 0 && Prefs.restTone !== "red"
+        label: qsTr("Behind the clock")
+        options: [
+            { value: "picture", label: qsTr("Background") },
+            { value: "black", label: qsTr("Black") }
+        ]
+        current: Prefs.restGround
+        onPicked: value => Prefs.restGround = value
     }
     ChoiceRow {
         width: parent.width

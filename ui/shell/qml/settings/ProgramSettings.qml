@@ -41,9 +41,18 @@ Column {
         onPicked: value => Prefs.webSearch = value
     }
     Heading { leftPadding: 14; text: qsTr("Projects"); height: 30 }
+    SwitchRow {
+        plain: true
+        width: parent.width
+        label: qsTr("Page for own code")
+        detail: qsTr("Under Programs: folders with Git, from GitHub and back")
+        on: Prefs.projectsPage
+        onToggled: Prefs.projectsPage = !on
+    }
     ActionRow {
         width: parent.width
         height: 62
+        visible: Prefs.projectsPage
         label: qsTr("Where projects are")
         value: Prefs.projectFolders.length === 0 ? qsTr("the usual places") : Prefs.projectFolders.join(", ")
         onRequested: programs.owner.inputRequested({

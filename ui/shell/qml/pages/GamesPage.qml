@@ -86,6 +86,7 @@ Item {
         readonly property string picture: String(page.game.scene ?? "") || String(page.game.cover ?? "")
         // Small pictures only get blurred when they fill everything.
         readonly property bool tiny: cover.ready && cover.original.width < 240
+        Glass { anchors.fill: parent; visible: !cover.ready; radius: stage.radius; tone: Theme.tone(page.game.title ?? "") }
         RoundPicture {
             id: cover
             anchors { fill: parent; margins: stage.tiny ? 70 : 0; bottomMargin: stage.tiny ? 150 : 0 }

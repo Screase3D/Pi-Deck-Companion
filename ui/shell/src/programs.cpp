@@ -2,6 +2,7 @@
 
 #include "desk.h"
 #include "mimeapps.h"
+#include "pictures.h"
 #include "wine.h"
 
 #include <QCoreApplication>
@@ -9,8 +10,10 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QHash>
+#include <QImageReader>
 #include <QLocale>
 #include <QMimeDatabase>
+#include <QMutex>
 #include <QProcess>
 #include <QQmlEngine>
 #include <QSaveFile>
@@ -172,11 +175,31 @@ void Programs::refresh()
 void Programs::scan()
 {
     QThreadPool::globalInstance()->start([this] {
-        const auto found = launcher::scan({
+        auto found = launcher::scan({
             .dataDirs = dataDirs(),
             .language = QLocale().name(),
             .desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(u':', Qt::SkipEmptyParts),
         });
+        // Reading the icons takes a while, so their colours are kept.
+        static QMutex lock;
+        static QHash<QString, QString> tones;
+        const QMutexLocker locker(&lock);
+        for (auto &program : found) {
+            if (program.icon.isEmpty()) {
+                continue;
+            }
+            auto known = tones.constFind(program.icon);
+            if (known == tones.cend()) {
+                QImageReader reader(program.icon);
+                if (reader.supportsOption(QImageIOHandler::ScaledSize)) {
+                    reader.setScaledSize(QSize(48, 48));
+                }
+                // Slate for icons in grey.
+                const auto tone = pictures::shade(reader.read());
+                known = tones.insert(program.icon, tone.isEmpty() ? u"#434d5a"_s : tone);
+            }
+            program.tone = *known;
+        }
         QMetaObject::invokeMethod(this, [this, found] { show(found); });
     });
 }
@@ -191,6 +214,7 @@ void Programs::show(const QList<Program> &programs)
             {u"name"_s, p.name},
             {u"comment"_s, p.comment},
             {u"icon"_s, p.icon.isEmpty() ? QUrl() : QUrl::fromLocalFile(p.icon)},
+            {u"tone"_s, p.tone},
             {u"game"_s, p.game},
             {u"kind"_s, p.kind},
             {u"windowClass"_s, p.windowClass},

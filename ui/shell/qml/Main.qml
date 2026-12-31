@@ -27,7 +27,7 @@ Window {
     readonly property var areas: [
         { id: "start", icon: "home", label: qsTr("Start"), pages: [{ id: "start", label: qsTr("Start") }] },
         { id: "games", icon: "game", label: qsTr("Games"), pages: [{ id: "games", label: qsTr("Library") }, { id: "stream", label: qsTr("Streaming") }, { id: "layouts", label: qsTr("Touch buttons") }] },
-        { id: "apps", icon: "grid", label: qsTr("Programs"), pages: [{ id: "apps", label: qsTr("Installed") }, { id: "catalog", label: qsTr("Discover") }, { id: "tidy", label: qsTr("Tidy up") }].concat(Wine.installed ? [{ id: "windows", label: "Windows" }] : [], [{ id: "projects", label: qsTr("Projects") }]) },
+        { id: "apps", icon: "grid", label: qsTr("Programs"), pages: [{ id: "apps", label: qsTr("Installed") }, { id: "catalog", label: qsTr("Discover") }, { id: "tidy", label: qsTr("Tidy up") }].concat(Wine.installed ? [{ id: "windows", label: "Windows" }] : [], Prefs.projectsPage ? [{ id: "projects", label: qsTr("Projects") }] : []) },
         { id: "files", icon: "folder", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
         // One overview with tiles, each of them leads to a page.
         { id: "system", icon: "pulse", label: qsTr("System"), overview: true, mark: Daemon.findings.length > 0, pages: [{ id: "system", label: qsTr("System") }, { id: "monitor", label: qsTr("Monitor") }, { id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "processes", label: qsTr("Processes") }, { id: "storage", label: qsTr("Storage") }, { id: "network", label: qsTr("Network") }, { id: "check", label: qsTr("Diagnostics") }, { id: "updates", label: qsTr("Updates") }, { id: "history", label: qsTr("History") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }, { id: "remote", label: qsTr("Remote") }, { id: "tunnel", label: "VPN" }] },
@@ -441,6 +441,9 @@ Window {
     readonly property var area: areas.find(a => a.pages.some(p => p.id === route))
 
     function open(id: string): void {
+        // Whoever asks for it wants it back.
+        if (id === "projects")
+            Prefs.projectsPage = true;
         const target = id === "selftest" ? "check" : areas.find(a => a.id === id)?.pages[0].id ?? id;
         if (target !== route)
             route = target;
@@ -461,7 +464,12 @@ Window {
         if (exam.shown)
             exam.close();
     }
-    function openArea(id: string): void { open(id === area.id || areas.find(a => a.id === id)?.overview ? id : lastPages[id] ?? id); }
+    function openArea(id: string): void {
+        const wanted = areas.find(a => a.id === id), last = lastPages[id];
+        // The last page may be hidden by now.
+        const back = id !== area.id && !wanted?.overview && wanted?.pages.some(p => p.id === last);
+        open(back ? last : id);
+    }
     // Where a page came from, for those that have no other way back.
     readonly property string above: area.overview && route !== area.id ? area.id : ""
     function goBack(): void { open(host.page?.above || above || "start"); }
@@ -680,10 +688,6 @@ Window {
         },
         "box-power": () => powerMenu.open(),
         "box-try": () => controllerBox.open("", qsTr("Try it out")),
-        "box-clock": () => {
-            window.open("clock");
-            host.page.own = true;
-        },
         "box-buttons": () => {
             ControllerMaps.set("games", ControllerMaps.presets.shooter);
             controllerBox.open("games", qsTr("Buttons in games"));
@@ -807,6 +811,20 @@ Window {
         property: "against"
         // Own pictures lie under a dark veil.
         value: ground.there && (ground.picture.bright ?? false) !== Theme.bright
+    }
+    // The login screen runs before anybody is there, so the daemon has to
+    // tell it what it looks like here. Not with every click on a picture.
+    property bool tellsLogin: !Session.simulated
+    readonly property string loginScene: Scenes.login(Prefs.lockBackground !== "" ? Prefs.lockBackground : Prefs.background)
+    readonly property string loginAccent: String(Theme.chosen.color)
+    Timer {
+        interval: 4000
+        running: {
+            const now = Daemon.settings.config?.login;
+            return window.tellsLogin && Prefs.loginFollows && now !== undefined
+                && (now.scene !== window.loginScene || now.accent.toLowerCase() !== window.loginAccent.toLowerCase());
+        }
+        onTriggered: Daemon.change("login-look", { scene: window.loginScene, accent: window.loginAccent })
     }
     readonly property bool wantsBright: Prefs.look === "bright" || Prefs.look === "day" && window.byDay
     Component.onCompleted: {
@@ -1030,6 +1048,11 @@ Window {
             function onMoreRequested(program: var): void { window.programMenu(program); }
             function onInstallRequested(id: string): void { window.enqueue([id]); }
             function onKernelRequested(): void { window.trySmallPages(); }
+            function onHideRequested(): void {
+                window.open("apps");
+                Prefs.projectsPage = false;
+                window.tell(qsTr("Hidden. The settings under Programs bring it back."), false);
+            }
             function onToolsRequested(): void {
                 window.open("catalog");
                 host.page.group = "code";

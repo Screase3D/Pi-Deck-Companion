@@ -9,14 +9,17 @@ Rectangle {
     property string label: text
     property bool strong: false
     property bool on: false
-    // Lies on the picture, or on something else that is dark.
-    property color ground: "#B0141312"
+    property bool round: false
+    property bool small: false
+    // Lies on glass, or on something else that is dark.
+    property color ground: "#24FFFFFF"
+    readonly property color accent: /^#[0-9a-fA-F]{6}$/.test(config.accent || "") ? config.accent : "#E8703A"
     signal used
 
     width: 48
     height: 48
-    radius: 16
-    color: strong || on ? (touch.pressed ? "#F2A277" : "#E8703A") : touch.pressed ? "#55524D" : ground
+    radius: round ? height / 2 : 18
+    color: strong || on ? (touch.pressed ? Qt.lighter(accent, 1.2) : accent) : touch.pressed ? "#60FFFFFF" : ground
     border.color: activeFocus ? "#FAF9F5" : "transparent"
     border.width: 2
     opacity: enabled ? 1 : 0.45
@@ -28,14 +31,16 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
+        width: Math.min(implicitWidth, parent.width - 16)
+        elide: Text.ElideRight
         text: key.text
         color: key.strong || key.on ? "#1A0E07" : "#FAF9F5"
-        font { family: "Inter"; pixelSize: 17; weight: Font.DemiBold }
+        font { family: "Inter"; pixelSize: key.small ? 15 : 17; weight: Font.DemiBold }
     }
     Image {
         anchors.centerIn: parent
         source: key.icon ? "icons/" + key.icon + ".svg" : ""
-        sourceSize: Qt.size(24, 24)
+        sourceSize: Qt.size(23, 23)
         visible: key.icon !== ""
     }
     MouseArea {

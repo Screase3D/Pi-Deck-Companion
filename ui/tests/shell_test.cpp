@@ -389,42 +389,40 @@ private Q_SLOTS:
         QTRY_VERIFY(focusOnPage());
     }
 
-    void levelsOfTheClock()
+    void theClockIsChanged()
     {
         open("clock");
         QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
-        QCOMPARE(page()->property("runs").toString(), u"usual"_s);
         auto *change = below(page(), "change");
         QVERIFY(!change->isVisible());
-        QMetaObject::invokeMethod(below(page(), "level-faster"), "picked");
+        const auto mv = [this] { return page()->property("millivolts").toInt(); };
+        // The voltage follows until somebody else decides about it.
+        QMetaObject::invokeMethod(page(), "clock", Q_ARG(int, 2800));
+        QCOMPARE(mv(), 20);
+        QMetaObject::invokeMethod(page(), "clock", Q_ARG(int, 3000));
+        QCOMPARE(mv(), 50);
         QTRY_VERIFY(change->isVisible());
-        // Only the clock changes, and it asks first.
-        QVariant config;
-        QMetaObject::invokeMethod(page(), "configOf", Q_RETURN_ARG(QVariant, config), Q_ARG(QVariant, page()->property("target")));
-        QCOMPARE(config.toMap().value(u"arm-mhz"_s).toInt(), 2800);
+        // It asks first.
         QMetaObject::invokeMethod(change, "clicked");
         auto *box = item("confirm");
         QTRY_VERIFY(box->property("shown").toBool());
         key(Qt::Key_Escape);
         QTRY_VERIFY(!box->property("shown").toBool());
+        QMetaObject::invokeMethod(below(page(), "undo"), "clicked");
+        QCOMPARE(page()->property("arm").toInt(), 2400);
+        QCOMPARE(mv(), 0);
+        QTRY_VERIFY(!change->isVisible());
 
         QSignalSpy finished(Speed::create(nullptr, nullptr), &Speed::finished);
         QMetaObject::invokeMethod(below(page(), "measure"), "clicked");
         QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 10000);
         QCOMPARE(finished.first().first().toMap().value(u"arm_mhz"_s).toInt(), 2400);
-        // The way back from one's own values leads to the levels first.
-        QMetaObject::invokeMethod(below(page(), "level-own"), "picked");
-        QTRY_VERIFY(page()->property("own").toBool());
-        key(Qt::Key_Escape);
-        QVERIFY(!page()->property("own").toBool());
-        QCOMPARE(route(), u"clock"_s);
     }
 
     void everyQuickTapCounts()
     {
         open("clock");
         QTRY_VERIFY(!Daemon::instance()->boot().isEmpty());
-        page()->setProperty("own", true);
         QTest::qWait(400);
         const int before = page()->property("arm").toInt();
         const QPoint plus = middle(below(page(), "more"));
@@ -790,7 +788,6 @@ private Q_SLOTS:
     void whatIsCoveredCannotBeTouched()
     {
         open("clock");
-        page()->setProperty("own", true);
         QTest::qWait(400);
         const auto arm = [this] { return page()->property("arm").toInt(); };
         const int before = arm();
@@ -1034,6 +1031,43 @@ private Q_SLOTS:
         QTRY_COMPARE(daemon->assistant().value(u"level"_s).toString(), u"ask"_s);
         mind->clear();
         prefs->setProperty("mindModel", QString());
+    }
+
+    /// Cheap touchscreens report a finger that rolls and one that stays.
+    void aFingerIsNotAMouse()
+    {
+        static auto *screen = QTest::createTouchDevice();
+        const auto touch = [this](QPoint at, QPoint drift, int held) {
+            QTest::touchEvent(m_window, screen).press(0, at, m_window);
+            QTest::qWait(held / 2);
+            QTest::touchEvent(m_window, screen).move(0, at + drift, m_window);
+            QTest::qWait(held / 2);
+            QTest::touchEvent(m_window, screen).release(0, at + drift, m_window);
+            QTest::qWait(400);
+        };
+        const QPoint start = middle(below(m_window->contentItem(), "tab-start"));
+        const QPoint system = middle(below(m_window->contentItem(), "tab-system"));
+        open("start");
+        QTest::qWait(400);
+        touch(system, {18, 12}, 60);
+        QCOMPARE(route(), u"system"_s);
+        touch(start, {0, 0}, 1200);
+        QCOMPARE(route(), u"start"_s);
+        // At the very edge and between two signs.
+        touch({3, system.y()}, {0, 0}, 40);
+        QCOMPARE(route(), u"system"_s);
+        // Sliding away takes it back.
+        touch(start, {200, 0}, 60);
+        QCOMPARE(route(), u"system"_s);
+        // In a list it scrolls.
+        open("settings");
+        QTest::qWait(400);
+        const QString group = page()->property("group").toString();
+        auto *list = below(page(), "groups");
+        QVERIFY(list);
+        touch(list->mapToScene(QPointF(100, 400)).toPoint(), {0, -120}, 120);
+        QCOMPARE(page()->property("group").toString(), group);
+        open("start");
     }
 
     void aPageComesOutOfItsTile()
@@ -1532,6 +1566,54 @@ private Q_SLOTS:
         // The journal brings it back with the next look.
         QMetaObject::invokeMethod(below(page(), "clearAll"), "clicked");
         QTRY_VERIFY(daemon->findings().isEmpty());
+    }
+
+    void aDeletedWarningIsGoneEverywhere()
+    {
+        // The firmware remembers low voltage until the next start.
+        const QVariantMap seen{{u"under_voltage"_s, false}, {u"under_voltage_seen"_s, true}, {u"throttled_seen"_s, true}};
+        const auto deleted = [](double time) { return QVariantMap{{u"under-voltage"_s, QVariantMap{{u"time"_s, time}}}}; };
+        const auto voltage = [&](const QVariantMap &gone, const QVariantList &findings) {
+            return Daemon::withoutDeleted(seen, gone, findings, 1000).value(u"under_voltage_seen"_s).toBool();
+        };
+        QVERIFY(voltage({}, {}));
+        QVERIFY(!voltage(deleted(2000), {}));
+        // Deleted before this start, or it has happened again.
+        QVERIFY(voltage(deleted(500), {}));
+        QVERIFY(voltage(deleted(2000), {QVariantMap{{u"id"_s, u"under-voltage"_s}}}));
+        QVERIFY(Daemon::withoutDeleted(seen, deleted(2000), {}, 1000).value(u"throttled_seen"_s).toBool());
+        QVERIFY(Daemon::withoutDeleted({}, {}, {}, 0).isEmpty());
+    }
+
+    void projectsCanBeHidden()
+    {
+        open("projects");
+        QMetaObject::invokeMethod(page(), "hideRequested");
+        QTRY_COMPARE(route(), u"apps"_s);
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        QVERIFY(!prefs->property("projectsPage").toBool());
+        // The area does not lead to a page that is not there.
+        open("start");
+        QMetaObject::invokeMethod(m_window, "openArea", Q_ARG(QString, u"apps"_s));
+        QTRY_COMPARE(route(), u"apps"_s);
+        // Whoever opens it by a key or finds it with the search has it back.
+        open("projects");
+        QTRY_COMPARE(route(), u"projects"_s);
+        QVERIFY(prefs->property("projectsPage").toBool());
+    }
+
+    void theLoginScreenLooksTheSame()
+    {
+        auto *daemon = Daemon::create(nullptr, nullptr);
+        auto *prefs = Prefs::create(nullptr, nullptr);
+        const auto look = [&] { return daemon->settings().value(u"config"_s).toMap().value(u"login"_s).toMap(); };
+        QTRY_VERIFY(!look().isEmpty());
+        const auto before = prefs->property("background");
+        prefs->setProperty("background", u"fjord"_s);
+        m_window->setProperty("tellsLogin", true);
+        QTRY_COMPARE_WITH_TIMEOUT(look().value(u"scene"_s).toString(), u"fjord"_s, 9000);
+        m_window->setProperty("tellsLogin", false);
+        prefs->setProperty("background", before);
     }
 
     void findingsAndSelfTestShareAPage()

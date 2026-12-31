@@ -94,6 +94,14 @@ Item {
                     : qsTr("New versions appear here. Nothing is installed without your consent.")
             }
         }
+        // Nothing to read: the room belongs to the sign of Pi-Deck.
+        RoundPicture {
+            anchors { left: title.left; right: title.right; bottom: buttons.top; bottomMargin: 16 }
+            height: scroll.height - notes.implicitHeight - 16
+            visible: !page.offered && !page.outdated && !page.update.fault && height > 120
+            source: Scenes.source(Theme.bright ? "paper.jpg" : "glass.jpg")
+            radius: 24
+        }
         Row {
             id: buttons
             anchors { left: title.left; bottom: parent.bottom; bottomMargin: 16 }

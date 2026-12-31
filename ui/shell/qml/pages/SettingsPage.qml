@@ -59,6 +59,7 @@ Item {
     Component.onCompleted: spoken = Prefs.language
 
     ListView {
+        objectName: "groups"
         id: groupItems
         anchors { left: parent.left; leftMargin: Theme.margin; top: frame.top; bottom: frame.bottom }
         width: 212
@@ -255,6 +256,7 @@ Item {
                 Timer { interval: 2000; repeat: true; running: logo.offer.busy; onTriggered: Daemon.loadTweaks() }
             }
             SwitchRow {
+                id: loginScreen
                 plain: true
                 readonly property var offer: (Daemon.tweaks.tweaks ?? []).find(t => t.id === "login-screen") ?? ({ on: false, possible: false })
                 width: parent.width
@@ -264,6 +266,15 @@ Item {
                 detail: Fmt.tweak("login-screen").detail
                 on: offer.on
                 onToggled: Daemon.change("tweak", { id: "login-screen", on: !on })
+            }
+            SwitchRow {
+                plain: true
+                width: parent.width
+                visible: loginScreen.visible && loginScreen.on
+                label: qsTr("Login screen looks like this one")
+                detail: qsTr("Same picture and same colour")
+                on: Prefs.loginFollows
+                onToggled: Prefs.loginFollows = !Prefs.loginFollows
             }
             ChoiceRow {
                 width: parent.width

@@ -169,11 +169,11 @@ Item {
             Item {
                 width: parent.width
                 height: 76
-                Rectangle {
+                Item {
                     id: sign
                     y: 2
-                    width: 72; height: 72; radius: 14
-                    color: icon.plain ? Theme.tones[1] : "transparent"
+                    width: 72; height: 72
+                    Glass { anchors.fill: parent; visible: icon.plain; radius: 22; tone: Theme.tones[1] }
                     ProgramIcon {
                         id: icon
                         anchors { fill: parent; margins: plain ? 18 : 0 }

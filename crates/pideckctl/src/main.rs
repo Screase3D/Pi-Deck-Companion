@@ -20,6 +20,7 @@ use pideck_core::boot::BootConfig;
 use pideck_core::health::{Dismissal, Gone, Hidden};
 use pideck_core::journal::Status;
 use pideck_core::services::ServiceState;
+use pideck_core::setting::LoginLook;
 use pideck_core::snapshot::Snapshot;
 use pideck_core::store::Config;
 use pideck_core::stress::Verdict;
@@ -262,6 +263,8 @@ enum SystemAction {
         #[arg(long)]
         user: Option<String>,
     },
+    /// Picture and colour of the login screen, such as `fjord #4DBDAB`
+    LoginLook { scene: String, accent: String },
     /// Show the switches that make the system fit better, or use one
     Tweak {
         /// Such as wifi-awake
@@ -768,6 +771,9 @@ fn system(client: &Client, action: Option<SystemAction>) -> Result<()> {
             Ok(())
         }
         Some(SystemAction::Session { id }) => change(client, &Setting::Session(id)),
+        Some(SystemAction::LoginLook { scene, accent }) => {
+            change(client, &Setting::LoginLook(LoginLook { scene, accent }))
+        }
         Some(SystemAction::Autologin { state, user }) => {
             // With sudo it is about who has asked, not about root.
             let me = || {

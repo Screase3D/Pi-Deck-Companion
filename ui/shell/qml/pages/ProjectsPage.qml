@@ -12,6 +12,7 @@ Item {
     signal inputRequested(var question, var callback)
     signal menuRequested(string title, string text, var entries, var callback, var refused)
     signal noticeRequested(string text)
+    signal hideRequested
     readonly property var hints: Projects.list.length === 0 ? [{ key: "Esc", label: qsTr("Back") }] : [
         { key: "Enter", label: qsTr("Open") },
         { key: "T", label: qsTr("Terminal") },
@@ -67,6 +68,12 @@ Item {
                 inputRequested({ title: qsTr("What shall it be called?"), action: qsTr("Create"), placeholder: qsTr("Name") }, text => Projects.make(text.trim()));
         }, null);
     }
+    function explain(): void {
+        menuRequested(qsTr("What is this page for?"), qsTr("For your own code. A project comes from GitHub, is changed here in an editor or by Claude, and goes back to GitHub. If you write nothing on the deck, you do not need it."), [
+            { id: "add", icon: "download", label: qsTr("New project"), detail: qsTr("From GitHub or an empty one") },
+            { id: "hide", icon: "eye-off", label: qsTr("Hide this page"), detail: qsTr("Comes back in the settings under Programs") }
+        ], id => id === "add" ? Qt.callLater(add) : hideRequested(), null);
+    }
     function listen(board: var): void {
         if (has("picocom"))
             Programs.inTerminal(Places.home, ["picocom", "-b", String(Prefs.serialSpeed), board.port], true);
@@ -116,6 +123,7 @@ Item {
                 }
             }
             DeckButton { floating: true; icon: "plus"; text: qsTr("New project"); visible: Projects.list.length > 0; onClicked: page.add() }
+            DeckButton { floating: true; objectName: "explain"; width: 48; padding: 0; icon: "info"; Accessible.name: qsTr("What is this page for?"); visible: Projects.list.length > 0; onClicked: page.explain() }
         }
     }
     ListView {
@@ -264,7 +272,7 @@ Item {
                     width: actions.half; height: 54
                     padding: 6
                     icon: "download"
-                    text: qsTr("Pull")
+                    text: qsTr("Get changes")
                     enabled: !!page.project.remote && !Projects.busy
                     onClicked: Projects.sync(page.project.path, "pull")
                 }
@@ -272,7 +280,7 @@ Item {
                     width: actions.half; height: 54
                     padding: 6
                     icon: "upload"
-                    text: page.project.ahead > 0 ? qsTr("Push %1").arg(page.project.ahead) : qsTr("Push")
+                    text: page.project.ahead > 0 ? qsTr("Upload %1").arg(page.project.ahead) : qsTr("Upload")
                     enabled: !!page.project.remote && !Projects.busy && page.project.ahead > 0
                     onClicked: Projects.sync(page.project.path, "push")
                 }
@@ -296,29 +304,69 @@ Item {
         }
     }
 
-    // Nothing there yet.
+    // Nothing there yet: what it is good for, in three steps.
     Column {
-        anchors { centerIn: parent; verticalCenterOffset: -10 }
-        width: 560
-        spacing: 14
+        anchors { centerIn: parent; verticalCenterOffset: 4 }
+        width: parent.width - 2 * Theme.margin
+        spacing: 18
         visible: Projects.list.length === 0 && !Projects.looking
-        Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: "code"; tone: Theme.accent; size: 54 }
-        Heading { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("No projects yet"); font.pixelSize: 24 }
-        DeckText {
+        Column {
             width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideNone
-            lineHeight: 1.25
-            color: Theme.quiet
-            text: page.has("git") ? qsTr("Folders with Git show up here by themselves. New ones go into %1.").arg(Projects.home)
-                                  : qsTr("Git is not installed. You find it among the programs.")
+            spacing: 6
+            Heading { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("A place for your own code"); font.pixelSize: 26 }
+            DeckText {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+                color: Theme.quiet
+                text: page.has("git") ? qsTr("Folders with Git show up here by themselves. New ones go into %1.").arg(Projects.home)
+                                      : qsTr("Git is not installed. You find it among the programs.")
+            }
+        }
+        Row {
+            id: steps
+            width: parent.width
+            spacing: 12
+            Repeater {
+                model: [
+                    { icon: "download", tone: 0, title: qsTr("Get it"), text: qsTr("A project from GitHub, or an empty one") },
+                    { icon: "edit", tone: 1, title: qsTr("Change it"), text: qsTr("In an editor, in the terminal or with Claude") },
+                    { icon: "upload", tone: 2, title: qsTr("Bring it back"), text: qsTr("One touch and GitHub has the new version") }
+                ]
+                Panel {
+                    id: step
+                    required property var modelData
+                    required property int index
+                    width: (steps.width - 2 * steps.spacing) / 3
+                    height: 160
+                    Glass {
+                        id: badge
+                        x: 18; y: 18
+                        width: 52; height: 52
+                        radius: 18
+                        tone: Theme.tones[step.modelData.tone * 2]
+                        Glyph { anchors.centerIn: parent; name: step.modelData.icon; tone: "#FAF9F5"; size: 24 }
+                    }
+                    Heading { anchors { left: badge.right; leftMargin: 14; right: parent.right; rightMargin: 12; verticalCenter: badge.verticalCenter } text: step.modelData.title; font.pixelSize: 19 }
+                    DeckText {
+                        anchors { left: parent.left; right: parent.right; top: badge.bottom; margins: 18; topMargin: 14 }
+                        text: step.modelData.text
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideNone
+                        lineHeight: 1.2
+                        color: Theme.quiet
+                        font.pixelSize: 16
+                    }
+                }
+            }
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10
             DeckButton { height: 52; primary: true; icon: "plus"; text: qsTr("New project"); visible: page.has("git"); onClicked: page.add() }
-            DeckButton { height: 52; text: qsTr("Tools for coding"); onClicked: page.toolsRequested() }
+            DeckButton { height: 52; floating: true; text: qsTr("Tools for coding"); onClicked: page.toolsRequested() }
+            DeckButton { height: 52; floating: true; icon: "eye-off"; text: qsTr("Hide this page"); onClicked: page.hideRequested() }
         }
     }
 }

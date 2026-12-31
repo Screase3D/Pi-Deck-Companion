@@ -61,7 +61,11 @@ Rectangle {
                     visible: sign.modelData.mark ?? false
                     color: sign.active ? Theme.accentText : Theme.accent
                 }
-                Tap { id: press; onHit: rail.opened(sign.modelData.id) }
+                // From the edge of the screen to the page, without gaps.
+                Item {
+                    anchors { fill: parent; leftMargin: -22; rightMargin: -20; topMargin: -signs.spacing / 2; bottomMargin: -signs.spacing / 2 }
+                    Tap { id: press; onHit: rail.opened(sign.modelData.id) }
+                }
             }
         }
     }
@@ -112,7 +116,9 @@ Rectangle {
         }
         Tap {
             id: hold
+            around: 8
             onHit: rail.opened("assistant")
+            holds: true
             onLongPressed: if (reached && !dot.deaf) rail.talkRequested()
         }
     }

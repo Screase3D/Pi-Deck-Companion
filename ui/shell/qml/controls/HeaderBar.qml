@@ -60,7 +60,7 @@ Item {
         Keys.onReturnPressed: button.clicked()
         Keys.onEnterPressed: button.clicked()
         Glyph { anchors.centerIn: parent; name: button.icon; tone: button.strong ? Theme.accentText : Theme.text; size: 22 }
-        Tap { id: press; onHit: button.clicked() }
+        Tap { id: press; around: 5; onHit: button.clicked() }
     }
 
     Row {
@@ -113,7 +113,7 @@ Item {
             color: header.ink.text
             font.pixelSize: 17
         }
-        Tap { margin: 8; onHit: header.todayRequested() }
+        Tap { around: 8; onHit: header.todayRequested() }
     }
     readonly property real aside: ends.width
     Row {
@@ -188,7 +188,11 @@ Item {
                         DeckText { anchors.verticalCenter: parent.verticalCenter; text: Desk.unread; font.weight: Font.DemiBold }
                     }
                 }
-                Tap { onHit: header.menuRequested() }
+                // Up to the edge of the screen, but not into the clock next to it.
+                Item {
+                    anchors { fill: parent; topMargin: -20; bottomMargin: -8 }
+                    Tap { onHit: header.menuRequested() }
+                }
             }
             // Leads to the day, the weather and the timers.
             Item {
@@ -234,7 +238,10 @@ Item {
                         font.weight: Font.DemiBold
                     }
                 }
-                Tap { onHit: header.todayRequested() }
+                Item {
+                    anchors { fill: parent; topMargin: -20; bottomMargin: -8; rightMargin: -24 }
+                    Tap { onHit: header.todayRequested() }
+                }
             }
         }
     }

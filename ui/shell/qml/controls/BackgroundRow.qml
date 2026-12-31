@@ -12,29 +12,31 @@ Item {
     signal picked(string value)
     signal pictureWanted
 
-    height: 152
+    height: 262
     Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 } height: 1; color: Theme.line }
     DeckText { id: title; x: 14; y: 10; font.pixelSize: 16; font.weight: Font.Medium }
-    ListView {
-        anchors { left: parent.left; right: parent.right; margins: 2; bottom: parent.bottom; bottomMargin: 8 }
-        height: 110
+    // Two rows, so that more than a few can be seen at once.
+    GridView {
+        anchors { left: parent.left; right: parent.right; margins: 2; bottom: parent.bottom; bottomMargin: 6 }
+        height: 2 * cellHeight
+        cellWidth: 156
+        cellHeight: 110
         leftMargin: 12
-        rightMargin: 12
+        rightMargin: 2
         clip: true
-        orientation: ListView.Horizontal
-        spacing: 10
+        flow: GridView.FlowTopToBottom
+        boundsBehavior: Flickable.StopAtBounds
         keyNavigationEnabled: false
         cacheBuffer: 2000
         model: row.first.concat([{ value: "add", label: qsTr("Own picture"), sign: "+" }])
             .concat(Pictures.own.map((name, i) => ({ value: "own:" + name, label: qsTr("Own %1").arg(Pictures.own.length - i), source: Pictures.url(name) })))
             .concat(Scenes.all.map(s => ({ value: s.id, label: s.label, source: Scenes.source(s.id + "-small.jpg") })))
             .concat([{ value: Scenes.daily, label: qsTr("New every day"), sign: "1–" + Scenes.fitting(Theme.bright).length }, { value: Scenes.plain, label: qsTr("Without picture"), sign: "//" }])
-        Component.onCompleted: positionViewAtIndex(Math.max(0, model.findIndex(e => e.value === row.current)), ListView.Contain)
+        Component.onCompleted: positionViewAtIndex(Math.max(0, model.findIndex(e => e.value === row.current)), GridView.Contain)
         delegate: PictureTile {
             required property var modelData
-            y: 6
-            width: 156
-            height: 98
+            width: 146
+            height: 102
             source: modelData.source ?? ""
             label: modelData.label
             sign: modelData.sign ?? ""

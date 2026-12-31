@@ -155,6 +155,76 @@ def rules():
     check("reads no signs aloud", voice.words_for("**48 °C** bei 2.4 GHz, `30 %`", True) == "48 Grad bei 2.4 Gigahertz, 30 Prozent")
 
 
+FAKE_DUMP = """#!/usr/bin/env python3
+import json, os
+now = open(os.environ["FAKE_CARD"]).read().split()
+sink = "bluez_output.00_11.1"
+print(json.dumps([
+    {"id": 40, "type": "PipeWire:Interface:Device", "info": {"props": {"device.api": "bluez5"}, "params": {
+        "Profile": [{"index": 0, "name": now[0]}],
+        "EnumProfile": [{"index": 0, "name": "off", "priority": 0, "available": "yes"}, {"index": 131, "name": "a2dp-sink-sbc", "priority": 18, "available": "yes"},
+                        {"index": 132, "name": "a2dp-sink", "priority": 16, "available": "yes"}, {"index": 257, "name": "headset-head-unit", "priority": 1, "available": "yes"}]}}},
+    {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": sink, "media.class": "Audio/Sink", "device.id": 40}}},
+    {"id": 42, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": "hdmi", "media.class": "Audio/Sink", "device.id": 43}}},
+    {"id": 44, "type": "PipeWire:Interface:Metadata", "props": {"metadata.name": "default"},
+     "metadata": [{"subject": 0, "key": "default.audio.sink", "value": {"name": now[1] if len(now) > 1 else sink}}]}]))
+"""
+FAKE_CONTROL = """#!/usr/bin/env python3
+import os, sys
+names = {"131": "a2dp-sink-sbc", "132": "a2dp-sink"}
+if sys.argv[1:3] == ["set-profile", "40"]:
+    open(os.environ["FAKE_CARD"], "w").write(names[sys.argv[3]])
+"""
+
+
+def telephone():
+    """A Bluetooth speaker goes back to music before the answer."""
+    import speaker  # pylint: disable=import-outside-toplevel
+    folder = tempfile.mkdtemp()
+    for name, text in (("pw-dump", FAKE_DUMP), ("wpctl", FAKE_CONTROL)):
+        with open(os.path.join(folder, name), "w", encoding="utf-8") as file:
+            file.write(text)
+        os.chmod(file.name, 0o755)
+    card = os.path.join(folder, "card")
+    path, os.environ["FAKE_CARD"] = os.environ["PATH"], card
+    os.environ["PATH"] = folder + ":" + path
+
+    def become(text):
+        with open(card, "w", encoding="utf-8") as file:
+            file.write(text)
+
+    def now():
+        with open(card, encoding="utf-8") as file:
+            return file.read()
+
+    one = speaker.Speaker()
+    become("a2dp-sink")
+    one.notice()
+    check("knows a Bluetooth speaker", one.wireless and one.before == "a2dp-sink" and not one.telephone())
+    become("headset-head-unit")
+    one.notice()
+    check("hears that it is a telephone now", one.telephone() and one.before == "a2dp-sink")
+    one.to_music()
+    one.wait()
+    check("goes back to what it was before", now() == "a2dp-sink", now())
+    begin = time.monotonic()
+    one.settle()
+    check("waits until WirePlumber knows as well", 0.5 < time.monotonic() - begin < speaker.AFTER, time.monotonic() - begin)
+    one.before = ""
+    become("headset-head-unit")
+    one.to_music()
+    one.wait()
+    check("takes the best one if it has never seen another", now() == "a2dp-sink-sbc", now())
+    one.clear = False
+    become("headset-head-unit")
+    check("leaves it alone if nobody wants that", not one.telephone())
+    one.clear = True
+    become("headset-head-unit hdmi")
+    one.notice()
+    check("does not touch it while the sound goes elsewhere", not one.telephone() and not one.wireless)
+    os.environ["PATH"] = path
+
+
 def simulated(binaries):
     mind = Mind(binaries, "--simulate")
     mind.until("state")
@@ -587,6 +657,7 @@ def through_the_air(binaries):
 
 if __name__ == "__main__":
     rules()
+    telephone()
     if "--voice" in sys.argv:
         spoken()
         sys.exit()

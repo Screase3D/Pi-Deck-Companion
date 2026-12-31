@@ -204,6 +204,7 @@ QtObject {
         case "ssh": return qsTr("Access over SSH");
         case "session": return qsTr("After switching on");
         case "autologin": return qsTr("Start without a password");
+        case "login-look": return qsTr("Login screen");
         case "packages": return qsTr("Updates of the system");
         case "share": return qsTr("Shared folder");
         }
@@ -223,6 +224,11 @@ QtObject {
         case "boot": return boot(value);
         case "update-check": return value ? qsTr("On") : qsTr("Off");
         case "warn-temp": return value ? temperature(value) : qsTr("Off");
+        case "login-look": {
+            const picture = value.scene === Scenes.daily ? qsTr("New every day") : value.scene === Scenes.plain ? qsTr("Without picture") : Scenes.all.find(s => s.id === value.scene)?.label ?? value.scene;
+            const colour = Theme.colours.find(c => c.color.toLowerCase() === value.accent.toLowerCase())?.label;
+            return colour ? picture + ", " + colour : picture;
+        }
         case "app": return value.installed ? qsTr("installed") : qsTr("not installed");
         case "programs": return value.names.join(", ") + ", " + (value.installed ? qsTr("installed") : qsTr("removed"));
         case "assistant": return level(value);

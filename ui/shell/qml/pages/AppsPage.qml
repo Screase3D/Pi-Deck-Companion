@@ -13,15 +13,16 @@ Item {
     // One of `kinds`, or `recent`, or empty for all.
     property string kind: ""
     readonly property var kinds: [
-        { id: "", icon: "grid", label: qsTr("All") },
-        { id: "recent", icon: "clock", label: qsTr("Used last") },
-        { id: "games", icon: "game", label: qsTr("Games") },
-        { id: "web", icon: "globe", label: qsTr("Internet") },
-        { id: "media", icon: "image", label: qsTr("Pictures and sound") },
-        { id: "office", icon: "note", label: qsTr("Office and learning") },
-        { id: "code", icon: "code", label: qsTr("Development") },
-        { id: "tools", icon: "tools", label: qsTr("Tools") },
-        { id: "system", icon: "settings", label: qsTr("System") }
+        // Short, so that all of them fit next to each other.
+        { id: "", label: qsTr("All") },
+        { id: "recent", label: qsTr("Recent") },
+        { id: "games", label: qsTr("Games") },
+        { id: "web", label: qsTr("Internet") },
+        { id: "media", label: qsTr("Media") },
+        { id: "office", label: qsTr("Office") },
+        { id: "code", label: qsTr("Code") },
+        { id: "tools", label: qsTr("Tools") },
+        { id: "system", label: qsTr("System") }
     ]
     function ofKind(kind: string): var {
         if (kind === "")
@@ -43,18 +44,35 @@ Item {
         { key: "F", label: qsTr("More, or hold with the finger") },
         { key: "Esc", label: qsTr("Back") }
     ]
+    // The field for the search takes the place of the kinds.
+    property bool seeking: false
+    function seek(on: bool): void {
+        seeking = on;
+        if (on)
+            search.forceActiveFocus();
+        else
+            search.text = "";
+    }
+    function stepBack(): bool {
+        if (!seeking)
+            return false;
+        seek(false);
+        entry?.forceActiveFocus();
+        return true;
+    }
     // The first program rather than the search above it.
     readonly property Item entry: (grid.count > 0 && grid.contentHeight > 0 ? grid.itemAtIndex(0)?.tile : null) ?? chips.itemAtIndex(0)
     readonly property string note: qsTr("%n program(s)", "", found.length)
 
     ListView {
         id: chips
-        anchors { left: parent.left; right: search.left; rightMargin: 12; top: parent.top; topMargin: Theme.top - 4 }
+        anchors { left: parent.left; right: lens.left; rightMargin: 4; top: parent.top; topMargin: Theme.top - 4 }
+        visible: !page.seeking
         height: 56
         orientation: ListView.Horizontal
         leftMargin: Theme.margin
         rightMargin: 8
-        spacing: 8
+        spacing: 6
         clip: true
         keyNavigationEnabled: false
         boundsBehavior: Flickable.StopAtBounds
@@ -65,24 +83,34 @@ Item {
             required property var modelData
             y: 4
             floating: true
-            icon: modelData.icon
+            padding: 17
             text: modelData.label
-            selected: page.kind === modelData.id && search.text === ""
-            onClicked: {
-                search.text = "";
-                page.kind = modelData.id;
-            }
+            selected: page.kind === modelData.id
+            // Something cut off at the end looks like a mistake.
+            readonly property real cut: Math.max(0, x + width - ListView.view.contentX - ListView.view.width) / width
+            opacity: 1 - Math.min(1, 1.6 * cut)
+            onClicked: page.kind = modelData.id
         }
     }
     TextField {
         id: search
         objectName: "programSearch"
-        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
-        width: 200
+        anchors { left: parent.left; leftMargin: Theme.margin; right: lens.left; rightMargin: 8; top: parent.top; topMargin: Theme.top }
         height: 48
+        visible: page.seeking
         floating: true
-        placeholder: qsTr("Search")
+        placeholder: qsTr("Name of a program or what it is for")
         onAccepted: if (page.found.length > 0) page.launchRequested(page.found[0].id)
+    }
+    DeckButton {
+        id: lens
+        objectName: "seek"
+        anchors { right: parent.right; rightMargin: Theme.margin; top: parent.top; topMargin: Theme.top }
+        width: 48; height: 48
+        floating: true
+        icon: page.seeking ? "close" : "search"
+        Accessible.name: page.seeking ? qsTr("Close the search") : qsTr("Search")
+        onClicked: page.seeking ? page.stepBack() : page.seek(true)
     }
 
     GridView {

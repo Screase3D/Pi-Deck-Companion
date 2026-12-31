@@ -147,6 +147,8 @@ class Prefs : public QObject
     Q_PROPERTY(bool backupDaily MEMBER m_backupDaily NOTIFY changed)
     /// Program that opens whole projects, empty for the best one there is.
     Q_PROPERTY(QString editor MEMBER m_editor NOTIFY changed)
+    /// Not everybody writes programs on the deck.
+    Q_PROPERTY(bool projectsPage MEMBER m_projectsPage NOTIFY changed)
     /// Where to look for projects, empty for the usual places.
     Q_PROPERTY(QStringList projectFolders MEMBER m_projectFolders NOTIFY changed)
     /// Bits per second of the serial monitor.
@@ -186,6 +188,8 @@ class Prefs : public QObject
     /// Name of a scene, `daily`, `plain` or `own:` and the name of a picture.
     Q_PROPERTY(QString background MEMBER m_background NOTIFY changed)
     /// Which part of a tall picture is visible, 0 is the top and 1 the bottom.
+    /// The login screen gets the same picture and colour.
+    Q_PROPERTY(bool loginFollows MEMBER m_loginFollows NOTIFY changed)
     Q_PROPERTY(qreal backgroundCut MEMBER m_backgroundCut NOTIFY changed)
     /// The same for the lock screen, empty if it looks like the start page.
     Q_PROPERTY(QString lockBackground MEMBER m_lockBackground NOTIFY changed)
@@ -201,6 +205,8 @@ class Prefs : public QObject
     /// `digital`, `flip`, `analog`, `words` or `values`.
     Q_PROPERTY(QString restStyle MEMBER m_restStyle NOTIFY changed)
     /// Its colour, `accent`, `white` or `red`, and its strength in percent.
+    /// What is behind it: `picture` or `black`.
+    Q_PROPERTY(QString restGround MEMBER m_restGround NOTIFY changed)
     Q_PROPERTY(QString restTone MEMBER m_restTone NOTIFY changed)
     Q_PROPERTY(int restGlow MEMBER m_restGlow NOTIFY changed)
     /// It was switched off here, so it stays off after a restart.
@@ -231,6 +237,7 @@ class Prefs : public QObject
     Q_PROPERTY(QString mindLanguage MEMBER m_mindLanguage NOTIFY changed)
     Q_PROPERTY(QString mindHears MEMBER m_mindHears NOTIFY changed)
     /// Minutes the model stays in memory after the last question, 0 for always.
+    Q_PROPERTY(bool mindClear MEMBER m_mindClear NOTIFY changed)
     Q_PROPERTY(int mindKeep MEMBER m_mindKeep NOTIFY changed)
     /// The model may look things up in the Wikipedia.
     Q_PROPERTY(bool mindLooksUp MEMBER m_mindLooksUp NOTIFY changed)
@@ -367,6 +374,8 @@ private:
     int m_nightFrom = 20;
     int m_nightUntil = 7;
     QString m_background = QStringLiteral("sea");
+    bool m_projectsPage = true;
+    bool m_loginFollows = true;
     qreal m_backgroundCut = 0.5;
     QString m_lockBackground;
     qreal m_lockCut = 0.5;
@@ -374,6 +383,7 @@ private:
     QString m_startCardKind = QStringLiteral("values");
     bool m_restClock = false;
     QString m_restStyle = QStringLiteral("digital");
+    QString m_restGround = QStringLiteral("picture");
     QString m_restTone = QStringLiteral("accent");
     int m_restGlow = 100;
     bool m_bluetoothOff = false;
@@ -398,6 +408,7 @@ private:
     QString m_mindName;
     QString m_mindLanguage;
     QString m_mindHears;
+    bool m_mindClear = true;
     int m_mindKeep = 10;
     bool m_mindLooksUp = false;
     bool m_mindAloud = false;

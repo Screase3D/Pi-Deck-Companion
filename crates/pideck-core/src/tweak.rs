@@ -9,6 +9,7 @@ use std::process::{Command, Stdio};
 use serde::{Deserialize, Serialize};
 
 use crate::services::{StartTime, Systemd};
+use crate::setting::LoginLook;
 use crate::{Error, Result};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -124,6 +125,8 @@ pub struct Overview {
 pub trait Tweaks: Send + Sync {
     fn state(&self, id: Tweak) -> Offer;
     fn set(&self, id: Tweak, on: bool) -> Result<()>;
+    /// Tells the theme of the login screen what to show.
+    fn set_login_look(&self, look: &LoginLook) -> Result<()>;
     fn overview(&self) -> Overview;
     fn bootloader(&self) -> BTreeMap<String, String>;
     /// Places the switches write to, but cannot.
@@ -137,6 +140,8 @@ const NO_CLOUD: &str = "etc/cloud/cloud-init.disabled";
 
 /// The name puts it after everything a desktop writes there.
 const LOGIN: &str = "etc/sddm.conf.d/zz-pideck-theme.conf";
+/// The theme has a link to this file. It lies where only root can write.
+const LOGIN_LOOK: &str = "etc/xdg/pideck/login.conf";
 const LOGIN_THEME: &str = "usr/share/sddm/themes/pideck/Main.qml";
 
 /// For services of the system and for those of the user.
@@ -231,6 +236,16 @@ impl System {
         std::fs::write(&path, text).map_err(failed)?;
         // The daemon keeps its own files to itself, but these are for others.
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).map_err(failed)
+    }
+
+    /// Lets others look into the directory of a file.
+    fn open_directory(&self, path: &str) -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let Some(directory) = self.root.join(path).parent().map(PathBuf::from) else {
+            return Ok(());
+        };
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o755))
+            .map_err(|e| Error::Failed(format!("{}: {e}", directory.display())))
     }
 
     fn remove(&self, path: &str) -> Result<()> {
@@ -696,6 +711,20 @@ impl Tweaks for System {
         }
     }
 
+    fn set_login_look(&self, look: &LoginLook) -> Result<()> {
+        look.validate()?;
+        self.write(
+            LOGIN_LOOK,
+            &format!(
+                "# Written by Pi-Deck, see the settings under Appearance.\n\
+                 [General]\nscene={}\naccent={}\n",
+                look.scene, look.accent
+            ),
+        )?;
+        // The directory is ours, and the login screen has to look into it.
+        self.open_directory(LOGIN_LOOK)
+    }
+
     fn overview(&self) -> Overview {
         Overview {
             tweaks: Tweak::ALL.map(|t| self.state(t)).to_vec(),
@@ -896,6 +925,14 @@ mod tests {
         );
         system.set(Tweak::LoginScreen, false).unwrap();
         assert!(!dir.path().join(LOGIN).exists());
+
+        system.set_login_look(&LoginLook::default()).unwrap();
+        assert!(
+            system
+                .read(LOGIN_LOOK)
+                .unwrap()
+                .ends_with("[General]\nscene=sea\naccent=#E8703A\n")
+        );
 
         // What the user has written there by hand counts more than ours.
         system

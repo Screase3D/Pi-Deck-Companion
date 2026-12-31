@@ -110,7 +110,7 @@ Item {
                         color: Theme.quiet
                         font.pixelSize: 15
                     }
-                    Tap { margin: 8; onHit: box.placeWanted() }
+                    Tap { around: 8; onHit: box.placeWanted() }
                 }
                 DeckButton {
                     id: move

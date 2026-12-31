@@ -57,11 +57,11 @@ Rectangle {
         id: view
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7 }
         height: card.height - 56 - 7
-        Rectangle {
+        Glass {
             anchors.fill: parent
             visible: !picture.ready
             radius: 16
-            color: Theme.tone(card.name)
+            tone: Theme.shade(card.program, card.name)
             ProgramIcon {
                 anchors.centerIn: parent
                 width: 56; height: 56

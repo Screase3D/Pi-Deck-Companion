@@ -40,14 +40,12 @@ Item {
     readonly property var program: programs.find(p => p.id === chosen) ?? programs[0]
     readonly property var window: Desk.windows.find(w => w.program === (isOpen(program) && program.game && Games.running.entry ? Games.running.entry : program?.id))
     readonly property var snapshot: Daemon.snapshot
-    readonly property var throttle: snapshot.throttle ?? {}
+    readonly property var throttle: Daemon.throttle
     readonly property string problem: {
         if (throttle.under_voltage)
             return qsTr("Voltage too low, the deck slows down");
         if (throttle.throttled || throttle.soft_limit)
             return qsTr("Too hot, the deck slows down");
-        if (throttle.under_voltage_seen)
-            return qsTr("Voltage was too low since the start");
         return "";
     }
 

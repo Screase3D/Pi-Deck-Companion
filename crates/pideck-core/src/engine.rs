@@ -151,7 +151,8 @@ impl Engine {
                 | Setting::WifiCountry(_)
                 | Setting::Ssh(_)
                 | Setting::Session(_)
-                | Setting::Autologin(_)) => {
+                | Setting::Autologin(_)
+                | Setting::LoginLook(_)) => {
                     if let Err(e) = self.apply(&before) {
                         tracing::warn!("{} not restored: {e}", before.key());
                     }
@@ -491,6 +492,7 @@ impl Engine {
             Setting::Autologin(_) => {
                 Setting::Autologin(self.host.state().autologin_user.unwrap_or_default())
             }
+            Setting::LoginLook(_) => Setting::LoginLook(self.config.login.clone()),
             Setting::Boot(_) => Setting::Boot(self.trials.saved()),
             Setting::Packages(_) => setting.clone(),
             Setting::Share(share) => Setting::Share(ShareState {
@@ -519,6 +521,7 @@ impl Engine {
             Setting::UpdateCheck(on) => self.config.update_check = *on,
             Setting::WarnTemp(limit) => self.config.warn_temp = *limit,
             Setting::Assistant(level) => self.config.assistant = *level,
+            Setting::LoginLook(look) => self.config.login = look.clone(),
             Setting::Hide(Hidden { id, from }) => match from {
                 Some(from) => {
                     self.config.hidden.insert(id.clone(), *from);
@@ -594,6 +597,7 @@ impl Engine {
             Setting::Ssh(on) => self.host.set_ssh(*on),
             Setting::Session(id) => self.host.set_session(id),
             Setting::Autologin(user) => self.host.set_autologin(user),
+            Setting::LoginLook(look) => self.tweaks.set_login_look(look),
             Setting::Boot(config) => self.trials.commit(*config),
             Setting::App(_) | Setting::Programs(_) | Setting::Packages(_) | Setting::Share(_) => {
                 Err(Error::invalid("this needs a job of its own"))

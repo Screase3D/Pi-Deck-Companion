@@ -1,7 +1,7 @@
 import QtQuick
 import PiDeck
 
-Rectangle {
+Glass {
     id: tile
 
     property var program: ({})
@@ -15,9 +15,7 @@ Rectangle {
     signal held
 
     radius: Theme.radius
-    color: Theme.tone(program.name ?? "")
-    border.color: selected ? Theme.text : "transparent"
-    border.width: 3
+    tone: Theme.shade(program, "")
     activeFocusOnTab: true
     readonly property int focusMargin: 5
     Accessible.role: Accessible.Button
@@ -58,6 +56,13 @@ Rectangle {
         height: tile.iconSize
         program: tile.program
     }
+    Rectangle {
+        anchors.fill: parent
+        visible: tile.selected
+        radius: tile.radius
+        color: "transparent"
+        border { color: Theme.text; width: 3 }
+    }
     // Something of it is open.
     Rectangle {
         anchors { right: parent.right; top: parent.top; margins: 12 }
@@ -86,6 +91,7 @@ Rectangle {
         font.weight: Font.DemiBold
     }
     Tap {
+        holds: true
         onLongPressed: if (reached) tile.held()
         onHit: {
             tile.forceActiveFocus();
