@@ -67,6 +67,7 @@ Hängt nicht von Meilenstein 0 ab und läuft deshalb parallel.
 - [ ] Terminal mit Touch-Tasten und SSH-Zielen
 - [ ] Empfang vom Handy per QR-Code und PIN
 - [ ] Fernzugriff: Bildschirm im Browser von Windows, Handy als Touchpad und als Controller in einem Spiel
+- [ ] Tools: eigenes WLAN mit Kanal und Signal wie im Router, Bluetooth-Lautsprecher auf dem Radar, Finder führt zu ihm, Heimnetz zeigt Router und NAS, Verbindungstest meldet einen gezogenen Internetstecker
 - [ ] Desktops und Programme aus dem Katalog installieren und restlos entfernen
 - [ ] Alle Programme: eines aus Debian und eines von Flathub suchen, installieren, öffnen und über den Verlauf zurücknehmen
 
@@ -120,3 +121,5 @@ Hängt nicht von Meilenstein 0 ab und läuft deshalb parallel.
 ## Bewusst nicht dabei
 
 Steuerung von 3D-Druckern, Robotern und Ähnlichem.
+
+Angriffe auf fremde Funknetze: Geräte hinauswerfen, Passwörter knacken, stören, sich als jemand anderes ausgeben.

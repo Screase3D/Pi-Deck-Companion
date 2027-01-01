@@ -9,6 +9,607 @@
     </message>
 </context>
 <context>
+    <name>Air</name>
+    <message>
+        <source>nothing</source>
+        <translation>nichts</translation>
+    </message>
+    <message>
+        <source>very good</source>
+        <translation>sehr gut</translation>
+    </message>
+    <message>
+        <source>good</source>
+        <translation>gut</translation>
+    </message>
+    <message>
+        <source>usable</source>
+        <translation>brauchbar</translation>
+    </message>
+    <message>
+        <source>weak</source>
+        <translation>schwach</translation>
+    </message>
+    <message>
+        <source>not to be heard</source>
+        <translation>nicht zu hören</translation>
+    </message>
+    <message>
+        <source>right here</source>
+        <translation>direkt hier</translation>
+    </message>
+    <message>
+        <source>close</source>
+        <translation>nah</translation>
+    </message>
+    <message>
+        <source>in the area</source>
+        <translation>in der Nähe</translation>
+    </message>
+    <message>
+        <source>far away</source>
+        <translation>weit weg</translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>gerade eben</translation>
+    </message>
+    <message>
+        <source>for %1 min</source>
+        <translation>seit %1 min</translation>
+    </message>
+    <message>
+        <source>for %1 h</source>
+        <translation>seit %1 h</translation>
+    </message>
+    <message>
+        <source>Hidden network</source>
+        <translation>Verstecktes Netz</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <source>Open, but encrypted</source>
+        <translation>Offen, verschlüsselt</translation>
+    </message>
+    <message>
+        <source>Company</source>
+        <translation>Firmennetz</translation>
+    </message>
+    <message>
+        <source>older than Wi-Fi 4</source>
+        <translation>älter als Wi-Fi 4</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Kanal %1</translation>
+    </message>
+    <message>
+        <source>No password</source>
+        <translation>Kein Passwort</translation>
+    </message>
+    <message>
+        <source>Everybody in reach can read along and use the network. Give it a password in the router.</source>
+        <translation>Jeder in Reichweite kann mitlesen und das Netz nutzen. Vergib im Router ein Passwort.</translation>
+    </message>
+    <message>
+        <source>Encrypted, but open to all</source>
+        <translation>Verschlüsselt, aber für alle offen</translation>
+    </message>
+    <message>
+        <source>Nobody reads along, but everybody may come in.</source>
+        <translation>Niemand liest mit, aber jeder darf hinein.</translation>
+    </message>
+    <message>
+        <source>WEP is broken</source>
+        <translation>WEP ist geknackt</translation>
+    </message>
+    <message>
+        <source>It has been cracked for twenty years. Choose WPA2 or WPA3 in the router.</source>
+        <translation>Das geht seit zwanzig Jahren in Minuten. Stelle im Router WPA2 oder WPA3 ein.</translation>
+    </message>
+    <message>
+        <source>WPA is outdated</source>
+        <translation>WPA ist veraltet</translation>
+    </message>
+    <message>
+        <source>Choose WPA2 or WPA3 in the router.</source>
+        <translation>Stelle im Router WPA2 oder WPA3 ein.</translation>
+    </message>
+    <message>
+        <source>WPA2 encrypts well</source>
+        <translation>WPA2 verschlüsselt gut</translation>
+    </message>
+    <message>
+        <source>With a long password that is safe. WPA3 also protects against guessing it.</source>
+        <translation>Mit einem langen Passwort ist das sicher. WPA3 schützt zusätzlich gegen Durchprobieren.</translation>
+    </message>
+    <message>
+        <source>WPA3 for whoever knows it</source>
+        <translation>WPA3 für alle, die es können</translation>
+    </message>
+    <message>
+        <source>Older devices still get in with WPA2.</source>
+        <translation>Ältere Geräte kommen weiter mit WPA2 hinein.</translation>
+    </message>
+    <message>
+        <source>WPA3 only</source>
+        <translation>Nur WPA3</translation>
+    </message>
+    <message>
+        <source>The best there is at the moment.</source>
+        <translation>Besser geht es zurzeit nicht.</translation>
+    </message>
+    <message>
+        <source>Everybody has an own login</source>
+        <translation>Jeder hat eigene Zugangsdaten</translation>
+    </message>
+    <message>
+        <source>As in companies and at universities.</source>
+        <translation>Wie in Firmen und an Hochschulen.</translation>
+    </message>
+    <message>
+        <source>Old encryption is still allowed</source>
+        <translation>Alte Verschlüsselung ist noch erlaubt</translation>
+    </message>
+    <message>
+        <source>TKIP is weak and makes the Wi-Fi slow. Choose only AES or CCMP in the router.</source>
+        <translation>TKIP ist schwach und bremst das WLAN. Stelle im Router nur AES oder CCMP ein.</translation>
+    </message>
+    <message>
+        <source>Anybody can throw devices out</source>
+        <translation>Fremde können Geräte hinauswerfen</translation>
+    </message>
+    <message>
+        <source>Orders to disconnect are not checked. The setting is called PMF or Protected Management Frames.</source>
+        <translation>Befehle zum Trennen werden nicht geprüft. Die Einstellung heißt PMF oder „Geschützte Verwaltungsframes“.</translation>
+    </message>
+    <message>
+        <source>Nobody can throw devices out</source>
+        <translation>Niemand kann Geräte hinauswerfen</translation>
+    </message>
+    <message>
+        <source>The router signs its orders, also called PMF.</source>
+        <translation>Der Router unterschreibt seine Befehle, auch PMF genannt.</translation>
+    </message>
+    <message>
+        <source>WPS is switched on</source>
+        <translation>WPS ist eingeschaltet</translation>
+    </message>
+    <message>
+        <source>Connecting by button or number is handy, but the number can be guessed. Switch it off if you do not need it.</source>
+        <translation>Verbinden per Taste oder PIN ist bequem, aber die PIN lässt sich erraten. Schalte es aus, wenn du es nicht brauchst.</translation>
+    </message>
+    <message>
+        <source>WPS is off</source>
+        <translation>WPS ist aus</translation>
+    </message>
+    <message>
+        <source>Nobody gets in by guessing a short number.</source>
+        <translation>Niemand kommt durch Raten einer kurzen PIN hinein.</translation>
+    </message>
+    <message>
+        <source>The same name without a password</source>
+        <translation>Gleicher Name, aber ohne Passwort</translation>
+    </message>
+    <message>
+        <source>%1 calls itself like your Wi-Fi and lets everybody in. That may be a trap, do not connect to it.</source>
+        <translation>%1 nennt sich wie dein WLAN und lässt jeden hinein. Das kann eine Falle sein, verbinde dich nicht damit.</translation>
+    </message>
+    <message>
+        <source>Another device has the same name</source>
+        <translation>Ein anderes Gerät trägt denselben Namen</translation>
+    </message>
+    <message>
+        <source>%1 is by another maker than your router. If it is not your repeater, take a closer look.</source>
+        <translation>%1 ist von einem anderen Hersteller als dein Router. Ist es nicht dein Repeater, sieh genauer hin.</translation>
+    </message>
+    <message>
+        <source>Nobody pretends to be your Wi-Fi</source>
+        <translation>Niemand gibt sich als dein WLAN aus</translation>
+    </message>
+    <message>
+        <source>All with its name belong together.</source>
+        <translation>Alle mit diesem Namen gehören zusammen.</translation>
+    </message>
+    <message>
+        <source>Tracker</source>
+        <translation>Tracker</translation>
+    </message>
+    <message>
+        <source>Beacon</source>
+        <translation>Beacon</translation>
+    </message>
+    <message>
+        <source>Sensor</source>
+        <translation>Sensor</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>Handy</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Rechner</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>Kopfhörer</translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation>Lautsprecher</translation>
+    </message>
+    <message>
+        <source>Television</source>
+        <translation>Fernseher</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>Uhr</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Tastatur</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>Maus</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <source>Health</source>
+        <translation>Gesundheit</translation>
+    </message>
+    <message>
+        <source>Smart home</source>
+        <translation>Smart Home</translation>
+    </message>
+    <message>
+        <source>Printer</source>
+        <translation>Drucker</translation>
+    </message>
+    <message>
+        <source>Router</source>
+        <translation>Router</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Server</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Unknown device</source>
+        <translation>Unbekanntes Gerät</translation>
+    </message>
+    <message>
+        <source>changes its address</source>
+        <translation>wechselt die Adresse</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>ja</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nein</translation>
+    </message>
+    <message>
+        <source>pressed</source>
+        <translation>gedrückt</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Temperatur</translation>
+    </message>
+    <message>
+        <source>Humidity</source>
+        <translation>Feuchte</translation>
+    </message>
+    <message>
+        <source>Moisture</source>
+        <translation>Bodenfeuchte</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>Air pressure</source>
+        <translation>Luftdruck</translation>
+    </message>
+    <message>
+        <source>Brightness</source>
+        <translation>Helligkeit</translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation>Gewicht</translation>
+    </message>
+    <message>
+        <source>Energy</source>
+        <translation>Energie</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Leistung</translation>
+    </message>
+    <message>
+        <source>Voltage</source>
+        <translation>Spannung</translation>
+    </message>
+    <message>
+        <source>Fine dust</source>
+        <translation>Feinstaub</translation>
+    </message>
+    <message>
+        <source>Triggered</source>
+        <translation>Ausgelöst</translation>
+    </message>
+    <message>
+        <source>Button</source>
+        <translation>Taste</translation>
+    </message>
+    <message>
+        <source>All good</source>
+        <translation>Alles gut</translation>
+    </message>
+    <message>
+        <source>Every part of the way answers quickly and nothing gets lost.</source>
+        <translation>Jede Station antwortet schnell, und nichts geht verloren.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi is the problem</source>
+        <translation>Es liegt am WLAN</translation>
+    </message>
+    <message>
+        <source>Already on the way to the router something gets lost or takes too long. Go closer, or choose another channel.</source>
+        <translation>Schon auf dem Weg zum Router geht etwas verloren oder es dauert zu lange. Geh näher heran oder wähle einen anderen Kanal.</translation>
+    </message>
+    <message>
+        <source>No internet</source>
+        <translation>Kein Internet</translation>
+    </message>
+    <message>
+        <source>The router answers, but nothing behind it. Look at the router or ask your provider.</source>
+        <translation>Der Router antwortet, dahinter nichts. Sieh am Router nach oder frag deinen Anbieter.</translation>
+    </message>
+    <message>
+        <source>Names are not found</source>
+        <translation>Namen werden nicht gefunden</translation>
+    </message>
+    <message>
+        <source>The way is free, but nobody turns names into addresses. That is the DNS server, often the router or a filter in your network.</source>
+        <translation>Der Weg ist frei, aber niemand macht aus Namen Adressen. Das ist der DNS-Server, oft der Router oder ein Filter in deinem Netz.</translation>
+    </message>
+    <message>
+        <source>Names take long</source>
+        <translation>Namen dauern lange</translation>
+    </message>
+    <message>
+        <source>Pages begin late because the DNS server is slow. Once they load, everything is fast.</source>
+        <translation>Seiten beginnen spät, weil der DNS-Server langsam ist. Danach läuft alles schnell.</translation>
+    </message>
+    <message>
+        <source>Slow behind the router</source>
+        <translation>Langsam hinter dem Router</translation>
+    </message>
+    <message>
+        <source>In your own network everything is fine. Somebody may be loading a lot, or it is the provider.</source>
+        <translation>In deinem Netz ist alles gut. Vielleicht lädt jemand viel, oder es liegt am Anbieter.</translation>
+    </message>
+    <message>
+        <source>A page is in the way</source>
+        <translation>Eine Seite ist im Weg</translation>
+    </message>
+    <message>
+        <source>This Wi-Fi wants you to accept something first, as in a hotel. Open any page in the browser.</source>
+        <translation>Dieses WLAN will erst eine Zustimmung, wie im Hotel. Öffne im Browser irgendeine Seite.</translation>
+    </message>
+    <message>
+        <source>Measuring …</source>
+        <translation>Messung läuft …</translation>
+    </message>
+    <message>
+        <source>A few seconds, then it is clear.</source>
+        <translation>Ein paar Sekunden, dann ist es klar.</translation>
+    </message>
+    <message>
+        <source>Bluetooth is switched off.</source>
+        <translation>Bluetooth ist ausgeschaltet.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi is switched off.</source>
+        <translation>Das WLAN ist ausgeschaltet.</translation>
+    </message>
+    <message>
+        <source>No Wi-Fi adapter found.</source>
+        <translation>Kein WLAN-Adapter gefunden.</translation>
+    </message>
+    <message>
+        <source>The program “iw” is missing. An update of Pi-Deck brings it.</source>
+        <translation>Das Programm „iw“ fehlt. Ein Update von Pi-Deck bringt es mit.</translation>
+    </message>
+    <message>
+        <source>No Bluetooth adapter found.</source>
+        <translation>Kein Bluetooth-Adapter gefunden.</translation>
+    </message>
+    <message>
+        <source>The deck is in no network.</source>
+        <translation>Das Deck ist in keinem Netz.</translation>
+    </message>
+    <message>
+        <source>The program “pideck-session” is missing.</source>
+        <translation>Das Programm „pideck-session“ fehlt.</translation>
+    </message>
+    <message>
+        <source>Device Information</source>
+        <translation>Geräteinfo</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Blood Pressure</source>
+        <translation>Blutdruck</translation>
+    </message>
+    <message>
+        <source>Current Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Audio Stream Control</source>
+        <translation>Ton</translation>
+    </message>
+    <message>
+        <source>Volume Control</source>
+        <translation>Lautstärke</translation>
+    </message>
+    <message>
+        <source>Environmental Sensing</source>
+        <translation>Messwerte der Umgebung</translation>
+    </message>
+    <message>
+        <source>Device Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aussehen</translation>
+    </message>
+    <message>
+        <source>Battery Level</source>
+        <translation>Ladestand</translation>
+    </message>
+    <message>
+        <source>Model Number</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Serial Number</source>
+        <translation>Seriennummer</translation>
+    </message>
+    <message>
+        <source>Firmware Revision</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Hardware Revision</source>
+        <translation>Hardware</translation>
+    </message>
+    <message>
+        <source>Software Revision</source>
+        <translation>Software</translation>
+    </message>
+    <message>
+        <source>Manufacturer Name</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Heart Rate Measurement</source>
+        <translation>Pulsmessung</translation>
+    </message>
+    <message>
+        <source>Pressure</source>
+        <translation>Luftdruck</translation>
+    </message>
+    <message>
+        <source>Human Interface Device</source>
+        <translation>Eingabegerät</translation>
+    </message>
+    <message>
+        <source>Generic Access</source>
+        <translation>Allgemeines</translation>
+    </message>
+    <message>
+        <source>Generic Attribute</source>
+        <translation>Verwaltung</translation>
+    </message>
+</context>
+<context>
+    <name>AirPage</name>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>What routers call out by themselves</source>
+        <translation>Was Router von selbst ausrufen</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
+    </message>
+    <message>
+        <source>The deck is connected to it</source>
+        <translation>Damit ist das Deck verbunden</translation>
+    </message>
+    <message>
+        <source>Belongs to your Wi-Fi</source>
+        <translation>Gehört zu deinem WLAN</translation>
+    </message>
+    <message>
+        <source>Maker unknown</source>
+        <translation>Hersteller unbekannt</translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation>Sicherheit</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Busy</source>
+        <translation>Auslastung</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n Gerät</numerusform>
+            <numerusform>%n Geräte</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Datenrate</translation>
+    </message>
+    <message>
+        <source>Maker</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation>Frequenz</translation>
+    </message>
+</context>
+<context>
     <name>AppTile</name>
     <message>
         <source>Pinned</source>
@@ -261,6 +862,129 @@
     <message>
         <source>The settings of Pi-Deck and the list of your programs are always in it. Not in it: the games themselves, films and music, passwords, Wi-Fi and VPN, logins in browsers. Before you set up the deck anew, copy those by hand.</source>
         <translation>Die Einstellungen von Pi-Deck und die Liste deiner Programme sind immer dabei. Nicht dabei: die Spiele selbst, Filme und Musik, Passwörter, WLAN und VPN, Anmeldungen im Browser. Kopiere sie von Hand, bevor du das Deck neu aufsetzt.</translation>
+    </message>
+</context>
+<context>
+    <name>BluePage</name>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Sound over Bluetooth may stutter while it listens</source>
+        <translation>Ton über Bluetooth kann beim Suchen stocken</translation>
+    </message>
+    <message>
+        <source>gone</source>
+        <translation>verschwunden</translation>
+    </message>
+    <message>
+        <source>Back to the radar</source>
+        <translation>Zurück zum Radar</translation>
+    </message>
+    <message>
+        <source>Signal</source>
+        <translation>Signal</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Maker</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Akku</translation>
+    </message>
+    <message>
+        <source>Readings</source>
+        <translation>Messwerte</translation>
+    </message>
+    <message>
+        <source>encrypted</source>
+        <translation>verschlüsselt</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>changes again and again</source>
+        <translation>wechselt ständig</translation>
+    </message>
+    <message>
+        <source>The deck knows it</source>
+        <translation>Dem Deck bekannt</translation>
+    </message>
+    <message>
+        <source>connected</source>
+        <translation>verbunden</translation>
+    </message>
+    <message>
+        <source>paired</source>
+        <translation>gekoppelt</translation>
+    </message>
+    <message>
+        <source>Offers</source>
+        <translation>Bietet an</translation>
+    </message>
+    <message>
+        <source>Connecting …</source>
+        <translation>Verbindet …</translation>
+    </message>
+    <message>
+        <source>Reading …</source>
+        <translation>Wird gelesen …</translation>
+    </message>
+    <message>
+        <source>It did not let the deck in. Many devices only talk to whoever they are paired with.</source>
+        <translation>Es hat das Deck nicht hineingelassen. Viele Geräte sprechen nur mit gekoppelten Partnern.</translation>
+    </message>
+    <message>
+        <source>Own service of the maker</source>
+        <translation>Eigener Dienst des Herstellers</translation>
+    </message>
+    <message>
+        <source>locked</source>
+        <translation>gesperrt</translation>
+    </message>
+    <message>
+        <source>Find it</source>
+        <translation>Finden</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Überblick</translation>
+    </message>
+    <message>
+        <source>Look inside</source>
+        <translation>Hineinsehen</translation>
+    </message>
+    <message>
+        <source>Connect to %1?</source>
+        <translation>Mit %1 verbinden?</translation>
+    </message>
+    <message>
+        <source>The deck connects for a moment and reads what the device says about itself. It changes nothing. Only do that with devices of your own.</source>
+        <translation>Das Deck verbindet sich kurz und liest, was das Gerät über sich sagt. Es verändert nichts. Mach das nur mit eigenen Geräten.</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>With a name</source>
+        <translation>Mit Namen</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
     </message>
 </context>
 <context>
@@ -657,6 +1381,59 @@
     <message>
         <source>Flathub does not answer. Without the internet, the search finds what Debian has.</source>
         <translation>Flathub antwortet nicht. Ohne Internet findet die Suche, was Debian hat.</translation>
+    </message>
+</context>
+<context>
+    <name>ChannelsPage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>The channel is set in the router</source>
+        <translation>Den Kanal stellst du im Router ein</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
+    </message>
+    <message>
+        <source>Channel %1 is the quietest.</source>
+        <translation>Kanal %1 ist am ruhigsten.</translation>
+    </message>
+    <message>
+        <source>Your Wi-Fi is on channel %1. Nothing is clearly quieter, so leave it there.</source>
+        <translation>Dein WLAN nutzt Kanal %1. Kein anderer ist deutlich ruhiger, also lass es so.</translation>
+    </message>
+    <message>
+        <source>Your Wi-Fi is on channel %1. Channel %2 is much quieter, choose it in the router.</source>
+        <translation>Dein WLAN nutzt Kanal %1. Kanal %2 ist viel ruhiger, stelle ihn im Router ein.</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Kanal %1</translation>
+    </message>
+    <message>
+        <source>free</source>
+        <translation>frei</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other(s)</source>
+        <translation>
+            <numerusform>%n Netz</numerusform>
+            <numerusform>%n Netze</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network(s) in this band</source>
+        <translation>
+            <numerusform>%n Netz in diesem Band</numerusform>
+            <numerusform>%n Netze in diesem Band</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4424,6 +5201,41 @@
     </message>
 </context>
 <context>
+    <name>GuardPage</name>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Judged by what the router says about itself</source>
+        <translation>Beurteilt nach dem, was der Router über sich sagt</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
+    </message>
+    <message>
+        <source>Not safe</source>
+        <translation>Nicht sicher</translation>
+    </message>
+    <message>
+        <source>Almost perfect</source>
+        <translation>Fast perfekt</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Sicher</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>The deck is connected to no Wi-Fi, so there is nothing to check.</source>
+        <translation>Das Deck ist mit keinem WLAN verbunden, also gibt es nichts zu prüfen.</translation>
+    </message>
+</context>
+<context>
     <name>HeaderBar</name>
     <message>
         <source>Update %1</source>
@@ -4823,6 +5635,152 @@
     <message>
         <source>Talk to the deck</source>
         <translation>Mit dem Deck sprechen</translation>
+    </message>
+</context>
+<context>
+    <name>LanPage</name>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Your network %1</source>
+        <translation>Dein Netz %1</translation>
+    </message>
+    <message>
+        <source>Asking around</source>
+        <translation>Umfrage im Netz</translation>
+    </message>
+    <message>
+        <source>this deck</source>
+        <translation>dieses Deck</translation>
+    </message>
+    <message>
+        <source>leads to the internet</source>
+        <translation>führt ins Internet</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n Gerät</numerusform>
+            <numerusform>%n Geräte</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Asking around …</source>
+        <translation>Umfrage im Netz …</translation>
+    </message>
+    <message>
+        <source>Again</source>
+        <translation>Neu suchen</translation>
+    </message>
+    <message>
+        <source>Conflict</source>
+        <translation>Konflikt</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <source>away</source>
+        <translation>nicht da</translation>
+    </message>
+    <message>
+        <source>Give it a name</source>
+        <translation>Namen geben</translation>
+    </message>
+    <message>
+        <source>What is it?</source>
+        <translation>Was ist das?</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Printer in the hall</source>
+        <translation>Drucker im Flur</translation>
+    </message>
+    <message>
+        <source>Two devices claim this address. One of them loses its connection again and again. Give one a fixed address in the router.</source>
+        <translation>Zwei Geräte beanspruchen diese Adresse. Eins davon verliert immer wieder die Verbindung. Gib einem im Router eine feste Adresse.</translation>
+    </message>
+    <message>
+        <source>Not seen here before. Give it a name if you know it.</source>
+        <translation>War hier noch nie zu sehen. Gib ihm einen Namen, wenn du es kennst.</translation>
+    </message>
+    <message>
+        <source>Last seen %1</source>
+        <translation>Zuletzt gesehen %1</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Hardware</source>
+        <translation>Hardware</translation>
+    </message>
+    <message>
+        <source>Maker</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>hidden on purpose</source>
+        <translation>absichtlich verborgen</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Calls out</source>
+        <translation>Ruft aus</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Port</translation>
+    </message>
+    <message>
+        <source>Who are you there?</source>
+        <translation>Wer bist du dort?</translation>
+    </message>
+    <message>
+        <source>The terminal opens and asks for the password.</source>
+        <translation>Das Terminal öffnet sich und fragt nach dem Passwort.</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Benutzername</translation>
+    </message>
+    <message>
+        <source>A name has no spaces or signs.</source>
+        <translation>Ein Name hat keine Leer- oder Sonderzeichen.</translation>
+    </message>
+    <message>
+        <source>None of the usual services answers.</source>
+        <translation>Keiner der üblichen Dienste antwortet.</translation>
+    </message>
+    <message>
+        <source>Knocking …</source>
+        <translation>Klopft an …</translation>
+    </message>
+    <message>
+        <source>Ask again</source>
+        <translation>Noch einmal fragen</translation>
+    </message>
+    <message>
+        <source>Which services does it have?</source>
+        <translation>Welche Dienste hat es?</translation>
     </message>
 </context>
 <context>
@@ -5857,6 +6815,50 @@
     <message>
         <source>The deck cannot show this picture right now</source>
         <translation>Das Deck kann dieses Bild gerade nicht zeigen</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Tools</translation>
+    </message>
+    <message>
+        <source>Wi-Fi scanner</source>
+        <translation>WLAN-Scanner</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kanäle</translation>
+    </message>
+    <message>
+        <source>Signal</source>
+        <translation>Signal</translation>
+    </message>
+    <message>
+        <source>Wi-Fi check</source>
+        <translation>WLAN-Prüfung</translation>
+    </message>
+    <message>
+        <source>Bluetooth scanner</source>
+        <translation>Bluetooth-Scanner</translation>
+    </message>
+    <message>
+        <source>Finder</source>
+        <translation>Finder</translation>
+    </message>
+    <message>
+        <source>Trackers</source>
+        <translation>Tracker</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensoren</translation>
+    </message>
+    <message>
+        <source>Home network</source>
+        <translation>Heimnetz</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
     </message>
 </context>
 <context>
@@ -7957,6 +8959,81 @@
     </message>
 </context>
 <context>
+    <name>RoutePage</name>
+    <message>
+        <source>Measure</source>
+        <translation>Messen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Once a second</source>
+        <translation>Jede Sekunde</translation>
+    </message>
+    <message>
+        <source>%1 lost</source>
+        <translation>%1 verloren</translation>
+    </message>
+    <message>
+        <source>nothing lost</source>
+        <translation>nichts verloren</translation>
+    </message>
+    <message>
+        <source>Router</source>
+        <translation>Router</translation>
+    </message>
+    <message>
+        <source>Internet</source>
+        <translation>Internet</translation>
+    </message>
+    <message>
+        <source>Answer times</source>
+        <translation>Antwortzeiten</translation>
+    </message>
+    <message>
+        <source>Varies by</source>
+        <translation>Schwankt um</translation>
+    </message>
+    <message>
+        <source>Finding names</source>
+        <translation>Namen finden</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>WLAN</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Senden</translation>
+    </message>
+    <message>
+        <source>The other side did not answer.</source>
+        <translation>Die Gegenstelle hat nicht geantwortet.</translation>
+    </message>
+    <message>
+        <source>Loads and sends for a quarter of a minute, up to a few hundred megabytes.</source>
+        <translation>Lädt und sendet eine Viertelminute lang, bis zu einigen Hundert Megabyte.</translation>
+    </message>
+    <message>
+        <source>Measuring …</source>
+        <translation>Messung läuft …</translation>
+    </message>
+    <message>
+        <source>Measure again</source>
+        <translation>Noch einmal messen</translation>
+    </message>
+    <message>
+        <source>Measure the speed</source>
+        <translation>Tempo messen</translation>
+    </message>
+</context>
+<context>
     <name>Scenes</name>
     <message>
         <source>Sea</source>
@@ -8648,6 +9725,117 @@
         <source>local language model voice offline ai gemma assistant alexa</source>
         <translation>lokal sprachmodell stimme offline ki gemma assistent alexa</translation>
     </message>
+    <message>
+        <source>cyberdeck wifi bluetooth network analysis scanner instruments</source>
+        <translation>werkzeuge cyberdeck wlan wifi bluetooth netzwerk analyse scanner messgeräte</translation>
+    </message>
+    <message>
+        <source>wlan networks analyser spectrum router reach</source>
+        <translation>wlan wifi netze analyse spektrum router reichweite umgebung</translation>
+    </message>
+    <message>
+        <source>wlan channel crowded neighbours 2.4 5 ghz</source>
+        <translation>wlan wifi kanal voll nachbarn 2.4 5 ghz</translation>
+    </message>
+    <message>
+        <source>wlan strength dbm walk test repeater reception</source>
+        <translation>wlan wifi stärke dbm rundgang repeater empfang</translation>
+    </message>
+    <message>
+        <source>wlan security password wpa wps encryption safe trap evil twin</source>
+        <translation>wlan wifi sicherheit passwort wpa wps verschlüsselung sicher falle</translation>
+    </message>
+    <message>
+        <source>devices reach radar ble gatt services</source>
+        <translation>geräte umgebung radar ble gatt dienste</translation>
+    </message>
+    <message>
+        <source>find lost headphones geiger counter warmer colder</source>
+        <translation>finden verloren suchen kopfhörer geigerzähler wärmer kälter</translation>
+    </message>
+    <message>
+        <source>airtag smarttag tile follow stalking</source>
+        <translation>airtag smarttag tile verfolgen stalking</translation>
+    </message>
+    <message>
+        <source>temperature humidity bthome xiaomi ruuvi thermometer</source>
+        <translation>temperatur feuchte bthome xiaomi ruuvi thermometer</translation>
+    </message>
+    <message>
+        <source>devices network scan ip address ssh ports new unknown who</source>
+        <translation>geräte netzwerk scan ip adresse ssh ports neu unbekannt wer</translation>
+    </message>
+    <message>
+        <source>ping speed test internet slow dns latency packet loss</source>
+        <translation>ping speedtest tempo internet langsam dns latenz paketverlust</translation>
+    </message>
+</context>
+<context>
+    <name>SeekPage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Walk slowly, walls and bodies swallow a lot</source>
+        <translation>Geh langsam, Wände und Körper schlucken viel</translation>
+    </message>
+    <message>
+        <source>What are you looking for?</source>
+        <translation>Was suchst du?</translation>
+    </message>
+    <message>
+        <source>It has to be switched on and send, such as headphones, a watch, a sensor or a tracker.</source>
+        <translation>Es muss eingeschaltet sein und senden, etwa Kopfhörer, Uhr, Sensor oder Tracker.</translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
+    </message>
+    <message>
+        <source>Nothing to hear</source>
+        <translation>Nichts zu hören</translation>
+    </message>
+    <message>
+        <source>Warmer</source>
+        <translation>Wärmer</translation>
+    </message>
+    <message>
+        <source>Colder</source>
+        <translation>Kälter</translation>
+    </message>
+    <message>
+        <source>Right here</source>
+        <translation>Direkt hier</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Ganz nah</translation>
+    </message>
+    <message>
+        <source>Somewhere here</source>
+        <translation>Irgendwo hier</translation>
+    </message>
+    <message>
+        <source>It may be switched off, or too far away. Go into another room.</source>
+        <translation>Vielleicht ist es aus oder zu weit weg. Geh in einen anderen Raum.</translation>
+    </message>
+    <message>
+        <source>The closer you are, the larger the circle. Turn around slowly, your body is in the way of the signal too.</source>
+        <translation>Je näher du bist, desto größer der Kreis. Dreh dich langsam, auch dein Körper steht dem Signal im Weg.</translation>
+    </message>
+    <message>
+        <source>Tick like a Geiger counter</source>
+        <translation>Ticken wie ein Geigerzähler</translation>
+    </message>
+    <message>
+        <source>Look for something else</source>
+        <translation>Etwas anderes suchen</translation>
+    </message>
 </context>
 <context>
     <name>SelfTest</name>
@@ -8806,6 +9994,36 @@
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>SensorsPage</name>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>BTHome, Xiaomi, RuuviTag and others that send openly</source>
+        <translation>BTHome, Xiaomi, RuuviTag und andere, die offen senden</translation>
+    </message>
+    <message>
+        <source>battery %1</source>
+        <translation>Batterie %1</translation>
+    </message>
+    <message>
+        <source>No sensor speaks openly here yet</source>
+        <translation>Noch kein Sensor, der offen sendet</translation>
+    </message>
+    <message>
+        <source>Many send only once a minute. An ESP32 can do it too: with BTHome its readings appear here without any pairing.</source>
+        <translation>Viele senden nur einmal pro Minute. Auch ein ESP32 kann das: Mit BTHome erscheinen seine Werte hier ganz ohne Koppeln.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sensor(s) with encrypted readings, only the right app knows the key</source>
+        <translation>
+            <numerusform>%n Sensor sendet verschlüsselt, den Schlüssel kennt nur seine App</numerusform>
+            <numerusform>%n Sensoren senden verschlüsselt, den Schlüssel kennt nur ihre App</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -10125,6 +11343,85 @@
     <message>
         <source>No network</source>
         <translation>Kein Netzwerk</translation>
+    </message>
+</context>
+<context>
+    <name>SignalPage</name>
+    <message>
+        <source>Mark this place</source>
+        <translation>Platz merken</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Once a second</source>
+        <translation>Jede Sekunde</translation>
+    </message>
+    <message>
+        <source>Desk</source>
+        <translation>Schreibtisch</translation>
+    </message>
+    <message>
+        <source>Kitchen</source>
+        <translation>Küche</translation>
+    </message>
+    <message>
+        <source>Balcony</source>
+        <translation>Balkon</translation>
+    </message>
+    <message>
+        <source>Where are you?</source>
+        <translation>Wo bist du?</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>Merken</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Senden</translation>
+    </message>
+    <message>
+        <source>Sent again</source>
+        <translation>Wiederholt</translation>
+    </message>
+    <message>
+        <source>Walk through your home</source>
+        <translation>Rundgang</translation>
+    </message>
+    <message>
+        <source>Stop in every room and mark it. Then you see where a repeater would help.</source>
+        <translation>Bleib in jedem Raum kurz stehen und merke ihn. Dann siehst du, wo ein Repeater hilft.</translation>
+    </message>
+    <message>
+        <source>No place marked yet.</source>
+        <translation>Noch kein Platz gemerkt.</translation>
+    </message>
+    <message>
+        <source>Forget %1?</source>
+        <translation>%1 vergessen?</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>Vergessen</translation>
+    </message>
+    <message>
+        <source>Forget all places</source>
+        <translation>Alle Plätze vergessen</translation>
+    </message>
+    <message>
+        <source>Forget all places?</source>
+        <translation>Alle Plätze vergessen?</translation>
     </message>
 </context>
 <context>
@@ -11707,6 +13004,220 @@
     <message>
         <source>Alarm %1</source>
         <translation>Wecker %1</translation>
+    </message>
+</context>
+<context>
+    <name>ToolHint</name>
+    <message>
+        <source>Switch on</source>
+        <translation>Einschalten</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsPage</name>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Simulated readings</source>
+        <translation>Simulierte Messwerte</translation>
+    </message>
+    <message>
+        <source>It only listens, and only while this page is open</source>
+        <translation>Hört nur zu, und nur solange diese Seite offen ist</translation>
+    </message>
+    <message>
+        <source>Wi-Fi scanner</source>
+        <translation>WLAN-Scanner</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network(s)</source>
+        <translation>
+            <numerusform>%n Netz</numerusform>
+            <numerusform>%n Netze</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Listening …</source>
+        <translation>Suche läuft …</translation>
+    </message>
+    <message>
+        <source>Bluetooth scanner</source>
+        <translation>Bluetooth-Scanner</translation>
+    </message>
+    <message>
+        <source>devices in reach</source>
+        <translation>Geräte in Reichweite</translation>
+    </message>
+    <message>
+        <source>Signal</source>
+        <translation>Signal</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kanäle</translation>
+    </message>
+    <message>
+        <source>nothing is quieter</source>
+        <translation>keiner ist ruhiger</translation>
+    </message>
+    <message>
+        <source>%1 is quieter</source>
+        <translation>%1 ist ruhiger</translation>
+    </message>
+    <message>
+        <source>Wi-Fi check</source>
+        <translation>WLAN-Prüfung</translation>
+    </message>
+    <message>
+        <source>Not safe</source>
+        <translation>Nicht sicher</translation>
+    </message>
+    <message>
+        <source>Almost perfect</source>
+        <translation>Fast perfekt</translation>
+    </message>
+    <message>
+        <source>Safe</source>
+        <translation>Sicher</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hint(s)</source>
+        <translation>
+            <numerusform>%n Hinweis</numerusform>
+            <numerusform>%n Hinweise</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>nothing to improve</source>
+        <translation>nichts zu verbessern</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>to the internet</source>
+        <translation>bis ins Internet</translation>
+    </message>
+    <message>
+        <source>Home network</source>
+        <translation>Heimnetz</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n device(s)</source>
+        <translation>
+            <numerusform>%n Gerät</numerusform>
+            <numerusform>%n Geräte</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who is there?</source>
+        <translation>Wer ist da?</translation>
+    </message>
+    <message>
+        <source>%1 new</source>
+        <translation>%1 neu</translation>
+    </message>
+    <message>
+        <source>names and services</source>
+        <translation>Namen und Dienste</translation>
+    </message>
+    <message>
+        <source>Finder</source>
+        <translation>Finder</translation>
+    </message>
+    <message>
+        <source>Lost something?</source>
+        <translation>Etwas verlegt?</translation>
+    </message>
+    <message>
+        <source>warmer or colder</source>
+        <translation>wärmer oder kälter</translation>
+    </message>
+    <message>
+        <source>Trackers</source>
+        <translation>Tracker</translation>
+    </message>
+    <message>
+        <source>in reach</source>
+        <translation>in Reichweite</translation>
+    </message>
+    <message>
+        <source>one without its owner</source>
+        <translation>einer ohne Besitzer</translation>
+    </message>
+    <message>
+        <source>AirTag, Tile and others</source>
+        <translation>AirTag, Tile und andere</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensoren</translation>
+    </message>
+    <message>
+        <source>read along</source>
+        <translation>einfach mitlesen</translation>
+    </message>
+    <message>
+        <source>waits while music plays</source>
+        <translation>pausiert, solange Musik läuft</translation>
+    </message>
+</context>
+<context>
+    <name>TrackersPage</name>
+    <message>
+        <source>Find it</source>
+        <translation>Finden</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Nothing about them is kept</source>
+        <translation>Nichts davon wird gespeichert</translation>
+    </message>
+    <message>
+        <source>One stays with you</source>
+        <translation>Einer bleibt bei dir</translation>
+    </message>
+    <message>
+        <source>One is without its owner</source>
+        <translation>Einer ist ohne Besitzer</translation>
+    </message>
+    <message>
+        <source>Their owners are near</source>
+        <translation>Die Besitzer sind in der Nähe</translation>
+    </message>
+    <message>
+        <source>No tracker in reach</source>
+        <translation>Kein Tracker in Reichweite</translation>
+    </message>
+    <message>
+        <source>If it is not yours and is still there after you have gone somewhere else, look through your bag, your jacket and the car. The finder leads you to it.</source>
+        <translation>Gehört er nicht dir und ist auch an einem anderen Ort noch da, sieh in Tasche, Jacke und Auto nach. Der Finder führt dich hin.</translation>
+    </message>
+    <message>
+        <source>Leave this page open on the road. A tag that is away from its owner and stays in reach for a while is worth a look.</source>
+        <translation>Lass diese Seite unterwegs offen. Ein Tracker ohne Besitzer, der länger in Reichweite bleibt, ist einen Blick wert.</translation>
+    </message>
+    <message>
+        <source>AirTags, SmartTags, Tiles and trackers of the Google network appear here as soon as one is in reach.</source>
+        <translation>AirTags, SmartTags, Tiles und Tracker aus dem Google-Netz erscheinen hier, sobald einer in Reichweite ist.</translation>
+    </message>
+    <message>
+        <source>without its owner</source>
+        <translation>ohne seinen Besitzer</translation>
+    </message>
+    <message>
+        <source>its owner is near</source>
+        <translation>Besitzer in der Nähe</translation>
     </message>
 </context>
 <context>

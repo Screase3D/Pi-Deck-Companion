@@ -1,0 +1,41 @@
+# The tools for Wi-Fi and Bluetooth, with radios made of software.
+name: Radios
+
+on:
+  pull_request:
+    paths:
+      - crates/pideck-session/src/scout/**
+      - tests/radio.sh
+      - tests/radio-inside.sh
+      - tests/radio.py
+      - .github/workflows/radio.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  listen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: radio-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: radio-${{ hashFiles('Cargo.lock') }}-
+      - name: Install tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils genisoimage
+      - run: cargo build -p pideck-session
+      - run: tests/radio.sh target/debug/pideck-session

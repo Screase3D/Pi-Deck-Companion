@@ -12,7 +12,9 @@
 #include "idle.h"
 #include "network.h"
 #include "prefs.h"
+#include "keyedlist.h"
 #include "remote.h"
+#include "scout.h"
 #include "session.h"
 #include "speed.h"
 #include "shell.h"
@@ -189,7 +191,7 @@ private Q_SLOTS:
             seen << route();
             // The monitor only shows, there is nothing to choose.
             if (route() != "monitor"_L1 && route() != "history"_L1) {
-                QTRY_VERIFY2(focusOnPage(), qPrintable(route()));
+                QTRY_VERIFY2(focusOnPage(), qPrintable(route() + (focus() ? u" but on "_s + QString::fromLatin1(focus()->metaObject()->className()) + u" "_s + focus()->objectName() : u" but nowhere"_s)));
             }
             if (route() == "files"_L1) {
                 // Leads to the other side there.
@@ -1371,6 +1373,189 @@ private Q_SLOTS:
         QCOMPARE(m_window->property("wayOut").toString(), QString());
     }
 
+    void rowsKeepTheirPlace()
+    {
+        KeyedList list;
+        list.setProperty("rank", u"signal"_s);
+        list.setProperty("slack", 5);
+        list.setProperty("first", u"mine"_s);
+        const auto row = [](const char *id, QVariant signal, bool mine = false) {
+            return QVariant(QVariantMap{{u"id"_s, QString::fromLatin1(id)}, {u"signal"_s, signal}, {u"mine"_s, mine}});
+        };
+        const auto order = [&list] {
+            QString all;
+            for (int i = 0; i < list.rowCount(); ++i) {
+                all += list.data(list.index(i), Qt::UserRole).toMap().value(u"id"_s).toString();
+            }
+            return all;
+        };
+        list.setRows({row("a", -70), row("b", -50), row("c", -60, true)});
+        QCOMPARE(order(), u"cba"_s);
+        // A little louder is not enough to overtake somebody.
+        QSignalSpy moved(&list, &QAbstractItemModel::rowsMoved);
+        list.setRows({row("a", -48), row("b", -50), row("c", -60, true)});
+        QCOMPARE(order(), u"cba"_s);
+        QCOMPARE(moved.size(), 0);
+        list.setRows({row("a", -40), row("b", -50), row("c", -60, true)});
+        QCOMPARE(order(), u"cab"_s);
+        QCOMPARE(moved.size(), 1);
+        // Who is new finds the right place, who is silent goes to the end.
+        list.setRows({row("a", {}), row("b", -50), row("d", -49), row("c", -60, true)});
+        QCOMPARE(order(), u"cdba"_s);
+        QCOMPARE(list.find(u"b"_s), 2);
+        list.setRows({row("d", -49)});
+        QCOMPARE(order(), u"d"_s);
+        QCOMPARE(list.find(u"b"_s), -1);
+    }
+
+    void toolsListenToTheAir()
+    {
+        auto *scout = Scout::create(nullptr, nullptr);
+        const auto press = [this](const QString &name) {
+            QQuickItem *button = nullptr;
+            const bool there = QTest::qWaitFor([&] { return (button = below(page(), qPrintable(name))) && button->isVisible() && button->isEnabled(); }, 8000);
+            if (there) {
+                button->forceActiveFocus();
+                key(Qt::Key_Return);
+            }
+            return there;
+        };
+        const auto text = [this](const char *name) {
+            auto *label = below(page(), name);
+            return label ? label->property("text").toString() : QString();
+        };
+        open("tools");
+        QTRY_VERIFY_WITH_TIMEOUT(scout->nets().size() > 5 && scout->things().size() > 5, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(scout->link().value(u"connected"_s).toBool(), 5000);
+        QCOMPARE(scout->own().value(u"name"_s).toString(), u"Werkstatt"_s);
+
+        // From the overview into a tool and back.
+        QVERIFY(press(u"tile-air"_s));
+        QTRY_COMPARE(route(), u"air"_s);
+        QVERIFY(press(u"net-"_s + scout->own().value(u"bssid"_s).toString()));
+        QCOMPARE(page()->property("chosen").toString(), scout->own().value(u"bssid"_s).toString());
+        QMetaObject::invokeMethod(m_window, "goBack");
+        QTRY_COMPARE(route(), u"tools"_s);
+
+        open("channels");
+        QTRY_VERIFY(!text("advice").isEmpty());
+        open("guard");
+        QTRY_COMPARE(text("guardWord"), u"Almost perfect"_s);
+        QCOMPARE(scout->remarks().value(0).toMap().value(u"kind"_s).toString(), u"wps"_s);
+
+        // A place in the home.
+        open("signal");
+        QVERIFY(press(u"markPlace"_s));
+        QTRY_VERIFY(item("input")->property("shown").toBool());
+        for (const char letter : {'h', 'a', 'l', 'l'}) {
+            QTest::keyClick(m_window, letter);
+        }
+        key(Qt::Key_Return);
+        QTRY_COMPARE(page()->property("places").toList().size(), 1);
+        QCOMPARE(page()->property("places").toList().value(0).toMap().value(u"name"_s).toString(), u"hall"_s);
+        Prefs::create(nullptr, nullptr)->setProperty("walkPlaces", QStringList());
+        QTRY_VERIFY(page()->property("places").toList().isEmpty());
+    }
+
+    void toolsFindBluetoothDevices()
+    {
+        auto *scout = Scout::create(nullptr, nullptr);
+        const auto of = [scout](const char *field, const QVariant &value) {
+            const auto things = scout->things();
+            for (const auto &thing : things) {
+                if (thing.toMap().value(QString::fromLatin1(field)) == value) {
+                    return thing.toMap();
+                }
+            }
+            return QVariantMap();
+        };
+        const auto press = [this](const QString &name) {
+            QQuickItem *button = nullptr;
+            const bool there = QTest::qWaitFor([&] { return (button = below(page(), qPrintable(name))) && button->isVisible() && button->isEnabled(); }, 8000);
+            if (there) {
+                button->forceActiveFocus();
+                key(Qt::Key_Return);
+            }
+            return there;
+        };
+        open("blue");
+        QTRY_VERIFY_WITH_TIMEOUT(!of("name", u"esp-werkbank"_s).isEmpty(), 15000);
+        QVERIFY(press("thing-"_L1 + of("name", u"esp-werkbank"_s).value(u"address"_s).toString()));
+        QTRY_COMPARE(below(page(), "thingName")->property("text").toString(), u"esp-werkbank"_s);
+        // Nothing is connected without asking.
+        QVERIFY(press(u"lookInside"_s));
+        QTRY_VERIFY(item("confirm")->property("shown").toBool());
+        QVERIFY(scout->inside().isEmpty());
+        key(Qt::Key_Return);
+        QTRY_COMPARE_WITH_TIMEOUT(scout->inside().value(u"phase"_s).toString(), u"done"_s, 8000);
+        QVERIFY(scout->inside().value(u"services"_s).toList().size() > 1);
+        QVERIFY(press(u"seekThing"_s));
+        QTRY_COMPARE(route(), u"seek"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(scout->nearness() > 0.3, 8000);
+        QVERIFY(press(u"seekSound"_s));
+        QVERIFY(scout->ticking());
+        QVERIFY(press(u"seekOther"_s));
+        QTRY_VERIFY(scout->sought().isEmpty());
+        open("trackers");
+        QVERIFY(!scout->ticking());
+        const auto tag = of("kind", u"tracker"_s);
+        QVERIFY(tag.value(u"alone"_s).toBool());
+        QVERIFY(press("tracker-"_L1 + tag.value(u"address"_s).toString()));
+        QTRY_COMPARE(route(), u"seek"_s);
+        QCOMPARE(scout->sought(), tag.value(u"id"_s).toString());
+        scout->seek({});
+
+        open("sensors");
+        QTRY_VERIFY(below(page(), "sensors")->property("count").toInt() == 2);
+
+        // Two that say nothing at all and one that is louder.
+        QVERIFY(Scout::ticks(1).size() == Scout::ticks(12).size());
+        QVERIFY(Scout::ticks(1) != Scout::ticks(12));
+        QVERIFY(Scout::ticks(4).startsWith("RIFF"));
+
+        // Without a chip there is a reason instead of an empty page.
+        scout->take(R"({"fault":{"topic":"blue","reason":"off"}})");
+        QCOMPARE(scout->faults().value(u"blue"_s).toString(), u"off"_s);
+        QTRY_VERIFY(!scout->faults().contains(u"blue"_s));
+    }
+
+    void toolsKnowTheHomeNetwork()
+    {
+        auto *scout = Scout::create(nullptr, nullptr);
+        const auto press = [this](const QString &name) {
+            QQuickItem *button = nullptr;
+            const bool there = QTest::qWaitFor([&] { return (button = below(page(), qPrintable(name))) && button->isVisible() && button->isEnabled(); }, 8000);
+            if (there) {
+                button->forceActiveFocus();
+                key(Qt::Key_Return);
+            }
+            return there;
+        };
+        open("lan");
+        QTRY_VERIFY_WITH_TIMEOUT(scout->devices().size() > 8 && scout->progress() < 0, 15000);
+        // What needs a look is open by itself.
+        QTRY_COMPARE(below(page(), "deviceName")->property("text").toString(), u"drucker"_s);
+        QVERIFY(press(u"device-192.0.2.5"_s));
+        QTRY_COMPARE(below(page(), "deviceName")->property("text").toString(), u"proxmox"_s);
+        QVERIFY(press(u"askPorts"_s));
+        QTRY_VERIFY_WITH_TIMEOUT(below(page(), "port-8006"), 5000);
+        QVERIFY(press(u"renameDevice"_s));
+        QTRY_VERIFY(item("input")->property("shown").toBool());
+        for (const char letter : {'n', 'a', 's'}) {
+            QTest::keyClick(m_window, letter);
+        }
+        key(Qt::Key_Return);
+        QTRY_COMPARE_WITH_TIMEOUT(below(page(), "deviceName")->property("text").toString(), u"nas"_s, 5000);
+
+        open("route");
+        QTRY_COMPARE_WITH_TIMEOUT(scout->way().value(u"verdict"_s).toString(), u"good"_s, 10000);
+        QTRY_COMPARE(below(page(), "routeWord")->property("text").toString(), u"All good"_s);
+        QVERIFY(press(u"measureSpeed"_s));
+        QTRY_COMPARE_WITH_TIMEOUT(scout->speed().value(u"phase"_s).toString(), u"done"_s, 8000);
+        QVERIFY(scout->speed().value(u"down"_s).toDouble() > scout->speed().value(u"up"_s).toDouble());
+        open("start");
+    }
+
     void letsOtherDevicesIn()
     {
         auto *remote = Remote::create(nullptr, nullptr);
@@ -2031,6 +2216,15 @@ private Q_SLOTS:
                     }
                 }
             }
+            const auto poses = m_window->property("poses").toMap();
+            for (const auto &pose : poses.keys()) {
+                open(poses.value(pose).toString().toLatin1().constData());
+                QTest::qWait(1500);
+                QMetaObject::invokeMethod(page(), "showForScreenshot", Q_ARG(QString, pose));
+                QTest::qWait(900);
+                look(language + u' ' + pose);
+            }
+            Scout::create(nullptr, nullptr)->seek({});
             open("start");
             for (const char *name : {"keysBox", "today", "signsBox"}) {
                 auto *box = qobject_cast<QQuickItem *>(item(name));

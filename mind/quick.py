@@ -123,7 +123,28 @@ PAGES = {
     "power": r"strom(?:verbrauch)?|power", "storage": r"speicher(?:platz)?|laufwerke|storage|drives", "processes": r"prozesse|task ?manager|processes",
     "history": r"verlauf|history", "look": r"aussehen|design|hintergr(?:und|ünde)|look|wallpapers?", "controller": r"controller", "transfer": r"austausch|handy|transfer",
     "remote": r"fernzugriff|remote", "today": r"tag|kalender|calendar|today", "memory": r"(?:dein )?gedächtnis|(?:your )?memory", "commands": r"befehle|commands",
+    "tools": r"tools|werkzeuge", "air": r"wlan-?(?:scanner|analyse)|netze in der (?:nähe|umgebung)|wi-?fi (?:scanner|analy[sz]er)", "channels": r"(?:wlan-?)?kan(?:al|äle)|(?:wi-?fi )?channels?",
+    "signal": r"(?:wlan-?)?(?:signal(?:stärke)?|empfang)|signal(?: strength)?", "guard": r"wlan-?(?:prüfung|sicherheit)|wi-?fi (?:check|security)", "blue": r"bluetooth-?(?:scanner|radar|umgebung)|(?:bluetooth )?radar",
+    "seek": r"(?:bluetooth-?)?finder", "trackers": r"trackers?|airtags?", "sensors": r"sensoren|sensors?", "lan": r"(?:geräte im )?(?:heimnetz(?:werk)?|netzwerk-?scanner)|home network|network scanner",
+    "route": r"verbindungs-?test|speed-?test|connection(?: test)?",
 }
+
+
+# Questions that one of the tools answers better than words.
+TOOLS = (
+    ("route", r"(?:(?:mach(?:e)?|starte?|run|do) )?(?:mal |bitte )*(?:einen? |an? |den |the )?(?:speed-?test|internet-?test|verbindungs-?test|connection test)(?: machen| starten)?|wie schnell ist (?:mein|das|unser) (?:internet|wlan|netz)|how fast is (?:my|the|our) (?:internet|wi-?fi|connection)|(?:warum|wieso) ist (?:mein|das|unser) (?:internet|wlan|netz) so langsam|why is (?:my|the) (?:internet|wi-?fi) so slow",
+     "Hier siehst du, wo es hakt, und kannst das Tempo messen.", "Here you see where it gets stuck, and can measure the speed."),
+    ("seek", r"wo (?:sind|ist|liegen|liegt) (?:nur |bloß )?(?:meine?|die|der|das|mein) (?:\w+ )?(?:kopfhörer|ohrhörer|airpods|airtags?|earbuds|uhr|smartwatch|controller|tracker)|(?:finde|such(?:e)?|hilf mir) (?:mir )?(?:meine?n?|die|den) (?:\w+ )?(?:kopfhörer|ohrhörer|airpods|airtags?|earbuds|uhr|smartwatch|controller|tracker)(?: zu (?:finden|suchen))?|(?:where (?:are|is)|find|help me find) my (?:\w+ )?(?:headphones|earbuds|airpods|airtags?|watch|controller|tracker)",
+     "Wähl es aus, dann heißt es wärmer oder kälter.", "Choose it, then it gets warmer or colder."),
+    ("lan", r"(?:wer|was) ist (?:gerade |alles )*(?:in|im) (?:meinem |unserem )?(?:wlan|w-lan|netz|netzwerk|heimnetz|heimnetzwerk)|welche geräte sind (?:gerade |alle )?(?:in|im) (?:meinem |unserem )?(?:wlan|w-lan|netz|netzwerk|heimnetz|heimnetzwerk)|who is (?:in|on) my (?:wi-?fi|network)|(?:which|what) devices are (?:in|on) my (?:wi-?fi|network)",
+     "Ich sehe nach, wer da ist.", "I look who is there."),
+    ("channels", r"welcher (?:wlan-?)?kanal ist (?:am besten|der beste|frei|am ruhigsten|am leersten)|(?:which|what) (?:wi-?fi )?channel is (?:the )?(?:best|free|quietest)",
+     "Der ruhigste ist markiert.", "The quietest one is marked."),
+    ("guard", r"ist (?:mein|das|unser) (?:wlan|w-lan|netz) (?:eigentlich )?(?:sicher|geschützt)|wie sicher ist (?:mein|das|unser) (?:wlan|w-lan|netz)|(?:is my wi-?fi|how) (?:safe|secure)(?: is my wi-?fi)?",
+     "Das sagt der Router über sich.", "This is what the router says about itself."),
+    ("trackers", r"(?:verfolgt mich (?:jemand|ein (?:airtag|tracker))|(?:ist|sind) (?:hier |bei mir |in der nähe )?(?:ein |irgendwo )?(?:airtags?|tracker)(?: hier| bei mir| in der nähe)?|is (?:a tracker|an airtag|somebody|someone) (?:following|tracking) me)",
+     "Hier erscheinen alle Tracker in Reichweite.", "All trackers in reach appear here."),
+)
 
 
 def understand(text, context, german=True):
@@ -340,6 +361,11 @@ def _one(text, context, german):
 
     if re.fullmatch(r"(?:wiederhol(?:e|en)?(?: das)?|sag das(?: bitte)? (?:noch ?mal|noch einmal)|noch (?:ein)?mal(?: bitte)?|wie bitte|was hast du gesagt|repeat(?: that)?|say that again|pardon)", t):
         return [("again", {})], ""
+
+    # ------------------------------------------------------------- tools
+    for page, pattern, de, en in TOOLS:
+        if re.fullmatch(pattern, t):
+            return [("page", {"id": page})], say(de, en)
 
     # ---------------------------------------------------------- switches
     for name, (pattern, de, en) in SWITCHES.items():

@@ -31,6 +31,7 @@ Window {
         { id: "files", icon: "folder", label: qsTr("Files"), pages: [{ id: "files", label: qsTr("Files") }, { id: "transfer", label: qsTr("Phone") }] },
         // One overview with tiles, each of them leads to a page.
         { id: "system", icon: "pulse", label: qsTr("System"), overview: true, mark: Daemon.findings.length > 0, pages: [{ id: "system", label: qsTr("System") }, { id: "monitor", label: qsTr("Monitor") }, { id: "clock", label: qsTr("Performance") }, { id: "fan", label: qsTr("Fan") }, { id: "power", label: qsTr("Power") }, { id: "processes", label: qsTr("Processes") }, { id: "storage", label: qsTr("Storage") }, { id: "network", label: qsTr("Network") }, { id: "check", label: qsTr("Diagnostics") }, { id: "updates", label: qsTr("Updates") }, { id: "history", label: qsTr("History") }, { id: "tweaks", label: qsTr("Optimise") }, { id: "services", label: qsTr("Services") }, { id: "remote", label: qsTr("Remote") }, { id: "tunnel", label: "VPN" }] },
+        { id: "tools", icon: "radar", label: qsTr("Tools"), overview: true, pages: [{ id: "tools", label: qsTr("Tools") }, { id: "air", label: qsTr("Wi-Fi scanner") }, { id: "channels", label: qsTr("Channels") }, { id: "signal", label: qsTr("Signal") }, { id: "guard", label: qsTr("Wi-Fi check") }, { id: "blue", label: qsTr("Bluetooth scanner") }, { id: "seek", label: qsTr("Finder") }, { id: "trackers", label: qsTr("Trackers") }, { id: "sensors", label: qsTr("Sensors") }, { id: "lan", label: qsTr("Home network") }, { id: "route", label: qsTr("Connection") }] },
         { id: "assistant", icon: "assistant", label: qsTr("AI"), pages: [{ id: "mind", label: qsTr("Local AI") }, { id: "chat", label: "Claude" }] },
         { id: "settings", icon: "settings", label: qsTr("Settings"), pages: [{ id: "settings", label: qsTr("Settings") }].concat(Desk.alone || Session.simulated ? [{ id: "colours", label: qsTr("Colours") }] : []) }
     ]
@@ -184,6 +185,7 @@ Window {
     readonly property var pages: ({
         start: "pages/StartPage.qml", system: "pages/SystemPage.qml", clock: "pages/ClockPage.qml", fan: "pages/FanPage.qml", power: "pages/PowerPage.qml", tweaks: "pages/TweaksPage.qml", apps: "pages/AppsPage.qml", catalog: "pages/CatalogPage.qml", tidy: "pages/TidyPage.qml", windows: "pages/WindowsPage.qml", services: "pages/ServicesPage.qml",
         games: "pages/GamesPage.qml", layouts: "pages/LayoutsPage.qml", stream: "pages/StreamPage.qml", files: "pages/FilesPage.qml", projects: "pages/ProjectsPage.qml", transfer: "pages/TransferPage.qml", remote: "pages/RemotePage.qml", check: "pages/CheckPage.qml", chat: "pages/ChatPage.qml", mind: "pages/MindPage.qml",
+        tools: "pages/ToolsPage.qml", air: "pages/AirPage.qml", channels: "pages/ChannelsPage.qml", signal: "pages/SignalPage.qml", guard: "pages/GuardPage.qml", blue: "pages/BluePage.qml", seek: "pages/SeekPage.qml", trackers: "pages/TrackersPage.qml", sensors: "pages/SensorsPage.qml", lan: "pages/LanPage.qml", route: "pages/RoutePage.qml",
         monitor: "pages/MonitorPage.qml", processes: "pages/ProcessPage.qml", network: "pages/NetworkPage.qml", tunnel: "pages/TunnelPage.qml", settings: "pages/SettingsPage.qml", storage: "pages/StoragePage.qml", history: "pages/HistoryPage.qml", colours: "pages/ColoursPage.qml", updates: "pages/UpdatePage.qml"
     })
     // Where something was chosen, by finger or by key.
@@ -701,7 +703,7 @@ Window {
     })
     function screenshotPages(): var {
         const groups = ["start", "display", "rest", "sound", "bluetooth", "input", "controller", "games", "programs", "edge", "tiles", "backup", "deck", "about"].map(g => "settings-" + g);
-        return Object.keys(pages).concat(groups, ["store-games", "store-search", "store-sheet", "quickmenu"], Object.keys(boxShots), setupShots.map(s => "setup-" + s));
+        return Object.keys(pages).concat(groups, ["store-games", "store-search", "store-sheet", "quickmenu"], Object.keys(poses), Object.keys(boxShots), setupShots.map(s => "setup-" + s));
     }
     function showForScreenshot(name: string): void {
         if (name === "quickmenu")
@@ -726,6 +728,20 @@ Window {
             open("catalog");
             host.page.showForScreenshot(name.slice(6));
         }
+        if (poses[name]) {
+            open(poses[name]);
+            poser.pose = name;
+            poser.restart();
+        }
+    }
+
+    // Tools with something chosen. It takes a moment until there is something.
+    readonly property var poses: ({ "tools-thing": "blue", "tools-inside": "blue", "tools-seek": "seek", "tools-net": "air", "tools-speed": "route", "tools-ports": "lan", "tools-places": "signal" })
+    Timer {
+        id: poser
+        property string pose
+        interval: 600
+        onTriggered: host.page.showForScreenshot(pose)
     }
 
     // Only the program in front may fill the clipboard.
