@@ -234,6 +234,9 @@ private Q_SLOTS:
         auto *left = below(page(), "leftPane");
         auto *right = below(page(), "rightPane");
         QVERIFY(left && right);
+        // Somebody was on the right, in a folder without a row to stand in. It
+        // may not take the focus once there is one.
+        page()->setProperty("rightSide", true);
         QMetaObject::invokeMethod(right, "enter", Q_ARG(QString, dir.filePath(u"b"_s)), Q_ARG(QVariant, QString()));
         QMetaObject::invokeMethod(left, "enter", Q_ARG(QString, dir.filePath(u"a"_s)), Q_ARG(QVariant, u"one.txt"_s));
         const auto count = [](QQuickItem *pane) { return pane->property("folder").value<QObject *>()->property("count").toInt(); };
@@ -246,6 +249,11 @@ private Q_SLOTS:
         // The row with the focus, or what was chosen.
         key(Qt::Key_F5);
         QTRY_COMPARE(count(right), 1);
+        // While a menu closes, nobody has the focus for a moment.
+        page()->forceActiveFocus();
+        QMetaObject::invokeMethod(right, "reach");
+        QVERIFY(!right->isAncestorOf(focus()));
+        QTRY_COMPARE(focus()->property("name").toString(), u"one.txt"_s);
         key(Qt::Key_Space);
         key(Qt::Key_Down);
         key(Qt::Key_Space);

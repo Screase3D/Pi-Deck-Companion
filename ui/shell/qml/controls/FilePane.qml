@@ -51,6 +51,12 @@ Rectangle {
         // Only from the button at the top or from nowhere. Somebody who is
         // somewhere else by now stays there.
         const focused = Window.activeFocusItem;
+        // The user has gone to the other side in the meantime. A folder that was
+        // empty would otherwise take the focus with its first file.
+        if (!active && focused !== up) {
+            goal = -1;
+            return;
+        }
         const free = !focused || focused === up || !focused.activeFocusOnTab;
         // The rows of the folder as it was before are still in the list until
         // it has been laid out again. They have no number any more.
