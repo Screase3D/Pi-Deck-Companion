@@ -117,7 +117,7 @@ Item {
                     ValueRow { width: parent.width; visible: page.thing?.locked ?? false; label: qsTr("Readings"); value: qsTr("encrypted") }
                     ValueRow { width: parent.width; label: qsTr("Address"); value: page.thing?.random ? qsTr("changes again and again") : page.thing?.address ?? "" }
                     ValueRow { width: parent.width; visible: page.thing?.paired ?? false; label: qsTr("The deck knows it"); value: page.thing?.connected ? qsTr("connected") : qsTr("paired") }
-                    ValueRow { width: parent.width; visible: (page.thing?.offers ?? []).length > 0; label: qsTr("Offers"); value: (page.thing?.offers ?? []).join(", ") }
+                    ValueRow { width: parent.width; visible: (page.thing?.offers ?? []).length > 0; label: qsTr("Offers"); value: (page.thing?.offers ?? []).map(o => Air.part(o)).join(", ") }
                 }
                 Column {
                     id: services
@@ -139,14 +139,14 @@ Item {
                             id: service
                             required property var modelData
                             width: services.width
-                            DeckText { width: parent.width; text: service.modelData.name || qsTr("Own service of the maker"); color: Theme.accentLight; font.weight: Font.Bold; font.pixelSize: 15 }
+                            DeckText { width: parent.width; text: Air.part(service.modelData.name) || qsTr("Own service of the maker"); color: Theme.accentLight; font.weight: Font.Bold; font.pixelSize: 15 }
                             Repeater {
                                 model: service.modelData.parts
                                 ValueRow {
                                     required property var modelData
                                     width: service.width
                                     implicitHeight: 28
-                                    label: modelData.name || modelData.uuid.slice(0, 8)
+                                    label: Air.part(modelData.name) || modelData.uuid.slice(0, 8)
                                     value: modelData.value || (modelData.locked ? qsTr("locked") : modelData.can.join(", "))
                                     tone: modelData.value ? Theme.text : Theme.quiet
                                 }

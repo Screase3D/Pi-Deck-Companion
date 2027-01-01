@@ -450,6 +450,90 @@
         <source>The program “pideck-session” is missing.</source>
         <translation>Das Programm „pideck-session“ fehlt.</translation>
     </message>
+    <message>
+        <source>Device Information</source>
+        <translation>Geräteinfo</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Blood Pressure</source>
+        <translation>Blutdruck</translation>
+    </message>
+    <message>
+        <source>Current Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Audio Stream Control</source>
+        <translation>Ton</translation>
+    </message>
+    <message>
+        <source>Volume Control</source>
+        <translation>Lautstärke</translation>
+    </message>
+    <message>
+        <source>Environmental Sensing</source>
+        <translation>Messwerte der Umgebung</translation>
+    </message>
+    <message>
+        <source>Device Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aussehen</translation>
+    </message>
+    <message>
+        <source>Battery Level</source>
+        <translation>Ladestand</translation>
+    </message>
+    <message>
+        <source>Model Number</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Serial Number</source>
+        <translation>Seriennummer</translation>
+    </message>
+    <message>
+        <source>Firmware Revision</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Hardware Revision</source>
+        <translation>Hardware</translation>
+    </message>
+    <message>
+        <source>Software Revision</source>
+        <translation>Software</translation>
+    </message>
+    <message>
+        <source>Manufacturer Name</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Heart Rate Measurement</source>
+        <translation>Pulsmessung</translation>
+    </message>
+    <message>
+        <source>Pressure</source>
+        <translation>Luftdruck</translation>
+    </message>
+    <message>
+        <source>Human Interface Device</source>
+        <translation>Eingabegerät</translation>
+    </message>
+    <message>
+        <source>Generic Access</source>
+        <translation>Allgemeines</translation>
+    </message>
+    <message>
+        <source>Generic Attribute</source>
+        <translation>Verwaltung</translation>
+    </message>
 </context>
 <context>
     <name>AirPage</name>

@@ -86,6 +86,34 @@ QtObject {
         const parts = [one.name && one.label ? one.label : "", one.name || one.label ? kind(one) : "", one.maker].filter(p => p !== "" && p !== thing(one));
         return parts.length > 0 ? parts.filter((p, i) => parts.indexOf(p) === i).join(" · ") : one.random ? qsTr("changes its address") : one.address;
     }
+    // The Bluetooth SIG has names for everything, these are the usual ones.
+    readonly property var parts: ({
+        "Device Information": qsTr("Device Information"),
+        "Heart Rate": qsTr("Heart Rate"),
+        "Battery": qsTr("Battery"),
+        "Blood Pressure": qsTr("Blood Pressure"),
+        "Current Time": qsTr("Current Time"),
+        "Audio Stream Control": qsTr("Audio Stream Control"),
+        "Volume Control": qsTr("Volume Control"),
+        "Environmental Sensing": qsTr("Environmental Sensing"),
+        "Device Name": qsTr("Device Name"),
+        "Appearance": qsTr("Appearance"),
+        "Battery Level": qsTr("Battery Level"),
+        "Model Number": qsTr("Model Number"),
+        "Serial Number": qsTr("Serial Number"),
+        "Firmware Revision": qsTr("Firmware Revision"),
+        "Hardware Revision": qsTr("Hardware Revision"),
+        "Software Revision": qsTr("Software Revision"),
+        "Manufacturer Name": qsTr("Manufacturer Name"),
+        "Heart Rate Measurement": qsTr("Heart Rate Measurement"),
+        "Pressure": qsTr("Pressure"),
+        "Temperature": qsTr("Temperature"),
+        "Humidity": qsTr("Humidity"),
+        "Human Interface Device": qsTr("Human Interface Device"),
+        "Generic Access": qsTr("Generic Access"),
+        "Generic Attribute": qsTr("Generic Attribute")
+    })
+    function part(name: string): string { return parts[name] ?? name; }
     function reading(one: var): string {
         switch (one.kind) {
         case "temperature": return unit(one.value, 1, "°C");

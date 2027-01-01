@@ -144,7 +144,7 @@ Item {
             }
             DeckText {
                 width: parent.width
-                text: page.near <= 0 ? qsTr("Nothing to hear") : page.trend > 0 ? qsTr("Warmer") : page.trend < 0 ? qsTr("Colder") : page.near > 0.8 ? qsTr("Right here") : page.near > 0.5 ? qsTr("Close") : qsTr("Somewhere here")
+                text: page.near <= 0 ? qsTr("Nothing to hear") : page.trend > 0 ? qsTr("Warmer") : page.trend < 0 ? qsTr("Colder") : page.near > 0.8 ? qsTr("Right here") : page.near > 0.62 ? qsTr("Close") : qsTr("Somewhere here")
                 font.family: Theme.display
                 font.weight: Font.ExtraBold
                 font.pixelSize: 34
