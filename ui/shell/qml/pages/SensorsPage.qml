@@ -45,8 +45,10 @@ Item {
         delegate: Item {
             id: cell
             required property var row
-            readonly property var first: row.readings.find(r => r.kind !== "battery") ?? row.readings[0]
-            readonly property var others: row.readings.filter(r => r !== first && r.kind !== "battery")
+            // By their place: each look at the list makes new objects of it.
+            readonly property var told: row.readings.filter(r => r.kind !== "battery")
+            readonly property var first: told[0] ?? row.readings[0]
+            readonly property var others: told.slice(1)
             readonly property var power: row.battery ?? row.readings.find(r => r.kind === "battery")?.value ?? null
             width: grid.cellWidth; height: grid.cellHeight
             Panel {
@@ -66,7 +68,7 @@ Item {
                 Column {
                     anchors { left: parent.left; right: parent.right; margins: 18; bottom: parent.bottom; bottomMargin: 14 }
                     spacing: 2
-                    DeckText { width: parent.width; text: cell.others.length > 0 ? cell.others.slice(0, 2).map(r => Air.measure(r.kind) + " " + Air.reading(r)).join(" · ") : Air.measure(cell.first.kind); font.weight: Font.DemiBold; font.pixelSize: 15 }
+                    DeckText { width: parent.width; text: cell.others.length > 0 ? cell.others.slice(0, 2).map(r => Air.measure(r.kind) + " " + Air.reading(r)).join(" · ") : Air.measure(cell.first.kind); font.weight: Font.DemiBold; font.pixelSize: 15; wrapMode: Text.Wrap; maximumLineCount: 2 }
                     DeckText { width: parent.width; text: [cell.row.label, cell.power !== null ? qsTr("battery %1").arg(Fmt.percent(cell.power)) : ""].filter(t => t !== "").join(" · "); color: Theme.quiet; font.pixelSize: 14 }
                 }
             }
